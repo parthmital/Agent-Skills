@@ -1,6 +1,6 @@
 ---
 name: project-docs
-description: Writes, rewrites, audits, and updates a repository's documentation set (README.md, AGENTS.md, ARCHITECTURE.md, DATABASE.md, DESIGN.md, SECURITY.md, RESEARCH.md, CONTRIBUTING.md, CHANGELOG.md) from verified codebase facts, in one compact, agent-first format with one purpose per file and no duplication. Notebook repositories get a cell-by-cell README walkthrough with every metric and output image. Use when the user asks to create, improve, standardise, audit, deduplicate, or update a README, setup or onboarding guide, or any of these files, and whenever another skill writes one of them.
+description: Writes, rewrites, audits, and updates a repository's documentation set (README.md, AGENTS.md, ARCHITECTURE.md, DATABASE.md, DESIGN.md, SECURITY.md, RESEARCH.md, CONTRIBUTING.md, CHANGELOG.md) from verified codebase facts, in one compact, agent-first format with one purpose per file and no duplication. Notebook repositories get a cell-by-cell README walkthrough with every metric and output image. Use when the user asks to create, improve, standardise, audit, deduplicate, or update a README, setup or onboarding guide, its screenshots, or any of these files, and whenever another skill writes one of them.
 ---
 
 # Project Docs
@@ -40,6 +40,7 @@ Create a file only when it has real content for this repository. Never create st
 - Decisions inline as `<decision>: <reason>`. A researched decision links its `RESEARCH.md` section.
 - Keep each file under about 200 lines (README excepted when its depth needs more). Split a detailed topic into `docs/<topic>.md` and link it with a `Read when` line.
 - Simple, formal Indian English. ASCII only, including Mermaid: no em or en dashes, semicolons, smart quotes, emojis, or icons. No marketing words (fast, scalable, secure, seamless, production-ready) unless a verified metric supports them. No secrets or personal data.
+- Every sentence starts with a capital letter, and proper nouns keep their official form (GitHub, Node.js, PostgreSQL, LaTeX). Write full sentences, with no exclamation marks, slang, or all-caps words.
 
 ## Process
 
@@ -52,6 +53,7 @@ Create a file only when it has real content for this repository. Never create st
    - Standard application: add configuration, environment variables, testing, build, deployment, and troubleshooting as the ledger supports.
    - Large or multi-service system: every README section in the templates that carries real information.
    - Notebook repository with saved outputs or a downloaded outputs folder: always the full walkthrough in [references/notebook-walkthrough.md](references/notebook-walkthrough.md). Read it first.
+   - Any depth, when the repository has a GUI: the Screenshots section from [references/doc-templates.md](references/doc-templates.md), using the images `frontend-design` saved. If none exist, run its step 6 first. Re-capture them after every UI change.
 6. **Links**: update the README documentation index and every link affected by moved sections.
 7. **Check**: run Verification, recheck each command, path, port, variable, and version against the ledger, and fix anything that fails.
 
@@ -106,6 +108,7 @@ Good:
 - A doc without its `Purpose` and `Read when` line, or describing code that no longer exists.
 - Non-ASCII characters, em dashes, or semicolons.
 - Output images that exist but are not embedded in a notebook README.
+- A GUI README with no screenshots, screenshots for one width only, or images of an older UI.
 
 ## Verification
 
@@ -113,4 +116,6 @@ Good:
 - [ ] Every doc follows its template and the Format Rules. No fact appears in two files, and links and anchors resolve.
 - [ ] `README.md` indexes every other doc that exists.
 - [ ] No secrets, no unsupported claims, valid Markdown with language-tagged code blocks.
+- [ ] Every sentence and proper noun capitalised, with no exclamation marks, slang, or all-caps words.
+- [ ] GUI repositories: the Screenshots section shows each main screen at 375px, 768px, and 1440px, every image path exists, and each image was read and matches the current UI.
 - [ ] Notebook repos: every cell covered, every output image embedded with a working relative path, every metric reported.

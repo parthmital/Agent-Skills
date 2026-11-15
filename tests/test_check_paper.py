@@ -96,7 +96,7 @@ def test_bib_keys_skips_string_entries(check_paper, tmp_path):
 
 
 def test_find_tectonic_rejects_missing_explicit_path(check_paper, tmp_path):
-    with pytest.raises(SystemExit, match="tectonic not found"):
+    with pytest.raises(SystemExit, match="Tectonic not found"):
         check_paper.find_tectonic(str(tmp_path / "nope.exe"), tmp_path / "main.tex")
 
 

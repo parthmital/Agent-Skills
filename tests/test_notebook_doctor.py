@@ -90,7 +90,7 @@ def test_check_kaggle_reports_missing_markdown_and_zip(
     path = write_notebook(tmp_path / "bad.ipynb", [("code", "x = 1")])
     assert notebook_doctor.check_kaggle(path) == 1
     out = capsys.readouterr().out
-    assert "first cell is not a markdown overview" in out
+    assert "First cell is not a markdown overview" in out
     assert "does not create the output zip" in out
 
 

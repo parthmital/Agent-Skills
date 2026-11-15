@@ -126,13 +126,13 @@ def inspect_notebook(path: Path) -> int:
     if "widgets" in nb.metadata:
         print("Widget state: present")
     if duplicates:
-        warnings.append("duplicate cell IDs: " + ", ".join(duplicates))
+        warnings.append("Duplicate cell IDs: " + ", ".join(duplicates))
     if missing_ids:
         warnings.append(f"{missing_ids} missing cell ID(s)")
     if non_monotonic:
-        warnings.append("execution counts suggest out-of-order execution")
+        warnings.append("Execution counts suggest out-of-order execution")
     if output_bytes > 5 * 1024 * 1024:
-        warnings.append("embedded outputs exceed 5 MiB")
+        warnings.append("Embedded outputs exceed 5 MiB")
     if warnings:
         print("Warnings:")
         for warning in warnings:
@@ -284,7 +284,7 @@ def check_kaggle(path: Path) -> int:
     cells = nb.cells
     problems: list[str] = []
     if not cells or cells[0].cell_type != "markdown":
-        problems.append("first cell is not a markdown overview")
+        problems.append("First cell is not a markdown overview")
     code_indices = [i for i, cell in enumerate(cells) if cell.cell_type == "code"]
     for index in code_indices:
         previous = cells[index - 1] if index > 0 else None
@@ -294,7 +294,7 @@ def check_kaggle(path: Path) -> int:
             or not source_text(previous).strip()
         ):
             problems.append(
-                f"cell {index}: code cell without an explanatory markdown cell before it"
+                f"Cell {index}: code cell without an explanatory markdown cell before it"
             )
         source = source_text(cells[index])
         python = cell_python(source)
@@ -304,36 +304,36 @@ def check_kaggle(path: Path) -> int:
             tree = ast.parse(python)
         except SyntaxError as exc:
             problems.append(
-                f"cell {index}: syntax error on line {exc.lineno}: {exc.msg}"
+                f"Cell {index}: syntax error on line {exc.lineno}: {exc.msg}"
             )
             continue
         for line in fork_pool_lines(tree):
             problems.append(
-                f"cell {index} line {line}: process pool without a spawn context "
+                f"Cell {index} line {line}: process pool without a spawn context "
                 "(forking a kernel with CUDA or threads can deadlock silently)"
             )
         if not source.lstrip().startswith("%%") and silent_progress(tree):
             problems.append(
-                f"cell {index}: progress shown only by tqdm, which a saved Kaggle run's "
+                f"Cell {index}: progress shown only by tqdm, which a saved Kaggle run's "
                 "log does not show. Log progress lines too"
             )
     all_code = "\n".join(source_text(cells[i]) for i in code_indices)
     if "tqdm" not in all_code:
-        problems.append("tqdm is never used")
+        problems.append("No cell uses tqdm")
     if "flush=True" not in all_code:
         problems.append(
-            "nothing prints with flush=True, so the run log may lag or stay empty"
+            "Nothing prints with flush=True, so the run log may lag or stay empty"
         )
     if "/kaggle/working" not in all_code:
-        problems.append("/kaggle/working is never referenced as the output location")
+        problems.append("Nothing references /kaggle/working as the output location")
     for marker in ("C:\\", "/Users/", "/home/"):
         if marker in all_code:
-            problems.append(f"machine-specific path found: {marker}")
+            problems.append(f"Machine-specific path found: {marker}")
     last_code = source_text(cells[code_indices[-1]]) if code_indices else ""
     if not any(token in last_code for token in ("zipfile", "make_archive")):
-        problems.append("final code cell does not create the output zip")
+        problems.append("Final code cell does not create the output zip")
     if "FileLink" not in last_code:
-        problems.append("final code cell does not display a FileLink download link")
+        problems.append("Final code cell does not display a FileLink download link")
     if problems:
         print(f"KAGGLE CHECK FAILED: {path}")
         for problem in problems:

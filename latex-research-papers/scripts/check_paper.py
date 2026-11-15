@@ -61,7 +61,7 @@ def find_tectonic(explicit: str | None, tex: Path) -> Path:
         given = Path(explicit or os.environ["TECTONIC"])
         if not given.is_file():
             raise SystemExit(
-                f"tectonic not found at {given} (from --tectonic or TECTONIC)."
+                f"Tectonic not found at {given} (from --tectonic or TECTONIC)."
             )
         return given
     on_path = shutil.which("tectonic")
@@ -75,7 +75,7 @@ def find_tectonic(explicit: str | None, tex: Path) -> Path:
             if candidates:
                 return candidates[0]
     raise SystemExit(
-        "tectonic not found: pass --tectonic PATH, set TECTONIC, or install it into the project (see references/latex-fixes.md, Install Tectonic)."
+        "Tectonic not found: pass --tectonic PATH, set TECTONIC, or install it into the project (see references/latex-fixes.md, Install Tectonic)."
     )
 
 
@@ -575,9 +575,11 @@ def main() -> int:
         print("  - " + item)
     if out_of_order:
         problems.append("Citations not numbered in order of first appearance")
-    print(f"hyperref loaded: {'yes' if hyperref else 'no'}")
+    print(f"Package hyperref loaded: {'yes' if hyperref else 'no'}")
     if not hyperref:
-        problems.append("hyperref not loaded. Links are not clickable")
+        problems.append(
+            "The hyperref package is not loaded, so links are not clickable"
+        )
 
     if pdf.exists():
         report, pdf_problems, placement = pdf_checks(

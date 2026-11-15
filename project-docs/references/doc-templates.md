@@ -6,8 +6,9 @@ Every file starts with its H1, then `Purpose: ... Read when: ...` and `Last veri
 
 ## README.md
 
-Depth follows the `project-docs` Process. Opens with the H1 and a one-paragraph overview (what it is, who it is for), then a table of contents when there are more than four sections. Candidate sections, in this order, only when the fact ledger supports them: Quick Start, Features, Tech Stack, Structure, Prerequisites, Installation, Configuration, Environment Variables, Running, Scripts, API, Testing, Build, Deployment, Troubleshooting, Known Limitations, Contributing, Licence, Documentation.
+Depth follows the `project-docs` Process. Opens with the H1 and a one-paragraph overview (what it is, who it is for), then a table of contents when there are more than four sections. Candidate sections, in this order, only when the fact ledger supports them: Screenshots, Quick Start, Features, Tech Stack, Structure, Prerequisites, Installation, Configuration, Environment Variables, Running, Scripts, API, Testing, Build, Deployment, Troubleshooting, Known Limitations, Contributing, Licence, Documentation.
 
+- Screenshots, for any repository with a GUI, straight after the overview: one row per main screen and theme (light, then dark when the UI has both), one column per width (375px, 768px, 1440px). Each cell embeds a relative path into `docs/screenshots/` with alt text naming the screen, theme, and width. Images must match the current UI: re-capture them after each UI change, and remove images of deleted screens.
 - Quick Start, near the top: the minimum verified steps. For each command, what it does, where to run it, the expected result, and common errors with fixes.
 - Tech Stack: name, version, purpose, and where it is used.
 - Environment Variables table: name, required or optional, purpose, format, safe example, default, security notes. Never real secrets.
@@ -18,6 +19,17 @@ Depth follows the `project-docs` Process. Opens with the H1 and a one-paragraph 
 - Metrics only when verifiable: name, value, source file or command. For an important unmeasured metric write exactly `Not measured in the current repository.`
 - Badges only when they reflect real, working services.
 - Ends with a `## Documentation` table of every other doc that exists: file and the question it answers.
+
+Screenshots layout (illustrative):
+
+```markdown
+## Screenshots
+
+| Screen           | 375px                                                                  | 768px                                                                  | 1440px                                                                   |
+| ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Dashboard, light | ![Dashboard, light, 375px](docs/screenshots/dashboard-375px-light.png) | ![Dashboard, light, 768px](docs/screenshots/dashboard-768px-light.png) | ![Dashboard, light, 1440px](docs/screenshots/dashboard-1440px-light.png) |
+| Dashboard, dark  | ![Dashboard, dark, 375px](docs/screenshots/dashboard-375px-dark.png)   | ![Dashboard, dark, 768px](docs/screenshots/dashboard-768px-dark.png)   | ![Dashboard, dark, 1440px](docs/screenshots/dashboard-1440px-dark.png)   |
+```
 
 ## AGENTS.md
 
