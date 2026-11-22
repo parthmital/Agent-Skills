@@ -25,7 +25,7 @@ Reusable agent skills, global agent rules, and Claude Code worker subagents. Eac
 | `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format, secret and `.gitignore` checks, and push.                             |
 | `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                             |
 | `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                           |
-| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, Tectonic compile with no overflow, clean floats, and links.                            |
+| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.           |
 | `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                  |
 | `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                            |
 | `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.             |
