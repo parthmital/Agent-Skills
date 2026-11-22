@@ -30,6 +30,7 @@ Only after the user agrees. Save `https://drop-ps1.fullyjustified.net` (Windows)
 - arXiv-only: `howpublished = {\href{https://arxiv.org/abs/ID}{arXiv:ID}}`. Brace acronyms in titles (`{BERT}`).
 - `volume and number` (plainnat): drop `number` from `@inproceedings`. `empty pages` for venues without pages: `--allow`, never invent pages.
 - Order: `\usepackage[numbers,sort&compress]{natbib}` with `unsrtnat`, while `plain` and `plainnat` sort alphabetically.
+- **No-references copy**: keep `\bibliography` and, under `\ifdefined\NoReferences` inside `\makeatletter`, redefine `thebibliography` as `{\setbox0=\vbox\bgroup\list{}{\usecounter{enumiv}}}{\endlist\egroup}` so citations keep their numbers. Without `\usecounter{enumiv}`, `\bibitem` fails with `Undefined control sequence` at `\@listctr`. Check: the PDF has no reference list and no `[?]` citations.
 
 ## Links
 
