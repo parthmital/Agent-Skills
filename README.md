@@ -30,7 +30,7 @@ Reusable agent skills, global agent rules, and Claude Code worker subagents. Eac
 | `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                            |
 | `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.             |
 | `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                      |
-| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and LinkedIn project descriptions of at most 500 characters, with no invented claims.                            |
+| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.           |
 | `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                               |
 | `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                             |
 | `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                 |

@@ -1,13 +1,13 @@
 ---
 name: resume-and-linkedin
-description: Writes, updates, or tailors a single-page LaTeX resume from ground-truth documentation with ATS keyword coverage, and turns a project README or write-up into a LinkedIn project description of at most 500 characters, both with no invented claims. Use when the user asks to write, update, rewrite, tighten, or tailor a resume or CV, rewrite resume bullets, fit a resume on one page, tailor it to a job description, set up a resume workspace, or write a LinkedIn project description, summary, or post about a project. Not for cover letters.
+description: Writes, updates, or tailors a single-page LaTeX resume from ground-truth documentation with ATS keyword coverage, and turns project or role write-ups into human-first LinkedIn descriptions (projects at most 500 characters, experience at most 1,000) that lead with impact, both with no invented claims. Use when the user asks to write, update, rewrite, tighten, or tailor a resume or CV, rewrite resume bullets, fit a resume on one page, tailor it to a job description, set up a resume workspace, or write a LinkedIn project or experience description, summary, or post. Not for cover letters.
 ---
 
 # Resume and LinkedIn
 
 ## Overview
 
-Career writing where every claim traces to a source the user owns. Two outputs share one discipline: a single-page LaTeX resume built from ground-truth documentation, and a LinkedIn project description of at most 500 characters built from a project write-up. Both compress wording, never drop listed items, and never invent a number.
+Career writing where every claim traces to a source the user owns. Two outputs share one discipline: a single-page LaTeX resume built from ground-truth documentation, and LinkedIn descriptions built from project or role write-ups. The audiences differ: the resume is parsed by ATS and AI screeners, so it packs technical keywords even at some cost to readability, while LinkedIn is read by people, both recruiters and engineers, so it opens with the problem and who benefited, then keeps the methods, key technologies, and exact metrics a technical reader checks, in readable sentences rather than keyword lists. Both never invent a number.
 
 ## When to Use
 
@@ -53,9 +53,9 @@ Workspace (create it if missing, copy [assets/resume-template.tex](assets/resume
 
 ### LinkedIn
 
-1. Get the source, asking if none is given. For a repository, read `README.md` and any linked docs holding metrics.
-2. Write one plain sentence on what was built and why, then 3 to 6 bullets starting with `•`, ordered what, how, then measurable impact. A bullet may carry several related items.
-3. Count characters including spaces. Over 500: compress, never drop a listed item. In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations. Recount after each pass.
+1. Get the source, asking if none is given. Read every file in the project or role folder in full, not only the README: papers, research notes, evaluations, and design docs hold the outcomes a reader cares about. Delegate the reading per folder under `subagent-delegation` when it is large, and ask each worker for problem, beneficiaries, outcomes, papers, and limits with `path:line`.
+2. Never copy resume bullets. Write one plain sentence on the problem and who it serves, then 3 to 6 bullets starting with `•`, each pairing what was achieved with how (method, architecture, key tools) and the exact documented evidence (metrics with their units and test set, papers with venue and status, adoption or feedback). Cover every major piece of work in the source. Do not simplify away technical detail or metrics: engineers read LinkedIn too. A bullet may carry several related items.
+3. Count characters including spaces. Limits: 500 for a project, 1,000 for an experience entry. Over the limit: compress, never drop a listed item. In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations. Recount after each pass.
 4. Reply with only the description in one code block. Add one short line after it only when something needs attention: a contradiction, an unsupported claim left out, or an item that could not fit.
 
 ## Examples
@@ -69,9 +69,9 @@ LinkedIn, bad: `Built an innovative, cutting-edge AI platform using Python, Reac
 LinkedIn, good, from a README stating these facts:
 
 ```text
-Built a retrieval-augmented assistant that answers support questions over 12k past tickets.
-• Engineered hybrid BM25 & embedding retrieval with re-ranking behind a FastAPI service
+Support agents spent minutes searching 12k past tickets per answer, so I built a retrieval assistant that finds the right fix for them.
 • Cut median answer time from 9 min to 40 s in a 3-week pilot with 25 agents
+• Hybrid BM25 & embedding retrieval with re-ranking finds past fixes even when customers word problems differently
 ```
 
 ## Common Rationalisations
@@ -83,6 +83,8 @@ Built a retrieval-augmented assistant that answers support questions over 12k pa
 | "A small preamble tweak will fit one page"                        | Layout is fixed. Tighten wording instead.                    |
 | "Space is tight, drop the weakest project"                        | Compress. Only the user decides what to cut.                 |
 | "Listing every tool shows breadth"                                | Tech lists bury the impact.                                  |
+| "The resume bullets already say it, reuse them on LinkedIn"       | Keyword-dense ATS text loses people. Lead with the outcome.  |
+| "Simplify it for non-technical readers"                           | Engineers read it too. Keep methods and exact metrics.       |
 
 ## Red Flags
 
@@ -96,5 +98,5 @@ Built a retrieval-augmented assistant that answers support questions over 12k pa
 
 - [ ] Every claim and metric traces to the source, and every listed item appears or the user agreed to cut it.
 - [ ] Resume: only the target `.tex` changed, content only. One page verified by compiling, or reported unverified with the sections that grew. Projects only from `Projects/Present/`. Verb limit, one `\textbf{...}` per bullet, escaping, headings, and single column intact.
-- [ ] LinkedIn: at most 500 characters, counted. One opening sentence plus 3 to 6 `•` bullets.
+- [ ] LinkedIn: every source file read, at most 500 (project) or 1,000 (experience) characters, counted. One opening sentence plus 3 to 6 `•` bullets that lead with outcomes, not a technology list or a copy of the resume bullets.
 - [ ] Final reply lists claims left without metrics, unsupported job description keywords, and anything outside editable content (reported, not fixed).
