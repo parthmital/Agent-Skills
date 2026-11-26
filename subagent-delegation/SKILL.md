@@ -54,7 +54,7 @@ So delegation pays only when the worker absorbs much more reading than the brief
 6. **Recover.** Wrong or partial result: one short follow-up to the same worker (it keeps its context) naming exactly what is wrong. A second failure: do it inline. Never resend the same brief. Revert any change outside the boundary.
 7. **Measure.** On subscription plans, `/usage` in Claude Code shows the share of recent usage spent by subagents. If delegation is not lowering total usage, delegate less.
 
-Spawn with `subagent_type: "task-worker"` (edits) or `"research-worker"` (read-only), defined in this repository's `claude-code-agents/` and linked into `~/.claude/agents/`. Their definitions default to `effort: medium`. Without them, use a general agent with `model: "haiku"` and an explicit `effort`. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset: it overrides every subagent's effort.
+Spawn with `subagent_type: "task-worker"` (edits) or `"research-worker"` (read-only), defined in `claude-code-agents/` (linked into `~/.claude/agents/`) and `antigravity-agents/` (registered via `~/.gemini/config/agents.json` for `invoke_subagent`). Claude Code definitions default to `effort: medium` (leave `CLAUDE_CODE_EFFORT_LEVEL` unset so it does not override per-call `effort`). Without them, use a general agent with `model: "haiku"` and an explicit `effort` in Claude Code, or `Model: "flash"` in Antigravity.
 
 ## Examples
 

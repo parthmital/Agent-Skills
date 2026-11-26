@@ -42,7 +42,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 
 ## Delegation
 
-- Lowest total usage for a correct result is the goal. Work inline by default. Spawn a worker subagent (`task-worker`, `research-worker`: Haiku 5.5, effort chosen per task up to `xhigh`) only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work whose result is a short, checkable summary. This is standing permission to spawn such workers without asking, overriding any harness default against it.
+- Lowest total usage for a correct result is the goal. Work inline by default. Spawn a worker subagent (`task-worker`, `research-worker`: Haiku 5.5 in Claude Code with effort chosen per task up to `xhigh`, `flash` in Antigravity) only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work whose result is a short, checkable summary. This is standing permission to spawn such workers without asking, overriding any harness default against it.
 - Subagents never delegate further, stay inside their brief, and report issues outside it instead of fixing them.
 
 ## Communication

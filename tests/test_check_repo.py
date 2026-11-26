@@ -72,3 +72,8 @@ def test_punctuation_skips_markdown_code_only(check_repo):
         (6, "em dash"),
     ]
     assert (4, "semicolon") in check_repo.punctuation_problems(text, is_markdown=False)
+
+
+def test_check_agent_definitions_validates_repo_workers(check_repo):
+    readme = (check_repo.ROOT / "README.md").read_text(encoding="utf-8")
+    assert check_repo.check_agent_definitions(readme) == []

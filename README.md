@@ -1,6 +1,6 @@
 # Agent Skills
 
-Reusable agent skills, global agent rules, and Claude Code worker subagents. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
+Reusable agent skills, global agent rules, and Claude Code and Antigravity worker subagents. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
 
 ## Table of Contents
 
@@ -106,19 +106,18 @@ OpenCode V2 does not read `~/.claude/agents`, and its agent frontmatter differs 
 
 ### Google Antigravity
 
-Skills and rules have separate global locations. Link one junction per skill folder, as for Claude Code:
+Skills, custom subagents, and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans and fails to parse JSON manifests that start with a UTF-8 byte order mark, so register the repository skills and `antigravity-agents/` via BOM-free `skills.json` and `agents.json` manifests, and symlink `AGENTS.md` (run in PowerShell from the repository root):
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.gemini\config\skills" | Out-Null
-foreach ($d in Get-ChildItem -Directory | Where-Object { Test-Path "$($_.FullName)\SKILL.md" }) {
-  $link = "$HOME\.gemini\config\skills\$($d.Name)"
-  if (-not (Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target $d.FullName }
-}
+New-Item -ItemType Directory -Force "$HOME\.gemini\config" | Out-Null
+$repo = $PWD.Path -replace '\\', '/'
+[IO.File]::WriteAllText("$HOME\.gemini\config\skills.json", "{`"entries`":[{`"path`":`"$repo`"}]}`n")
+[IO.File]::WriteAllText("$HOME\.gemini\config\agents.json", "{`"entries`":[{`"path`":`"$repo/antigravity-agents`"}]}`n")
 
 cmd.exe /c "mklink `"$HOME\.gemini\config\AGENTS.md`" `"$PWD\AGENTS.md`""
 ```
 
-Antigravity loads `~/.gemini/config/AGENTS.md` as an always-on global rule. It discards a file in `~/.gemini/config/rules/` that lacks YAML frontmatter with a `trigger` value, so do not put these rules there. Antigravity custom agents use a different frontmatter schema (`name`, `description`, `tools`, `model` as `inherit`, `flash`, or `pro`), so `claude-code-agents/` is not linked into `~/.gemini/config/agents/`.
+On POSIX use `ln -s "$PWD/AGENTS.md" ~/.gemini/config/AGENTS.md` and the same `skills.json` and `agents.json` manifests with `"$PWD"` paths. Antigravity loads `~/.gemini/config/AGENTS.md` as an always-on global rule (`user_global`). It discards a file in `~/.gemini/config/rules/` that lacks YAML frontmatter with a `trigger` value, so do not put `AGENTS.md` there. Antigravity custom agents use `name`, `description`, `tools`, `subagent`, `mainAgent`, and `model` (`inherit`, `flash_lite`, `flash`, or `pro`), so `antigravity-agents/` holds the Antigravity definitions while `claude-code-agents/` stays for Claude Code. If stale junctions exist in `~/.gemini/config/skills/`, remove each with `cmd /c rmdir "$HOME\.gemini\config\skills\<name>"` so they do not mislead future checks.
 
 A harness without subagents runs the `subagent-delegation` decomposition and validation inline. A harness that does not follow links needs a copy of each skill folder (`SKILL.md`, `agents/`, `references/`, `scripts/`, `assets/`), recopied after every change.
 
@@ -126,13 +125,15 @@ A harness without subagents runs the `subagent-delegation` decomposition and val
 
 ### Verify the Links
 
-Each skill folder should appear once as a junction in both global skills directories, `~/.claude/agents` should be a junction to `claude-code-agents/`, and the global rules files should resolve to this repository's `AGENTS.md`:
+Each skill folder should appear once as a junction in `~/.claude/skills/`, `~/.claude/agents` should be a junction to `claude-code-agents/`, the global rules files should resolve to this repository's `AGENTS.md`, and Antigravity's manifests should load every skill and worker subagent:
 
 ```powershell
-Get-ChildItem "$HOME\.claude\skills", "$HOME\.gemini\config\skills" -Force |
+Get-ChildItem "$HOME\.claude\skills" -Force |
   Select-Object Directory, Name, LinkType, Target
 Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\opencode\AGENTS.md", "$HOME\.gemini\config\AGENTS.md" |
   Select-Object FullName, LinkType, Target
+Get-Content "$HOME\.gemini\config\skills.json", "$HOME\.gemini\config\agents.json"
+agy -p "List every skill in <skills> and subagent in <subagents>." --model gemini-3.8-flash-low
 ```
 
 `~/.claude/skills/synced` is Claude Code's own cache, not part of this repository. `~/.claude/CLAUDE.md` is a regular file whose `@` import points at `AGENTS.md`.
@@ -144,6 +145,9 @@ Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\openc
 |-- .github/
 |   |-- dependabot.yml
 |   `-- workflows/ci.yml
+|-- antigravity-agents/
+|   |-- research-worker.md
+|   `-- task-worker.md
 |-- claude-code-agents/
 |   |-- research-worker.md
 |   `-- task-worker.md
@@ -188,6 +192,8 @@ Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\openc
 
 | Path                                                      | Purpose                                                                                         |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `antigravity-agents/task-worker.md`                       | Antigravity worker that makes one briefed change and reports its checks.                        |
+| `antigravity-agents/research-worker.md`                   | Read-only Antigravity worker that answers one briefed question with evidence.                   |
 | `claude-code-agents/task-worker.md`                       | Claude Code worker that makes one briefed change and reports its checks.                        |
 | `claude-code-agents/research-worker.md`                   | Read-only Claude Code worker that answers one briefed question with evidence.                   |
 | `frontend-design/references/custom-controls.md`           | Browser-native UI to replace with custom components.                                            |
@@ -339,7 +345,7 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 - `check_paper.py` tests cover its parsing and checks, not a real Tectonic compile or PDF. Run it on a paper after changing it.
 - `notebook_doctor.py` is not a secret scanner. Review notebooks manually before sharing them.
 - Skills are checked for structure, not behaviour: there is no evaluation suite that runs them with Haiku and Opus on sample tasks.
-- The worker definitions use Claude Code front matter. Other harnesses ignore them and run the delegation method inline.
+- The worker definitions use separate schemas in `claude-code-agents/` and `antigravity-agents/`. Other harnesses ignore them and run the delegation method inline.
 
 ## Documentation
 

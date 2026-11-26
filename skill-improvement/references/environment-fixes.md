@@ -4,7 +4,8 @@ Tool and environment problems that no other skill owns. Search by symptom text. 
 
 ## Skills
 
-- **Installed skill differs from the source repository**: installed folders were copies, so edits made in one place drifted. Install each skill as a link to its repository folder (README Installation). Check: `diff -rq <installed>/<skill> <repo>/<skill>` prints nothing.
+- **Installed skill differs from the source repository**: installed folders were copies, so edits made in one place drifted. Install each skill as a link to its repository folder, or via a discovery manifest in Antigravity (README Installation). Check: `diff -rq <installed>/<skill> <repo>/<skill>` prints nothing.
+- **Global skills in `~/.gemini/config/skills/` or `skills.json` do not appear in Antigravity on Windows**: Antigravity skips Windows directory junctions during folder scans and fails to parse `skills.json`, `agents.json`, or `plugin.json` if written with a UTF-8 BOM (such as PowerShell 5.1 `Set-Content -Encoding UTF8`). Register the repository folder in `~/.gemini/config/skills.json` and `~/.gemini/config/agents.json` using `[IO.File]::WriteAllText` (UTF-8 without BOM) instead of directory junctions. Check: `agy -p "List skill names in <skills> and subagent names in <subagents>"` lists every skill and worker.
 
 ## Node.js and `npm`
 
