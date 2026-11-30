@@ -7,20 +7,19 @@ description: Builds distinctive, minimal, intuitive, fully responsive frontend U
 
 ## Overview
 
-Generic AI frontends come from designing without references, flat hierarchy, and shipping the first draft. This skill grounds every design in real products from the same domain, plans what the eye sees first, and reviews screenshots until nothing fails. Usability beats novelty, and every element must earn its place.
+Generic AI frontends come from designing without references, flat hierarchy, and shipping the first draft. This skill grounds every design in real products from its domain, plans what the eye sees first, and reviews screenshots until nothing fails. Usability beats novelty, and every element must earn its place.
 
 ## When to Use
 
-- Any new or changed user-facing UI: pages, components, apps, dashboards, games, design systems.
-- Full run (every step) for new UI, redesign, restyle, or polish requests, and whenever the skill is invoked by name. On an existing UI, a full run audits every screen against Quality Priorities, Generic Tells, and the hierarchy rules and redesigns whatever fails, hierarchy included. The existing design is evidence, not a constraint.
-- Only a narrow request inside an otherwise sound UI (one button, one field, one string) may skip steps 2 and 3 and follow the existing design system, and it still runs steps 6 and 7.
+- Any new or changed user-facing UI. Full run (every step) for new UI, redesign, restyle, or polish, and whenever the skill is invoked by name. On an existing UI the design is evidence, not a constraint (step 1 audits it).
+- Only a narrow request inside a sound UI (one button, field, or string) may skip steps 2 and 3 and follow the existing design system. It still runs steps 6 and 7.
 - A change to a screen with saved screenshots re-captures them (step 8), however small the change.
 - Not for backend-only work or whole-repo restructuring (`production-architecture`).
 
 ## Process
 
-1. **Brief.** Subject, user, primary task, screens, constraints, success criteria. If vague, infer concrete ones and state them. Ask only if a wrong guess makes the work unusable. Read `DESIGN.md` and the existing design system, component library, tokens, and patterns. On a full run, screenshot the current UI and list every failure against Quality Priorities, Generic Tells, and the hierarchy rules. Reuse only what passes, and plan the rest as new.
-2. **References.** Find 3 to 5 real, current references with `internet-research`: the leading products in the domain, strong direct competitors, and one adjacent product known for excellent UX. Prefer shipping products over concept shots (Dribbble and award galleries only for inspiration, never as the only references). Open each one (screenshots with a browser tool when available) and record per reference: what it does best (layout, hierarchy, a control, density, onboarding, empty states), what it does poorly, and one idea worth taking. Also look for maintained open-source component libraries or templates that fit the stack.
+1. **Brief.** Subject, user, primary task, screens, constraints, success criteria. Infer and state any that are vague. Read `DESIGN.md` and the existing design system, component library, tokens, and patterns. On a full run, screenshot the current UI and list every failure against Quality Priorities and Generic Tells, hierarchy included. Reuse only what passes and redesign the rest.
+2. **References.** Find 3 to 5 real, current references with `internet-research`: the leading products in the domain, strong direct competitors, and one adjacent product known for excellent UX. Prefer shipping products over concept shots (Dribbble and award galleries never alone). Open each one (with a browser tool when available) and record what it does best (layout, hierarchy, a control, density, onboarding, empty states), what it does poorly, and one idea worth taking. Also find maintained component libraries or templates for the stack.
 3. **Plan** before coding, in the reply or `DESIGN.md`:
    - Direction: one sentence on the look and feel, drawn from the subject's world (materials, vernacular, users), naming which reference ideas it combines and how it beats each.
    - Tokens: 4 to 6 named colours with roles and light and dark values, a small type scale with one or two clearly distinct families, a spacing scale.
@@ -29,10 +28,10 @@ Generic AI frontends come from designing without references, flat hierarchy, and
    - Components: the primitives this UI needs, with states.
    - Signature: at most one memorable visual or interaction idea tied to the subject. Everything else stays disciplined.
 4. **Critique the plan.** Revise anything that could fit an unrelated brief, appears in Generic Tells below, or gives two different levels the same treatment. If the brief names a visual direction, follow it exactly, even when it is one of those looks.
-5. **Build** the plan in repo conventions, naming per `naming-conventions`. Before building any control, form, overlay, tooltip, or scrollable panel, read [references/custom-controls.md](references/custom-controls.md). Before writing any user-facing string, read [references/copy-and-review.md](references/copy-and-review.md) and write every string to its Copy rules. Independent screens may go to workers only when `subagent-delegation` shows it is cheaper. The plan, critique, and screenshot review stay with the orchestrator.
-6. **Copy pass.** List every user-facing string in the diff and check each against the Copy rules in [references/copy-and-review.md](references/copy-and-review.md). Check: the list was made and every item passes.
-7. **Review loop.** The first build is a draft. Never present it. Screenshot every screen at 375px, 768px, and 1440px in light and dark modes (full-page captures are fine here, for checking below the fold), run the tests in [references/copy-and-review.md](references/copy-and-review.md) (blur, five-second, grayscale), and fix every failure. Repeat until a full round finds nothing, at least twice, then remove one element that does not earn its place.
-8. **Save screenshots** to `docs/screenshots/` as `<screen>-<width>px-<theme>.png` with the tracked capture script, per [references/copy-and-review.md](references/copy-and-review.md). These are for people, so capture the viewport only (as a user sees it on their device), never a full-page scroll capture. Check: every screen has all six files, each exactly one viewport tall.
+5. **Build** the plan in repo conventions, naming per `naming-conventions`. Before building any control, form, overlay, tooltip, or scrollable panel, read [references/custom-controls.md](references/custom-controls.md). Before writing any user-facing string, read [references/copy-and-review.md](references/copy-and-review.md) and follow its Copy rules. Workers build independent screens only when `subagent-delegation` shows it is cheaper, and the orchestrator keeps the plan, critique, and review.
+6. **Copy pass** per the same reference. Check: every user-facing string in the diff is listed and passes.
+7. **Review loop.** The first build is a draft. Never present it. Each round, screenshot every screen at 375px, 768px, and 1440px in light and dark modes (full-page allowed), run the reference's tests (blur, five-second, grayscale), and fix every failure. Stop only after a clean round, at least two rounds, then remove one element that does not earn its place.
+8. **Save screenshots** per the reference: viewport-only `docs/screenshots/<screen>-<width>px-<theme>.png` from the tracked capture script. Check: six files per screen, each one viewport tall.
 9. **Record** tokens, components, patterns, the references used, and decisions in `DESIGN.md` per the `project-docs` template. Run Verification.
 
 ## Quality Priorities
@@ -76,41 +75,37 @@ Bad and Good hierarchy: see [references/copy-and-review.md](references/copy-and-
 
 ## Common Rationalisations
 
-| Rationalisation                                   | Reality                                                      |
-| ------------------------------------------------- | ------------------------------------------------------------ |
-| "I know what good looks like, skip references"    | Without references the output regresses to the average.      |
-| "Copy the best reference closely"                 | Take ideas, not layouts or branding. Beat each reference.    |
-| "A native `<select>` is accessible enough"        | It differs per browser and breaks the system. Build one.     |
-| "Sample metrics make the dashboard feel complete" | Fake data is the clearest AI tell and misleads users.        |
-| "It looks right at desktop width"                 | Most breakage is at 375px, tablet, and 200% zoom.            |
-| "Dark mode can come later"                        | Retrofits mean hunting hard-coded colours. Token both now.   |
-| "The first build looks good enough to show"       | First builds fail hierarchy and copy. Loop until clean.      |
-| "Consistent styling means styling it all alike"   | Consistency is per level. Sameness erases hierarchy.         |
-| "It is an existing UI, so keep its design"        | A full run fixes what fails. Building on it keeps the flaws. |
-| "A full-page capture shows everything"            | Users see one viewport. Full-page shots are for review only. |
+| Rationalisation                            | Reality                                                 |
+| ------------------------------------------ | ------------------------------------------------------- |
+| "I know good design, skip references"      | Without references the output regresses to the average. |
+| "Copy the best reference closely"          | Take ideas, not layouts or branding. Beat each one.     |
+| "A native `<select>` is accessible enough" | It differs per browser and breaks the system.           |
+| "Sample metrics make it feel complete"     | Fake data is the clearest AI tell and misleads users.   |
+| "It looks right at desktop width"          | Most breakage is at 375px, tablet, and 200% zoom.       |
+| "Dark mode can come later"                 | Retrofits mean hunting hard-coded colours. Token both.  |
+| "The first build is good enough to show"   | First builds fail hierarchy and copy. Loop until clean. |
+| "Consistent means styling it all alike"    | Consistency is per level. Sameness erases hierarchy.    |
+| "It is an existing UI, so keep its design" | A full run fixes what fails. Keeping it keeps flaws.    |
+| "A full-page capture shows everything"     | Users see one viewport. Full-page is for review only.   |
 
 ## Red Flags
 
 - No references named for a full run, or references that were never opened.
-- A full run on an existing UI whose hierarchy, tokens, or layout are unchanged without an audit showing they already pass.
-- A saved screenshot taller than its viewport (a full-page capture).
+- A full run that keeps an existing UI's hierarchy, tokens, or layout with no audit showing they pass.
 - `alert(`, `<select`, `title=`, or native picker types in the diff.
 - Raw hex, `rgb(`, or named colours outside the theme tokens.
-- Any item from Generic Tells that the brief did not ask for.
-- Claiming the UI looks right without reading a screenshot.
-- A saved screenshot older than the last change to its screen, or a missing width or theme.
+- A saved screenshot older than its screen's last change or taller than its viewport, or a missing width or theme.
 - UI copy in lowercase, Title Case, or all caps, or with exclamation marks.
 - Sections or buttons that look alike regardless of importance, more than one filled primary button in a view, or no active navigation state.
-- Presenting a UI after one screenshot round or without a blur test.
+- Presenting a UI without reading its screenshots, after one round, or without a blur test.
 
 ## Verification
 
-- [ ] Full runs: 3 to 5 opened references recorded with what each does best and how the design beats it, and on an existing UI the step 1 audit lists every failure and each one is fixed.
+- [ ] Full runs: 3 to 5 opened references recorded per step 2, the plan saying how it beats each, and every step 1 audit failure fixed.
 - [ ] Plan ranks each screen into three distinct levels and names its wayfinding cues.
-- [ ] Review loop ran at least two rounds, the last finding nothing, every screen passing the blur, five-second, and grayscale tests. Without browser tools, the visual result is reported unverified.
-- [ ] All six screenshots per screen saved (step 8), viewport-only, matching the current UI, with none left for removed screens.
-- [ ] Copy pass listed every user-facing string, and each passes the Copy rules.
-- [ ] Quality Priorities checked in order: contrast, focus, keyboard, targets, no overflow or horizontal scroll, real states.
-- [ ] Diff searched for the native UI patterns listed in [references/custom-controls.md](references/custom-controls.md).
-- [ ] No Generic Tells, nothing placeholder or fake, and one element removed after review.
+- [ ] Review loop ran at least two rounds, the last clean on every screen. Without browser tools, the visual result is reported unverified.
+- [ ] Step 8 screenshots match the current UI, with none left for removed screens.
+- [ ] Copy pass listed every user-facing string, each passing.
+- [ ] Quality Priorities checked in order, and the diff searched for the native UI patterns in [references/custom-controls.md](references/custom-controls.md).
+- [ ] No Generic Tells the brief did not ask for, nothing placeholder or fake, and one element removed after review.
 - [ ] `DESIGN.md` matches the code. Console, build, lint, and tests pass where available, and anything unverified is stated.

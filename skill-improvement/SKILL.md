@@ -28,7 +28,7 @@ Every `SKILL.md` has front matter with only `name` and `description` (what it do
 - `## Red Flags`: observable signs the skill is being violated.
 - `## Verification`: a checklist of evidence, never "seems right".
 
-Body under 500 lines, and under about 150 where the workflow allows. Conditional detail goes in `references/<topic>.md`, one level deep, each linked from `SKILL.md` with when to read it. Deterministic checks go in `scripts/`. No em dashes or semicolons.
+Body under 500 lines, and under about 150 where the workflow allows. Whole `SKILL.md` under 12,000 characters (skillsaw `context-budget` counts characters / 4 against 3,000 tokens, and strict mode fails CI on it). Conditional detail goes in `references/<topic>.md`, one level deep, each linked from `SKILL.md` with when to read it. Deterministic checks go in `scripts/`. No em dashes or semicolons.
 
 ## Process
 
