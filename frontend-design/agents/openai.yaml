@@ -1,6 +1,6 @@
 interface:
   display_name: "Frontend Design"
-  short_description: "Reference-driven, distinctive UI in light and dark modes"
+  short_description: "Reference-driven UI with clear hierarchy and polished copy"
   default_prompt: "Use $frontend-design to study real reference products, then build a clean, intuitive, accessible frontend in light and dark modes that beats them and does not look generic."
 policy:
   allow_implicit_invocation: true

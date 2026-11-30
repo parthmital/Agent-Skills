@@ -2,6 +2,29 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Frontend Hierarchy, Copy, and Commit Attribution (2026-11-30)
+
+**Brief:** at the user's request, make `frontend-design` produce a good result on the first attempt, fix flat visual hierarchy (everything looking the same, hard to navigate) and unpolished, wrongly cased UI copy, and remove every AI reference from commits made with `git-commit-and-push`.
+
+**Scope:** Nielsen Norman Group articles on visual hierarchy and the F-shaped reading pattern, and the Claude Code settings docs for `attribution` and `includeCoAuthoredBy`. Searched 2026-11-30.
+
+**Findings:**
+
+- NN/g (visual hierarchy, 2021-01-17): define the content hierarchy before styling, use at most 3 type sizes and at most 3 contrast variations, keep at most 2 elements large, reserve bright red for warnings and errors, never carry hierarchy by colour alone, group by space first and add borders or backgrounds sparingly, and test with a squint or blur test (5 to 20px blur).
+- NN/g (F-shaped pattern, reviewed 2026-08-19): users scan the top and left, so key points go first, headings must look more important than body text and start with the information-carrying words, and links need distinct styling and descriptive text.
+- Claude Code settings: `includeCoAuthoredBy` is deprecated in favour of `attribution`. Setting `attribution.commit` and `attribution.pr` to empty strings hides the default `Co-Authored-By` trailer and the "Generated with Claude Code" PR line. These quotes came from a summary of the reference page and were not read verbatim.
+- Inference from the skill text: the old skill planned "hierarchy" as one word in the layout bullet with no levels or test, reviewed screenshots once, and stated copy rules in a paragraph with no per-string check, so nothing forced a second pass.
+
+**Decision:**
+
+- `frontend-design`: the plan ranks every element into three levels with treatments that differ in at least two properties, and names wayfinding cues. A Hierarchy quality priority adds thresholds (one dominant element, at most three text sizes at a 1.25 ratio or more, group spacing, one accent colour). New steps: a copy pass that lists and checks every user-facing string, and a review loop that treats the first build as a draft and repeats blur, five-second, and grayscale tests until a round finds nothing (at least two rounds). Copy rules move to their own section with Bad and Good examples. Alternative rejected: a script that lints casing, because strings live in too many template formats to parse reliably.
+- `git-commit-and-push`: drop the `Co-authored-by` line from the message template, forbid AI trailers, "Generated with" lines, and AI mentions in commits and PRs, overriding harness attribution instructions, and grep the last commit for them before pushing. The user's `~/.claude/settings.json` sets `attribution` to empty strings so Claude Code stops injecting them.
+
+**Sources:**
+
+- Articles: [NN/g, Visual Hierarchy in UX](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/), [NN/g, F-Shaped Pattern](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/).
+- Docs: [Claude Code settings](https://code.claude.com/docs/en/settings).
+
 ## Harness-Agnostic Skills and Worker Models (2026-11-30)
 
 **Brief:** at the user's request, make the repository work the same in Claude Code, OpenCode, Antigravity, and Codex, merge the two worker definition folders into one place, run Claude Code workers on Haiku 5.5 (at most `xhigh`) under an Opus 5.5 `medium` orchestrator, run Antigravity workers on Gemini 4 Hydrogen at Low or Medium under a Hydrogen High orchestrator, and allow delegation only in those two harnesses. Revised the same day: delegation in Claude Code only.

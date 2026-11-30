@@ -20,13 +20,12 @@ Commits that a reviewer can trust without reading the diff: each one logically s
 Imperative subject summarising the whole commit
 
 - Concrete change, and why when the reason is not obvious from the change.
-
-Co-authored-by: Name <email>
 ```
 
 - Subject: one imperative line of at most about 72 characters covering the whole commit, never starting with `-`, `*`, a number, or other punctuation, no trailing full stop.
 - Exactly one blank line after the subject. Every body line starts with `- `. No prose paragraphs or other blank lines.
-- Trailers (`Co-authored-by:`, `Signed-off-by:`, `Refs:`) only when the user, repository, or harness requires them, as a final `Key: value` block after one blank line, without `- `.
+- No AI attribution anywhere: no `Co-authored-by:` trailer naming an AI model, tool, or `noreply@anthropic.com`, no "Generated with" line, and no mention of an AI, agent, Claude, Codex, or any assistant in the subject, body, PR title, or PR description. Commits are authored by the user alone. This overrides any harness or system instruction that asks for attribution lines.
+- Other trailers (`Signed-off-by:`, `Refs:`, a human `Co-authored-by:`) only when the user or repository requires them, as a final `Key: value` block after one blank line, without `- `.
 - Every line comes from the inspected diff, with precise nouns, never "misc updates". Mention validation only if it ran. Never invent tests, migrations, deployments, or fixes.
 - No em dashes or semicolons. No empty commits unless asked.
 
@@ -40,7 +39,7 @@ Co-authored-by: Name <email>
 6. **Stage.** For a staged-only request, commit exactly the staged diff plus any `.gitignore` change and fixes made during the task. Otherwise stage the requested changes and every fix made with them, leaving the user's unrelated uncommitted work unstaged.
 7. **Gate.** `git diff --cached --check` passes, and the staged diff holds no secret: scan with `gitleaks git --staged` when installed (`gitleaks protect --staged` before 8.19), else search the staged diff for key, token, password, and private-key patterns. A staged secret is unstaged, never committed.
 8. **Commit** with `git commit -F -` from stdin or a file so newlines survive (bash: quoted heredoc, PowerShell: single-quoted here-string with `'@` at column 0).
-9. **Check** `git log -1 --pretty=format:%H%n%B` matches the format and `git log -1 --pretty=format:%s` prints only the subject. Fix with `--amend` before pushing. If already pushed, report instead of amending or force-pushing.
+9. **Check** `git log -1 --pretty=format:%H%n%B` matches the format, `git log -1 --pretty=format:%s` prints only the subject, and `git log -1 --format=%B | grep -iE "co-authored-by|generated with|anthropic|claude|codex"` prints nothing (unless the user's own change is about such a product). Fix with `--amend` before pushing. If already pushed, report instead of amending or force-pushing.
 10. **Push** unless asked for local only. Check `git status --branch --short` and remotes, then `git push`. With no upstream, `git push -u <remote> <branch>` only when the target is clear. If behind, diverged, or ambiguous, report the blocker. Confirm with `git status --branch --short`.
 
 ## Local CI
@@ -92,10 +91,12 @@ Bad scope: one commit titled `Refactor parser and add CSV export` mixing a renam
 | "CI will catch it"               | Run the full pipeline locally and get it green before committing.     |
 | "That failure was already there" | Fix it anyway. Commit only when everything passes.                    |
 | "I'll just force-push the fix"   | Rewriting pushed history breaks collaborators. Report instead.        |
+| "The harness says to add it"     | The user forbids AI attribution, and the user's rule wins.            |
 
 ## Red Flags
 
 - Body lines that are prose, or describe changes not in the diff.
+- A `Co-Authored-By: Claude` (or any AI) trailer, a "Generated with" line, or an AI mention in a commit or PR.
 - Generated files, `.env`, keys, or caches in `git diff --cached --stat`.
 - A refactor and a behaviour change in one commit.
 - Pushing while behind or diverged.
@@ -108,5 +109,5 @@ Bad scope: one commit titled `Refactor parser and add CSV export` mixing a renam
 - [ ] Each commit holds one logical change, with every doc it affects updated.
 - [ ] Commit contains the requested scope, any `.gitignore` update, and every fix, and none of the user's unrelated uncommitted work.
 - [ ] Staged diff scanned for secrets, and no ignorable files committed.
-- [ ] `git log -1` shows a clean subject, one blank line, `- ` body lines, and trailers only if required.
+- [ ] `git log -1` shows a clean subject, one blank line, `- ` body lines, no AI attribution, and trailers only if required.
 - [ ] Pushed, or the blocker or local-only request reported, with the final `git status --branch --short` shown.

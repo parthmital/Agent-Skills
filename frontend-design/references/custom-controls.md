@@ -15,3 +15,5 @@ Native UI differs across Chrome, Safari, Firefox, and mobile, so replace everyth
 Allowed only as invisible plumbing: real `<input>` and `<textarea>` for typing, fully restyled, because rebuilding text editing breaks IME, autofill, spell check, password managers, and mobile keyboards. Visually hidden native elements that give custom controls semantics or form value are also plumbing, and so is the OS file chooser, share sheet, and permission prompts, triggered from custom controls.
 
 Custom controls keep native-level behaviour: keyboard support, focus management, ARIA roles and states, screen-reader labels, escape and outside-click handling, touch targets. Build on the repo's headless accessible library, else add a maintained one (such as React Aria or Radix) rather than hand-rolling behaviour.
+
+Before finishing, search the diff for `alert(`, `confirm(`, `prompt(`, `title=`, `<select`, `<datalist`, native picker `type=` values, `<details`, `<dialog`, `<progress`, `<meter`, and forms without `novalidate`, and replace each hit that is not plumbing.

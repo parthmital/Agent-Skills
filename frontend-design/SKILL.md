@@ -1,19 +1,19 @@
 ---
 name: frontend-design
-description: Builds distinctive, minimal, intuitive, fully responsive frontend UI and UX by studying several real reference products first and designing to beat them, with custom accessible components, light and dark modes, and a screenshot-verified result that never looks generic or templated. Use when the user asks to build, redesign, restyle, polish, or simplify any user-facing website, web app, page, component, dashboard, landing page, game, or design system, or to update its screenshots.
+description: Builds distinctive, minimal, intuitive, fully responsive frontend UI and UX by studying several real reference products first and designing to beat them, with a planned visual hierarchy, polished copy, custom accessible components, light and dark modes, and a screenshot review loop that never ships a first draft or a generic look. Use when the user asks to build, redesign, restyle, polish, or simplify any user-facing website, web app, page, component, dashboard, landing page, game, or design system, fix its visual hierarchy, navigation clarity, or UI copy, or update its screenshots.
 ---
 
 # Frontend Design
 
 ## Overview
 
-Generic AI frontends come from designing without references: the model falls back to its average. This skill grounds every design in several real, current products from the same domain, takes the best idea from each, avoids their weaknesses, and ships something clearer and more distinctive than all of them. Usability beats novelty, and every element must earn its place.
+Generic AI frontends come from designing without references, flat hierarchy, and shipping the first draft. This skill grounds every design in real products from the same domain, plans what the eye sees first, and reviews screenshots until nothing fails. Usability beats novelty, and every element must earn its place.
 
 ## When to Use
 
 - Any new or changed user-facing UI: pages, components, apps, dashboards, games, design systems.
-- Small changes to an existing UI (one component, a bug, a restyle within the system) skip steps 2 and 3 and follow the existing design system.
-- A change to a screen with saved screenshots re-captures them (step 6), however small the change.
+- Small changes to an existing UI skip steps 2 and 3 and follow the existing design system, but still run steps 6 and 7.
+- A change to a screen with saved screenshots re-captures them (step 8), however small the change.
 - Not for backend-only work or whole-repo restructuring (`production-architecture`).
 
 ## Process
@@ -23,13 +23,16 @@ Generic AI frontends come from designing without references: the model falls bac
 3. **Plan** before coding, in the reply or `DESIGN.md`:
    - Direction: one sentence on the look and feel, drawn from the subject's world (materials, vernacular, users), naming which reference ideas it combines and how it beats each.
    - Tokens: 4 to 6 named colours with roles and light and dark values, a small type scale with one or two clearly distinct families, a spacing scale.
-   - Layout: the first screen as an ASCII wireframe, hierarchy, responsive behaviour, and what is left out.
+   - Layout: the first screen as an ASCII wireframe, responsive behaviour, and what is left out.
+   - Hierarchy, per screen: rank every element as level 1 (what the user must see first, plus the primary action), level 2 (headings, key data, secondary actions), or level 3 (metadata, help, tertiary actions), each differing from the next in at least two of size, weight, contrast, position, and space. Name the wayfinding cues: active navigation item, a page title matching its navigation label, breadcrumbs or a back link below two levels.
    - Components: the primitives this UI needs, with states.
    - Signature: at most one memorable visual or interaction idea tied to the subject. Everything else stays disciplined.
-4. **Critique the plan.** Revise anything that could fit an unrelated brief or appears in Generic Tells below. If the brief names a visual direction, follow it exactly, even when it is one of those looks.
-5. **Build** the plan in repo conventions, naming per `naming-conventions`. Before building any control, form, overlay, tooltip, or scrollable panel, read [references/custom-controls.md](references/custom-controls.md). Independent screens may go to workers only when `subagent-delegation` shows it is cheaper. The plan, critique, and screenshot review stay with the orchestrator.
-6. **Review and save screenshots** at 375px, 768px, and 1440px in light and dark modes. Read each one critically against the references: is it clearer, denser where it should be, calmer where it should be? Fix what fails, then remove one element that does not earn its place. Save the final set to `docs/screenshots/` (or the repository's existing screenshot folder) as kebab-case `<screen>-<width>px-<theme>.png` files, for example `dashboard-375px-light.png`, one file per screen, width, and theme. Re-capture a screen whenever a change alters it, and delete the files of removed screens. Capture with one tracked script in `scripts/`, created on first use and reused for every re-capture, that takes the URL, widths, themes, and output folder as arguments. Check: every screen has all six files.
-7. **Record** tokens, components, patterns, the references used, and decisions in `DESIGN.md` per the `project-docs` template. Run Verification.
+4. **Critique the plan.** Revise anything that could fit an unrelated brief, appears in Generic Tells below, or gives two different levels the same treatment. If the brief names a visual direction, follow it exactly, even when it is one of those looks.
+5. **Build** the plan in repo conventions, naming per `naming-conventions`. Before building any control, form, overlay, tooltip, or scrollable panel, read [references/custom-controls.md](references/custom-controls.md). Before writing any user-facing string, read [references/copy-and-review.md](references/copy-and-review.md) and write every string to its Copy rules. Independent screens may go to workers only when `subagent-delegation` shows it is cheaper. The plan, critique, and screenshot review stay with the orchestrator.
+6. **Copy pass.** List every user-facing string in the diff and check each against the Copy rules in [references/copy-and-review.md](references/copy-and-review.md). Check: the list was made and every item passes.
+7. **Review loop.** The first build is a draft. Never present it. Screenshot every screen at 375px, 768px, and 1440px in light and dark modes, run the tests in [references/copy-and-review.md](references/copy-and-review.md) (blur, five-second, grayscale), and fix every failure. Repeat until a full round finds nothing, at least twice, then remove one element that does not earn its place.
+8. **Save screenshots** to `docs/screenshots/` as `<screen>-<width>px-<theme>.png` with the tracked capture script, per [references/copy-and-review.md](references/copy-and-review.md). Check: every screen has all six files.
+9. **Record** tokens, components, patterns, the references used, and decisions in `DESIGN.md` per the `project-docs` template. Run Verification.
 
 ## Quality Priorities
 
@@ -39,9 +42,10 @@ Check in this order. A higher item never trades away for a lower one.
 2. Touch and interaction: 44px targets with 8px spacing, instant press feedback, no hover-only actions, loading and disabled states.
 3. Layout: responsive from 320px to wide desktop and 200% zoom, no horizontal scroll, no clipped or overflowing text, reserved space for media (no layout shift).
 4. Task flow: the first screen is the actual tool, app, or game unless a landing page was asked for. One primary action per view, fewest steps, progressive disclosure for advanced controls.
-5. Content: real domain objects and labels, meaningful empty, error, and loading states, visible form labels (never placeholder-only) with errors beside the field.
-6. Visual system: theme tokens only (no raw hex in components), one icon set, a type scale (body at least 16px on mobile, 14px minimum in dense tools, never sized by viewport width), line length under about 80 characters, every state styled.
-7. Motion: 150 to 250ms eased transitions that clarify state or direct manipulation, one orchestrated moment at most.
+5. Hierarchy: one dominant element per view, at most two large. At most three text sizes plus one display size, each step at least 1.25 times the last, headings also heavier or higher contrast. Space inside a group is at most half the space between groups, and headings sit closer to their content than to the section above. Space before borders or backgrounds. One accent colour for the primary action and current location, red only for errors and destructive actions, secondary actions visibly quieter.
+6. Content: real domain objects and labels, meaningful empty, error, and loading states, visible form labels (never placeholder-only) with errors beside the field.
+7. Visual system: theme tokens only (no raw hex in components), one icon set, a type scale (body at least 16px on mobile, 14px minimum in dense tools, never sized by viewport width), line length under about 80 characters, every state styled.
+8. Motion: 150 to 250ms eased transitions that clarify state or direct manipulation, one orchestrated moment at most.
 
 ## Generic Tells
 
@@ -52,8 +56,6 @@ Never use these by default, because they mark a frontend as AI-generated. Derive
 - Type and copy: a big hero number with a small label and gradient accent, one highlighted word in a headline, decorative eyebrow labels, all-caps labels everywhere, "powerful insights" copy, arrows appended to every button, lorem ipsum.
 - Content: fake metrics, testimonials, logos, or social proof, repeated icon tiles, emoji as icons.
 - Motion: fade-and-slide-up on every section, hover lift on every card.
-
-Copy is written for the user: name controls by action ("Save changes", not "Submit"), keep terms consistent, make errors say what went wrong and how to fix it, and make empty states invite the next action. No text about the UI's own design. Use sentence case for labels, headings, and messages: capitalise the first word, plus proper nouns and acronyms in their official form (GitHub, JavaScript, PDF). Messages are full sentences ending in a full stop, and labels and buttons have none. Use no exclamation marks, slang, emoji, or all-caps words.
 
 ## Examples
 
@@ -69,24 +71,20 @@ First screen: missed-appointment queue (left, 60%), slot picker for the selected
 Signature: pressing R on a row opens the next three free slots inline, so most rebookings take two keystrokes.
 ```
 
-Bad copy: `Oops!! Something went wrong :( Try again later!!`
-
-Good copy (illustrative):
-
-```text
-Could not save changes. Check your connection, then select Save changes again.
-```
+Bad and Good hierarchy: see [references/copy-and-review.md](references/copy-and-review.md).
 
 ## Common Rationalisations
 
-| Rationalisation                                   | Reality                                                                          |
-| ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| "I know what good looks like, skip references"    | Without references the output regresses to the generic average.                  |
-| "Copy the best reference closely"                 | Take ideas, not layouts or branding. The goal is to beat each reference.         |
-| "A native `<select>` is accessible enough"        | It looks different on every browser and breaks the system. Build a custom one.   |
-| "Sample metrics make the dashboard feel complete" | Fake data is the clearest AI tell and misleads users.                            |
-| "It looks right at desktop width"                 | Most breakage is at 375px, tablet, and 200% zoom.                                |
-| "Dark mode can come later"                        | Retrofitting themes means hunting hard-coded colours. Token both from the start. |
+| Rationalisation                                   | Reality                                                    |
+| ------------------------------------------------- | ---------------------------------------------------------- |
+| "I know what good looks like, skip references"    | Without references the output regresses to the average.    |
+| "Copy the best reference closely"                 | Take ideas, not layouts or branding. Beat each reference.  |
+| "A native `<select>` is accessible enough"        | It differs per browser and breaks the system. Build one.   |
+| "Sample metrics make the dashboard feel complete" | Fake data is the clearest AI tell and misleads users.      |
+| "It looks right at desktop width"                 | Most breakage is at 375px, tablet, and 200% zoom.          |
+| "Dark mode can come later"                        | Retrofits mean hunting hard-coded colours. Token both now. |
+| "The first build looks good enough to show"       | First builds fail hierarchy and copy. Loop until clean.    |
+| "Consistent styling means styling it all alike"   | Consistency is per level. Sameness erases hierarchy.       |
 
 ## Red Flags
 
@@ -96,15 +94,18 @@ Could not save changes. Check your connection, then select Save changes again.
 - Any item from Generic Tells that the brief did not ask for.
 - Claiming the UI looks right without reading a screenshot.
 - A saved screenshot older than the last change to its screen, or a missing width or theme.
-- UI copy in title case, all caps, or with exclamation marks.
+- UI copy in lowercase, Title Case, or all caps, or with exclamation marks.
+- Sections or buttons that look alike regardless of importance, more than one filled primary button in a view, or no active navigation state.
+- Presenting a UI after one screenshot round or without a blur test.
 
 ## Verification
 
 - [ ] New designs: 3 to 5 opened references recorded with what each does best and how the design beats it.
-- [ ] Screenshots at 375px, 768px, and 1440px in light and dark modes taken, read, and saved to `docs/screenshots/` (step 6). Without browser tools, the visual result is reported unverified.
-- [ ] Every saved screenshot matches the current UI: re-captured after each change that altered its screen, with no files left for removed screens.
-- [ ] UI copy checked for sentence case, full sentences in messages, and no exclamation marks, slang, or all-caps words.
+- [ ] Plan ranks each screen into three distinct levels and names its wayfinding cues.
+- [ ] Review loop ran at least two rounds, the last finding nothing, every screen passing the blur, five-second, and grayscale tests. Without browser tools, the visual result is reported unverified.
+- [ ] All six screenshots per screen saved (step 8), matching the current UI, with none left for removed screens.
+- [ ] Copy pass listed every user-facing string, and each passes the Copy rules.
 - [ ] Quality Priorities checked in order: contrast, focus, keyboard, targets, no overflow or horizontal scroll, real states.
-- [ ] Searched the diff for `alert(`, `confirm(`, `prompt(`, `title=`, `<select`, `<datalist`, native picker `type=` values, `<details`, `<dialog`, `<progress`, `<meter`, and forms without `novalidate`.
+- [ ] Diff searched for the native UI patterns listed in [references/custom-controls.md](references/custom-controls.md).
 - [ ] No Generic Tells, nothing placeholder or fake, and one element removed after review.
 - [ ] `DESIGN.md` matches the code. Console, build, lint, and tests pass where available, and anything unverified is stated.

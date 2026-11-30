@@ -19,21 +19,21 @@ Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigrav
 
 ## Skills
 
-| Skill                      | Purpose                                                                                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend-design`          | Reference-driven UI: studies 3 to 5 real products, designs to beat them, custom accessible components, light and dark modes, screenshot-verified and saved for the README. |
-| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format, secret and `.gitignore` checks, and push.                             |
-| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                             |
-| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                           |
-| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.           |
-| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                  |
-| `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                            |
-| `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.             |
-| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                      |
-| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.           |
-| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                               |
-| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                             |
-| `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                 |
+| Skill                      | Purpose                                                                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design`          | Reference-driven UI: studies 3 to 5 real products, designs to beat them, planned three-level hierarchy, a checked copy pass, light and dark modes, and a screenshot review loop until clean. |
+| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format with no AI attribution, secret and `.gitignore` checks, and push.                        |
+| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                                               |
+| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                                             |
+| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.                             |
+| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                                    |
+| `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                                              |
+| `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.                               |
+| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                                        |
+| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.                             |
+| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                                                 |
+| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                               |
+| `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                                   |
 
 `internet-research` is the entry point for non-trivial work. `AGENTS.md` makes research the default because model knowledge is a dated snapshot: the agent checks current docs for the versions in use and looks for existing solutions before building. It picks a depth (Quick or Full), judges sources on evidence rather than status, and records lasting decisions in a `RESEARCH.md` at the target repository's root. The prior art behind this repository's own design is in [RESEARCH.md](RESEARCH.md).
 
@@ -165,6 +165,7 @@ agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 |-- <skill>/
 |   |-- SKILL.md
 |   `-- agents/openai.yaml
+|-- frontend-design/references/copy-and-review.md
 |-- frontend-design/references/custom-controls.md
 |-- kaggle-jupyter-notebooks/
 |   |-- references/kaggle-authoring.md
@@ -199,6 +200,7 @@ agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 
 | Path                                                               | Purpose                                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `frontend-design/references/copy-and-review.md`                    | UI copy rules, the hierarchy review loop tests, and screenshot saving.                          |
 | `frontend-design/references/custom-controls.md`                    | Browser-native UI to replace with custom components.                                            |
 | `kaggle-jupyter-notebooks/references/kaggle-authoring.md`          | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.    |
 | `kaggle-jupyter-notebooks/references/runtime-budget.md`            | Kaggle session time limit, elastic work, splitting into several notebooks.                      |
