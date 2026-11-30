@@ -12,6 +12,7 @@ When the user invokes skills by name (`/frontend-design /production-architecture
 
 - Scope: the arguments if given, otherwise everything the skill covers in the current repository (all user-facing UI, the whole repository, every doc). Never shrink it to a sample, the changed files, or a first pass.
 - Execute every step, reference, script, and output the skill defines, including research, screenshots, and doc updates. Skip a step only when its condition is false, and say which step and why.
+- Run the skill's full path, never its reduced path for small changes, existing work, or a light mode. Existing code, design, and docs are inputs to audit against the skill's standard, not a baseline to preserve: rebuild every part that falls short (for UI, its visual hierarchy included), and keep only what already meets the standard.
 - Do not stop after a plan or audit to ask whether to continue. Ask only where the Ask rule or the skill's own hard constraints require it, then finish everything else.
 - End with the skill's Verification checklist, each item marked done with its evidence or not done with the reason.
 
@@ -71,7 +72,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - Solve each problem once: before debugging an error, search the installed skills for its text and apply any recorded fix. After solving a hard or repeated problem, record it with `skill-improvement`.
 - Do not reinvent the wheel: adopt or adapt the best existing solution that research finds. Prefer reliable, maintainable solutions with the least complexity.
 - Write the minimum code that fully completes the task and every fix. Add no unrequested features, abstractions, configurability, or premature optimisation.
-- Follow the existing style, tooling, package manager, and tests, and the existing architecture unless the task is to change it. Add dependencies only when justified, installed inside the repository.
+- Follow the existing style, tooling, package manager, and tests, and the existing architecture and design unless the task is to change them (a skill invoked by name is such a task for everything it covers). Add dependencies only when justified, installed inside the repository.
 - Names follow the repository's recorded conventions, else `naming-conventions`: one convention per kind of identifier, and every name says what the thing is or does.
 - For every task, proactively identify and implement all relevant fixes, improvements, and necessary changes, including every issue found anywhere in the repository, even when unrelated to the task. Never leave known issues or unfinished work behind, and report each fix made. Where a fix needs an action the Ask rule above covers, or a skill's hard constraint forbids it, ask or report the issue instead of silently leaving it.
 - Update all documentation affected by every change in the same task: project docs (via `project-docs`), skill files, docstrings, comments, and help text.

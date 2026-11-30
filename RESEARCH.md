@@ -2,6 +2,27 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Full Skill Runs on Existing Work and Viewport Screenshots (2026-11-30)
+
+**Brief:** at the user's request, stop named skill runs from building on flawed existing work (a `/frontend-design` run left an existing UI's hierarchy unchanged because the skill let small changes to an existing UI skip design steps), and save user-facing screenshots as device viewports instead of full-page scroll captures.
+
+**Scope:** Playwright docs for `page.screenshot` and emulation. Read 2026-11-30.
+
+**Findings:**
+
+- Playwright `page.screenshot`: `fullPage` captures the full scrollable page instead of the visible viewport and defaults to `false`.
+- Playwright emulation: `deviceScaleFactor` is a `browser.newContext` option that emulates high-DPI displays.
+- Inference from the skill text: the existing-UI shortcut in `frontend-design` had no limit on size, so any edit of an existing UI could skip references and planning, and `AGENTS.md` required every step but not the full path of a skill with a reduced path.
+
+**Decision:**
+
+- `AGENTS.md`: a named skill runs its full path, treats existing code, design, and docs as inputs to audit against its standard, and rebuilds whatever falls short. This applies to every skill.
+- `frontend-design`: full runs audit the current UI in step 1 and redesign what fails, hierarchy included. Only a narrow request inside an otherwise sound UI may skip references and planning. Saved screenshots are viewport-only at 375x812, 768x1024, and 1440x900, and full-page captures stay in the review loop. `project-docs` embeds only viewport captures.
+
+**Sources:**
+
+- Docs: [Playwright, page.screenshot](https://playwright.dev/docs/api/class-page#page-screenshot), [Playwright, Emulation](https://playwright.dev/docs/emulation).
+
 ## Frontend Hierarchy, Copy, and Commit Attribution (2026-11-30)
 
 **Brief:** at the user's request, make `frontend-design` produce a good result on the first attempt, fix flat visual hierarchy (everything looking the same, hard to navigate) and unpolished, wrongly cased UI copy, and remove every AI reference from commits made with `git-commit-and-push`.
