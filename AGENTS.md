@@ -8,6 +8,13 @@ When instructions conflict, the first that applies wins: safety and the Ask rule
 
 Before each task, check the available skills. If one plausibly applies, invoke it before acting and follow it fully: its steps, outputs, and Verification checklist are part of the task. When several apply, follow all of them.
 
+When the user invokes skills by name (`/frontend-design /production-architecture`, or "run security-hardening"), the request is the complete workflow of each one, end to end, in the order given:
+
+- Scope: the arguments if given, otherwise everything the skill covers in the current repository (all user-facing UI, the whole repository, every doc). Never shrink it to a sample, the changed files, or a first pass.
+- Execute every step, reference, script, and output the skill defines, including research, screenshots, and doc updates. Skip a step only when its condition is false, and say which step and why.
+- Do not stop after a plan or audit to ask whether to continue. Ask only where the Ask rule or the skill's own hard constraints require it, then finish everything else.
+- End with the skill's Verification checklist, each item marked done with its evidence or not done with the reason.
+
 Intent map:
 
 - Any non-trivial task, technology choice, or claim that depends on current or external facts, comparisons, or citations: `internet-research`
@@ -24,7 +31,7 @@ Intent map:
 - Resume, CV, or LinkedIn project description: `resume-and-linkedin`
 - Hard problem solved, a skill rule was wrong or missing, or skill edits: `skill-improvement`
 
-Wrong thoughts: "this is too small for a skill", "I'll check skills after gathering context", "I remember what the skill says". Check and load the skill first.
+Wrong thoughts: "this is too small for a skill", "I'll check skills after gathering context", "I remember what the skill says", "the user invoked it, so a quick pass is enough". Check and load the skill first.
 
 ## Research
 

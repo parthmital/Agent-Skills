@@ -35,6 +35,8 @@ Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigrav
 | `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                               |
 | `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                                   |
 
+Invoking skills by name, such as `/frontend-design /production-architecture`, runs each one end to end: every step, script, and output, over the arguments given or else everything the skill covers in the current repository, without pausing to ask whether to continue, and closing with its Verification checklist. `AGENTS.md` (Skills) holds the rule.
+
 `internet-research` is the entry point for non-trivial work. `AGENTS.md` makes research the default because model knowledge is a dated snapshot: the agent checks current docs for the versions in use and looks for existing solutions before building. It picks a depth (Quick or Full), judges sources on evidence rather than status, and records lasting decisions in a `RESEARCH.md` at the target repository's root. The prior art behind this repository's own design is in [RESEARCH.md](RESEARCH.md).
 
 `skill-improvement` closes the loop. `AGENTS.md` tells the agent to search the skills for an error's text before debugging it, and to record every hard problem it solves in the skill that loads when the problem recurs. Fixes with no owning skill go in `skill-improvement/references/environment-fixes.md`.
