@@ -1,6 +1,6 @@
 # Agent Skills
 
-Reusable agent skills, global agent rules, and Claude Code and Antigravity worker subagents. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
+Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigravity, and Codex, plus worker subagents for Claude Code. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
 
 ## Table of Contents
 
@@ -41,24 +41,20 @@ Reusable agent skills, global agent rules, and Claude Code and Antigravity worke
 
 `project-docs` owns the documentation of target repositories, the README included: which file answers which question, when a file should exist, and one template per file. The skills that write `ARCHITECTURE.md`, `DESIGN.md`, `SECURITY.md`, and `RESEARCH.md` follow its templates.
 
-Merged on 2026-11-13 (see [RESEARCH.md](RESEARCH.md#skill-consolidation-and-cost-aware-delegation-2026-11-13)): `research-driven-development` into `internet-research`, `readme-generator` into `project-docs`, and `resume-tailoring` with `linkedin-project-description` into `resume-and-linkedin`.
+Merged on 2026-11-13 (see [RESEARCH.md](RESEARCH.md#skill-consolidation-and-cost-aware-delegation-2026-11-13)): `research-driven-development` into `internet-research`, `readme-generator` into `project-docs`, and `resume-tailoring` with `linkedin-project-description` into `resume-and-linkedin`. On 2026-11-30 (see [RESEARCH.md](RESEARCH.md#harness-agnostic-skills-and-worker-models-2026-11-30)) the top-level `claude-code-agents/` folder moved to `subagent-delegation/assets/claude-code-agents/` and the Antigravity worker definitions were removed, so re-create the `~/.claude/agents` junction and delete `~/.gemini/config/agents.json` after pulling.
 
 ## Orchestration
 
-The goal is the lowest total usage for a correct result. The main session works inline by default and spawns a worker only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work (many files, long logs, many web pages) whose result is a short, checkable summary. A Haiku 5.5 token costs about a fortieth of an Opus 5.5 token, but every spawn also pays for a brief, a cold start, a report, and validation, so small tasks are cheaper inline.
+The goal is the lowest total usage for a correct result. The main session works inline by default and spawns a worker only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work (many files, long logs, many web pages) whose result is a short, checkable summary.
 
-| Role              | Claude Code model                                                    | Does                                                                                                        |
-| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Orchestrator      | Main session, Opus 5.5 at medium effort                              | Understands the request, researches, decides, does most work inline, validates worker results, and replies. |
-| `task-worker`     | Haiku 5.5, `medium` by default, `low` to `xhigh` per brief           | One bounded change from a written brief: bulk edits, mechanical refactors, long check runs.                 |
-| `research-worker` | Haiku 5.5, `medium` by default, `low` to `xhigh` per brief, no edits | One bounded question: codebase inventories, multi-source web research, scanner runs, audits.                |
+| Harness     | Main session                | Workers (`task-worker`, `research-worker`)                      |
+| ----------- | --------------------------- | --------------------------------------------------------------- |
+| Claude Code | Opus 5.5 at `medium` effort | Haiku 5.5, `medium` by default, `low` to `xhigh` per task       |
+| Antigravity | Any                         | None: delegation is not verified here, so the work stays inline |
+| OpenCode    | Any                         | None: delegation is not verified here, so the work stays inline |
+| Codex       | Any                         | None: delegation is not verified here, so the work stays inline |
 
-Model and effort settings, from the [Claude Code model configuration](https://code.claude.com/docs/en/model-config), [subagents](https://code.claude.com/docs/en/sub-agents), and [costs](https://code.claude.com/docs/en/costs) docs:
-
-- Main session: `/model opus` and `/effort medium` (Opus 5.5 defaults to medium).
-- Workers: `model: haiku` and `effort: medium` in their definition files. The orchestrator passes `effort` on each Agent call to go lower or higher, never above `xhigh`.
-- Leave `CLAUDE_CODE_EFFORT_LEVEL` unset: it overrides every subagent's `effort`.
-- Check whether delegation pays: `/usage` on a subscription plan shows the share of recent usage spent by subagents.
+The settings, commands, and the reasons behind them are in `subagent-delegation` (Harness Settings). The worker definitions are in `subagent-delegation/assets/claude-code-agents/`.
 
 ## Installation
 
@@ -80,7 +76,7 @@ After a skill is merged or renamed, delete the stale link with `cmd /c rmdir "$H
 Worker subagents, when `~/.claude/agents` does not exist yet:
 
 ```powershell
-New-Item -ItemType Junction -Path "$HOME\.claude\agents" -Target "$PWD\claude-code-agents"
+New-Item -ItemType Junction -Path "$HOME\.claude\agents" -Target "$PWD\subagent-delegation\assets\claude-code-agents"
 ```
 
 Global rules: make `~/.claude/CLAUDE.md` a one-line import of `AGENTS.md`, so it never drifts from this repository. The import escapes spaces in the path with backslashes, and the file is written without a byte order mark:
@@ -90,7 +86,7 @@ $import = "@" + ($PWD.Path -replace '\\', '/' -replace ' ', '\ ') + "/AGENTS.md"
 [IO.File]::WriteAllText("$HOME\.claude\CLAUDE.md", $import + "`n")
 ```
 
-On POSIX use `ln -s "$PWD/<skill>" ~/.claude/skills/<skill>`, `ln -s "$PWD/claude-code-agents" ~/.claude/agents`, and an import line such as `@/path/to/Agent-Skills/AGENTS.md` in `~/.claude/CLAUDE.md`.
+On POSIX use `ln -s "$PWD/<skill>" ~/.claude/skills/<skill>`, `ln -s "$PWD/subagent-delegation/assets/claude-code-agents" ~/.claude/agents`, and an import line such as `@/path/to/Agent-Skills/AGENTS.md` in `~/.claude/CLAUDE.md`.
 
 ### OpenCode
 
@@ -102,38 +98,52 @@ New-Item -ItemType SymbolicLink -Path "$HOME\.config\opencode\AGENTS.md" -Target
 
 A file symlink needs Windows Developer Mode or an elevated shell, unlike the junctions above. Inside this repository the project `AGENTS.md` loads too, so a session here sees the same rules twice.
 
-OpenCode V2 does not read `~/.claude/agents`, and its agent frontmatter differs from Claude Code's, so the worker definitions apply to Claude Code only.
+OpenCode V2 does not read `~/.claude/agents`, and `subagent-delegation` keeps OpenCode sessions inline, so no worker definitions are installed for it.
 
 ### Google Antigravity
 
-Skills, custom subagents, and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans and fails to parse JSON manifests that start with a UTF-8 byte order mark, so register the repository skills and `antigravity-agents/` via BOM-free `skills.json` and `agents.json` manifests, and symlink `AGENTS.md` (run in PowerShell from the repository root):
+Skills and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans and fails to parse JSON manifests that start with a UTF-8 byte order mark, so register the repository skills via a BOM-free `skills.json` manifest, and symlink `AGENTS.md` (run in PowerShell from the repository root):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.gemini\config" | Out-Null
 $repo = $PWD.Path -replace '\\', '/'
 [IO.File]::WriteAllText("$HOME\.gemini\config\skills.json", "{`"entries`":[{`"path`":`"$repo`"}]}`n")
-[IO.File]::WriteAllText("$HOME\.gemini\config\agents.json", "{`"entries`":[{`"path`":`"$repo/antigravity-agents`"}]}`n")
 
 cmd.exe /c "mklink `"$HOME\.gemini\config\AGENTS.md`" `"$PWD\AGENTS.md`""
 ```
 
-On POSIX use `ln -s "$PWD/AGENTS.md" ~/.gemini/config/AGENTS.md` and the same `skills.json` and `agents.json` manifests with `"$PWD"` paths. Antigravity loads `~/.gemini/config/AGENTS.md` as an always-on global rule (`user_global`). It discards a file in `~/.gemini/config/rules/` that lacks YAML frontmatter with a `trigger` value, so do not put `AGENTS.md` there. Antigravity custom agents use `name`, `description`, `tools`, `subagent`, `mainAgent`, and `model` (`inherit`, `flash_lite`, `flash`, or `pro`), so `antigravity-agents/` holds the Antigravity definitions while `claude-code-agents/` stays for Claude Code. If stale junctions exist in `~/.gemini/config/skills/`, remove each with `cmd /c rmdir "$HOME\.gemini\config\skills\<name>"` so they do not mislead future checks.
+On POSIX use `ln -s "$PWD/AGENTS.md" ~/.gemini/config/AGENTS.md` and the same `skills.json` manifest with a `"$PWD"` path. Antigravity loads `~/.gemini/config/AGENTS.md` as an always-on global rule (`user_global`). It discards a file in `~/.gemini/config/rules/` that lacks YAML frontmatter with a `trigger` value, so do not put `AGENTS.md` there. Antigravity custom subagents are not installed, because `subagent-delegation` keeps Antigravity sessions inline. Delete any `~/.gemini/config/agents.json` left from an earlier install. If stale junctions exist in `~/.gemini/config/skills/`, remove each with `cmd /c rmdir "$HOME\.gemini\config\skills\<name>"` so they do not mislead future checks.
 
-A harness without subagents runs the `subagent-delegation` decomposition and validation inline. A harness that does not follow links needs a copy of each skill folder (`SKILL.md`, `agents/`, `references/`, `scripts/`, `assets/`), recopied after every change.
+### Codex
+
+Codex reads personal skills from `~/.agents/skills` and follows symlinked skill folders. It reads global rules from `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and does not document `@` imports, so link `AGENTS.md` itself. `agents/openai.yaml` in each skill is the Codex skill metadata file.
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.agents\skills", "$HOME\.codex" | Out-Null
+foreach ($d in Get-ChildItem -Directory | Where-Object { Test-Path "$($_.FullName)\SKILL.md" }) {
+  $link = "$HOME\.agents\skills\$($d.Name)"
+  if (-not (Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target $d.FullName }
+}
+cmd.exe /c "mklink `"$HOME\.codex\AGENTS.md`" `"$PWD\AGENTS.md`""
+```
+
+On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AGENTS.md" ~/.codex/AGENTS.md`. OpenCode also reads `~/.agents/skills`, so after this it finds each skill twice with identical content, which is harmless. Codex custom subagents (TOML files in `~/.codex/agents/`) are not installed, because `subagent-delegation` keeps Codex sessions inline.
+
+Any other harness, or one without subagents, runs the `subagent-delegation` method inline. A harness that does not follow links needs a copy of each skill folder (`SKILL.md`, `agents/`, `references/`, `scripts/`, `assets/`), recopied after every change.
 
 `agents/openai.yaml` in each skill is optional metadata (`display_name`, `short_description`, `default_prompt`, `allow_implicit_invocation`) for harnesses that read it. Others ignore it.
 
 ### Verify the Links
 
-Each skill folder should appear once as a junction in `~/.claude/skills/`, `~/.claude/agents` should be a junction to `claude-code-agents/`, the global rules files should resolve to this repository's `AGENTS.md`, and Antigravity's manifests should load every skill and worker subagent:
+Each skill folder should appear once as a junction in `~/.claude/skills/`, `~/.claude/agents` should be a junction to `subagent-delegation/assets/claude-code-agents/`, the global rules files should resolve to this repository's `AGENTS.md`, and Antigravity's manifest should load every skill:
 
 ```powershell
 Get-ChildItem "$HOME\.claude\skills" -Force |
   Select-Object Directory, Name, LinkType, Target
-Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\opencode\AGENTS.md", "$HOME\.gemini\config\AGENTS.md" |
+Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\opencode\AGENTS.md", "$HOME\.gemini\config\AGENTS.md", "$HOME\.codex\AGENTS.md" |
   Select-Object FullName, LinkType, Target
-Get-Content "$HOME\.gemini\config\skills.json", "$HOME\.gemini\config\agents.json"
-agy -p "List every skill in <skills> and subagent in <subagents>." --model gemini-3.8-flash-low
+Get-Content "$HOME\.gemini\config\skills.json"
+agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 ```
 
 `~/.claude/skills/synced` is Claude Code's own cache, not part of this repository. `~/.claude/CLAUDE.md` is a regular file whose `@` import points at `AGENTS.md`.
@@ -145,12 +155,6 @@ agy -p "List every skill in <skills> and subagent in <subagents>." --model gemin
 |-- .github/
 |   |-- dependabot.yml
 |   `-- workflows/ci.yml
-|-- antigravity-agents/
-|   |-- research-worker.md
-|   `-- task-worker.md
-|-- claude-code-agents/
-|   |-- research-worker.md
-|   `-- task-worker.md
 |-- scripts/
 |   `-- check_repo.py
 |-- tests/
@@ -176,6 +180,9 @@ agy -p "List every skill in <skills> and subagent in <subagents>." --model gemin
 |-- resume-and-linkedin/assets/resume-template.tex
 |-- security-hardening/references/scanner-fixes.md
 |-- skill-improvement/references/environment-fixes.md
+|-- subagent-delegation/assets/claude-code-agents/
+|   |-- research-worker.md
+|   `-- task-worker.md
 |-- .gitattributes
 |-- .gitignore
 |-- .prettierignore
@@ -190,33 +197,31 @@ agy -p "List every skill in <skills> and subagent in <subagents>." --model gemin
 
 `<skill>` stands for each of the 13 skill folders listed above. Each has a `SKILL.md` (the instructions) and an `agents/openai.yaml` (optional harness metadata).
 
-| Path                                                      | Purpose                                                                                         |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `antigravity-agents/task-worker.md`                       | Antigravity worker that makes one briefed change and reports its checks.                        |
-| `antigravity-agents/research-worker.md`                   | Read-only Antigravity worker that answers one briefed question with evidence.                   |
-| `claude-code-agents/task-worker.md`                       | Claude Code worker that makes one briefed change and reports its checks.                        |
-| `claude-code-agents/research-worker.md`                   | Read-only Claude Code worker that answers one briefed question with evidence.                   |
-| `frontend-design/references/custom-controls.md`           | Browser-native UI to replace with custom components.                                            |
-| `kaggle-jupyter-notebooks/references/kaggle-authoring.md` | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.    |
-| `kaggle-jupyter-notebooks/references/runtime-budget.md`   | Kaggle session time limit, elastic work, splitting into several notebooks.                      |
-| `kaggle-jupyter-notebooks/scripts/notebook_doctor.py`     | Notebook maintenance CLI ([Notebook Helper](#notebook-helper)).                                 |
-| `latex-research-papers/references/latex-fixes.md`         | Overflow, float placement, bibliography, and link fixes, and the Tectonic install.              |
-| `latex-research-papers/scripts/check_paper.py`            | Tectonic compile plus layout, reference, and citation checks ([Paper Checker](#paper-checker)). |
-| `production-architecture/references/local-launch.md`      | Rules for the one-command `npm run dev` launcher.                                               |
-| `project-docs/references/doc-templates.md`                | One template per project doc.                                                                   |
-| `project-docs/references/notebook-walkthrough.md`         | Cell-by-cell README rules for notebook repositories.                                            |
-| `resume-and-linkedin/assets/resume-template.tex`          | Single-page LaTeX resume template, copied to `Resume.tex` in a new resume workspace.            |
-| `security-hardening/references/scanner-fixes.md`          | checkov, gitleaks, and zizmor quirks in CI.                                                     |
-| `skill-improvement/references/environment-fixes.md`       | Tool and environment fixes that no other skill owns.                                            |
-| `scripts/check_repo.py`                                   | This repository's own conventions ([Checks](#checks)).                                          |
-| `tests/`                                                  | pytest tests for `notebook_doctor.py`, `check_paper.py`, and `scripts/check_repo.py`.           |
-| `.github/workflows/ci.yml`                                | Runs every check in [Checks](#checks) on each push to `main` and each pull request.             |
-| `.github/dependabot.yml`                                  | Monthly update pull requests for `requirements.txt` and the pinned GitHub Actions.              |
-| `requirements.txt`                                        | Pinned Python packages for the helper scripts and the checks.                                   |
-| `pyproject.toml`                                          | ruff and pytest settings only. This is not a Python package.                                    |
-| `.skillsaw.yaml`                                          | skillsaw lint settings, with each disabled rule's reason.                                       |
-| `.gitattributes`                                          | LF normalisation, and fonts, images, PDFs, and zips as binary.                                  |
-| `.prettierrc.json`, `.prettierignore`                     | Prettier settings (tabs, tab width 2) and the local folders it skips.                           |
+| Path                                                               | Purpose                                                                                         |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `frontend-design/references/custom-controls.md`                    | Browser-native UI to replace with custom components.                                            |
+| `kaggle-jupyter-notebooks/references/kaggle-authoring.md`          | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.    |
+| `kaggle-jupyter-notebooks/references/runtime-budget.md`            | Kaggle session time limit, elastic work, splitting into several notebooks.                      |
+| `kaggle-jupyter-notebooks/scripts/notebook_doctor.py`              | Notebook maintenance CLI ([Notebook Helper](#notebook-helper)).                                 |
+| `latex-research-papers/references/latex-fixes.md`                  | Overflow, float placement, bibliography, and link fixes, and the Tectonic install.              |
+| `latex-research-papers/scripts/check_paper.py`                     | Tectonic compile plus layout, reference, and citation checks ([Paper Checker](#paper-checker)). |
+| `production-architecture/references/local-launch.md`               | Rules for the one-command `npm run dev` launcher.                                               |
+| `project-docs/references/doc-templates.md`                         | One template per project doc.                                                                   |
+| `project-docs/references/notebook-walkthrough.md`                  | Cell-by-cell README rules for notebook repositories.                                            |
+| `resume-and-linkedin/assets/resume-template.tex`                   | Single-page LaTeX resume template, copied to `Resume.tex` in a new resume workspace.            |
+| `security-hardening/references/scanner-fixes.md`                   | checkov, gitleaks, and zizmor quirks in CI.                                                     |
+| `skill-improvement/references/environment-fixes.md`                | Tool and environment fixes that no other skill owns.                                            |
+| `subagent-delegation/assets/claude-code-agents/task-worker.md`     | Claude Code worker that makes one briefed change and reports its checks.                        |
+| `subagent-delegation/assets/claude-code-agents/research-worker.md` | Read-only Claude Code worker that answers one briefed question with evidence.                   |
+| `scripts/check_repo.py`                                            | This repository's own conventions ([Checks](#checks)).                                          |
+| `tests/`                                                           | pytest tests for `notebook_doctor.py`, `check_paper.py`, and `scripts/check_repo.py`.           |
+| `.github/workflows/ci.yml`                                         | Runs every check in [Checks](#checks) on each push to `main` and each pull request.             |
+| `.github/dependabot.yml`                                           | Monthly update pull requests for `requirements.txt` and the pinned GitHub Actions.              |
+| `requirements.txt`                                                 | Pinned Python packages for the helper scripts and the checks.                                   |
+| `pyproject.toml`                                                   | ruff and pytest settings only. This is not a Python package.                                    |
+| `.skillsaw.yaml`                                                   | skillsaw lint settings, with each disabled rule's reason.                                       |
+| `.gitattributes`                                                   | LF normalisation, and fonts, images, PDFs, and zips as binary.                                  |
+| `.prettierrc.json`, `.prettierignore`                              | Prettier settings (tabs, tab width 2) and the local folders it skips.                           |
 
 ## Notebook Helper
 
@@ -274,7 +279,7 @@ The anatomy every skill follows is in `skill-improvement` (Skill Anatomy) and en
 
 - One skill per workflow. Merge skills that share most rules and triggers, and reference other skills by name instead of repeating them.
 - Front matter has only `name` (matching the folder) and `description`: what the skill does in third person, then a `Use when` clause with every trigger, at most 1024 characters.
-- Low freedom (exact commands) for fragile steps, high freedom for judgement. Write for the least capable model that runs the skill, including Haiku workers, and cut anything the agent already does by default.
+- Low freedom (exact commands) for fragile steps, high freedom for judgement. Write for the least capable model that runs the skill, including small worker models, and cut anything the agent already does by default.
 - Never contradict `AGENTS.md`. Where a skill's hard constraint blocks a fix, the skill says to report the issue instead.
 - No em dashes or semicolons anywhere, enforced by `scripts/check_repo.py` (Markdown code is exempt).
 - Move material needed only for some tasks into `references/`, linked directly from `SKILL.md` with a pointer saying when to read it. A reference over 100 lines opens with a contents line.
@@ -337,7 +342,7 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 | `check_repo.py` reports a semicolon or em dash.                                           | A rule of `AGENTS.md` (Writing) was broken in prose, a comment, or a string.                                             | `.\.venv\Scripts\python scripts\check_repo.py`     | Rewrite with a full stop, comma, colon, or parentheses. Markdown code blocks and inline code are exempt.                    |
 | `check_repo.py` reports heading case.                                                     | A minor word is capitalised, or a major word or tool name is lowercase.                                                  | `.\.venv\Scripts\python scripts\check_repo.py`     | Lowercase the minor word, capitalise the major one, or put the tool name in backticks.                                      |
 | `skillsaw` fails on a warning.                                                            | A skill breaks a spec or content rule.                                                                                   | `.\.venv\Scripts\skillsaw explain <rule-id>`       | Fix the skill, or disable a rule in `.skillsaw.yaml` only with its reason.                                                  |
-| Workers ignore the `effort` set in their brief or definition.                             | `CLAUDE_CODE_EFFORT_LEVEL` is set, or the worker definitions are not installed.                                          | `echo $env:CLAUDE_CODE_EFFORT_LEVEL` and `/agents` | Unset the variable, or link `claude-code-agents` as shown in [Installation](#installation).                                 |
+| Claude Code workers ignore the `effort` set in their brief or definition.                 | `CLAUDE_CODE_EFFORT_LEVEL` is set, or the worker definitions are not installed.                                          | `echo $env:CLAUDE_CODE_EFFORT_LEVEL` and `/agents` | Unset the variable, or link `subagent-delegation/assets/claude-code-agents` as shown in [Installation](#installation).      |
 
 ## Known Limitations
 
@@ -345,7 +350,7 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 - `check_paper.py` tests cover its parsing and checks, not a real Tectonic compile or PDF. Run it on a paper after changing it.
 - `notebook_doctor.py` is not a secret scanner. Review notebooks manually before sharing them.
 - Skills are checked for structure, not behaviour: there is no evaluation suite that runs them with Haiku and Opus on sample tasks.
-- The worker definitions use separate schemas in `claude-code-agents/` and `antigravity-agents/`. Other harnesses ignore them and run the delegation method inline.
+- The Codex install in [Installation](#installation) follows the Codex docs and is untested, because Codex is not installed on the machine that maintains this repository. OpenCode, Antigravity, and Codex sessions never spawn workers.
 
 ## Documentation
 

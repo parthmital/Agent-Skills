@@ -48,7 +48,7 @@ Body under 500 lines, and under about 150 where the workflow allows. Conditional
 
 4. **Merge, never append**: rewrite the rule or entry that already covers the area, and delete rules that proved wrong or redundant. Aim for no net growth. Merge whole skills when two share most of their rules and triggers, and keep them separate when their workflows differ.
 5. **Write entries** as `- **<symptom>**: <cause>. <fix>. Check: <how>.` in one to three lines, like [references/environment-fixes.md](references/environment-fixes.md).
-6. **Write for the least capable model** that runs the skill, including Haiku workers: explicit steps, stated negative constraints, and examples where output style matters, without explaining what any model already knows.
+6. **Write for the least capable model** that runs the skill, including small worker models: explicit steps, stated negative constraints, and examples where output style matters, without explaining what any model already knows.
 7. **Upgrading or creating a skill**: research the best existing skills and current practice for the domain with `internet-research` (skill registries such as skills.sh, well-maintained skill repositories, vendor docs), adopt what beats the current text, then trial it once on a representative task in a fresh context. Fix every step the trial skipped or misread.
 8. **Ship**: edit the source repository of the skills (installed skills are links to it, otherwise copy the changed folders and confirm with a recursive diff). Update its README, `agents/openai.yaml`, and `RESEARCH.md` as the change requires, and run its checks. Commit only when asked (`git-commit-and-push`).
 9. **Report** in one line what was recorded or changed and where.

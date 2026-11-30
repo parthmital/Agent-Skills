@@ -10,8 +10,8 @@ Exits 1 and lists every problem when:
   README.md, or breaks the file naming convention (kebab-case, Python snake_case),
 - a Markdown heading breaks the heading case convention,
 - the AGENTS.md intent map does not route to exactly the skill folders,
-- a Claude Code or Antigravity agent definition lacks required front matter fields,
-  uses an invalid Antigravity `model` tier, or is not listed in README.md,
+- a Claude Code worker definition in `subagent-delegation/assets/claude-code-agents/`
+  lacks required front matter fields or is not listed in README.md,
 - the README skills table or skill folder count does not match the skill folders,
 - any text file has an em dash, or a semicolon outside Markdown code (the AGENTS.md
   Writing rule: this repository has no code that needs one).
@@ -39,10 +39,7 @@ SECTIONS = (
 OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
 SUPPORT_DIRS = ("references", "scripts", "assets")
 AGENT_FIELDS = ("name", "description", "model", "effort")
-AGENTS_DIR = ROOT / "claude-code-agents"
-AGY_AGENT_FIELDS = ("name", "description", "model")
-AGY_AGENTS_DIR = ROOT / "antigravity-agents"
-AGY_MODELS = {"inherit", "flash_lite", "flash", "pro"}
+AGENTS_DIR = ROOT / "subagent-delegation" / "assets" / "claude-code-agents"
 SKIPPED_DIRS = {".git", ".venv", ".cache", ".agent-local", "node_modules"}
 TEXT_SUFFIXES = {".md", ".py", ".tex", ".yaml", ".yml", ".toml", ".txt", ".json"}
 TEXT_NAMES = {".gitignore", ".gitattributes", ".prettierignore"}
@@ -210,44 +207,22 @@ def check_intent_map(agents: str, names: list[str]) -> list[str]:
     return problems
 
 
-def check_agent_file(
-    path: Path, folder: str, required: tuple[str, ...], readme: str
-) -> tuple[dict, list[str]]:
-    where = f"{folder}/{path.name}"
-    front = front_matter(path.read_text(encoding="utf-8")) or {}
-    problems = [
-        f"{where}: front matter lacks `{field}`"
-        for field in required
-        if not front.get(field)
-    ]
-    if front.get("name") != path.stem:
-        problems.append(f"{where}: `name` must equal the file name `{path.stem}`")
-    if not KEBAB_FILE.match(path.name):
-        problems.append(f"{where}: file name must be kebab-case")
-    if where not in readme:
-        problems.append(f"{where} is not listed in README.md")
-    return front, problems
-
-
 def check_agent_definitions(readme: str) -> list[str]:
     problems = []
     for path in sorted(AGENTS_DIR.glob("*.md")):
-        _, file_problems = check_agent_file(path, AGENTS_DIR.name, AGENT_FIELDS, readme)
-        problems += file_problems
-    for path in sorted(AGY_AGENTS_DIR.glob("*.md")):
-        where = f"{AGY_AGENTS_DIR.name}/{path.name}"
-        front, file_problems = check_agent_file(
-            path, AGY_AGENTS_DIR.name, AGY_AGENT_FIELDS, readme
-        )
-        problems += file_problems
-        if front.get("model") and front.get("model") not in AGY_MODELS:
-            problems.append(f"{where}: `model` must be one of {sorted(AGY_MODELS)}")
-        for flag in ("subagent", "mainAgent"):
-            if not isinstance(front.get(flag), bool):
-                problems.append(f"{where}: front matter `{flag}` must be a boolean")
-        tools = front.get("tools")
-        if not isinstance(tools, list) or not tools:
-            problems.append(f"{where}: front matter `tools` must be a non-empty list")
+        where = f"{AGENTS_DIR.name}/{path.name}"
+        front = front_matter(path.read_text(encoding="utf-8")) or {}
+        problems += [
+            f"{where}: front matter lacks `{field}`"
+            for field in AGENT_FIELDS
+            if not front.get(field)
+        ]
+        if front.get("name") != path.stem:
+            problems.append(f"{where}: `name` must equal the file name `{path.stem}`")
+        if not KEBAB_FILE.match(path.name):
+            problems.append(f"{where}: file name must be kebab-case")
+        if where not in readme:
+            problems.append(f"{where} is not listed in README.md")
     return problems
 
 

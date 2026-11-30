@@ -1,15 +1,15 @@
 ---
 name: subagent-delegation
-description: Decides whether a piece of work is cheaper inline or in a low-cost worker subagent (Haiku 5.5 in Claude Code), picks the lowest effort level that will succeed, writes a short brief, and validates the result cheaply. Use before spawning any subagent, before reading many files, long logs, or many web pages in the main session, or when the user asks to delegate, parallelise, orchestrate, use subagents, or save usage limits.
+description: Decides whether a piece of work is cheaper inline or in a worker subagent, picks the worker model and lowest effort that will succeed (Haiku 5.5 in Claude Code, the only harness where workers are spawned), writes a short brief, and validates the result cheaply. Ships the Claude Code `task-worker` and `research-worker` definitions. Use before spawning any subagent, before reading many files, long logs, or many web pages in the main session, or when the user asks to delegate, parallelise, orchestrate, use subagents, or save usage limits.
 ---
 
 # Subagent Delegation
 
 ## Overview
 
-The goal is the lowest total usage for a correct result, not the most delegation. A Haiku 5.5 token costs about one fortieth of an Opus 5.5 token (API list prices: Haiku 5.5 $0.10 input and $0.50 output per million tokens, Opus 5.5 $4 and $20), but every spawn also pays fixed costs that land partly on the orchestrator:
+The goal is the lowest total usage for a correct result, not the most delegation. A worker may run on a cheaper model or at a lower effort than the main session, but every spawn also pays fixed costs that land partly on the orchestrator:
 
-- The orchestrator writes the brief (Opus output tokens) and later reads the report (Opus context, re-read on every later turn).
+- The orchestrator writes the brief (its own output tokens) and later reads the report (its context, re-read on every later turn).
 - The worker starts cold: system prompt, `AGENTS.md`, skill list, and tool definitions, with no shared prompt cache.
 - The orchestrator validates the result, and a failed worker costs a retry or a redo.
 
@@ -18,8 +18,8 @@ So delegation pays only when the worker absorbs much more reading than the brief
 ## When to Use
 
 - Before every subagent spawn, and before the orchestrator reads many files, long logs, or many web pages itself.
+- Spawn workers only in Claude Code, with the settings in Harness Settings. In OpenCode, Antigravity, Codex, and any other harness, never spawn: keep the same discipline inline and read only what a decision needs.
 - `AGENTS.md` gives standing permission to spawn workers under this skill without asking.
-- In a harness without subagents, keep the same discipline inline: read only what a decision needs.
 
 ## Process
 
@@ -28,8 +28,8 @@ So delegation pays only when the worker absorbs much more reading than the brief
    - The result compresses to a short report (about 25 lines) that the orchestrator can check cheaply: a test or command, a quoted source, `path:line` evidence, or a short diff.
    - The brief is much shorter than the work: paths and decisions, not conversation history.
    - It is not a decision (architecture, technology, scope, severity, what to tell the user), not risky or hard to detect when wrong (security fixes, migrations, public API changes, irreversible actions), and needs no back-and-forth with the user.
-2. **Size.** One worker per independent chunk of reading. Batch related small tasks into one worker. Never split work so two workers read the same material. Parallel workers save wall time, not usage: run them in parallel only when each is needed anyway, they are independent, and no two edit the same file (otherwise in sequence, or with `isolation: "worktree"`).
-3. **Pick the model and effort.** `model: "haiku"`, with the lowest effort the table allows. Pass `effort` on the Agent call. Raise one level only after a failure caused by reasoning, not by a bad brief.
+2. **Size.** One worker per independent chunk of reading. Batch related small tasks into one worker. Never split work so two workers read the same material. Parallel workers save wall time, not usage: run them in parallel only when each is needed anyway, they are independent, and no two edit the same file (otherwise in sequence, or in separate worktrees where the harness offers them).
+3. **Pick the model and effort** from Harness Settings for the harness in use, at the lowest effort the table allows. Raise one level only after a failure caused by reasoning, not by a bad brief.
 
    | Effort   | Use for                                                                                                          |
    | -------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -52,9 +52,24 @@ So delegation pays only when the worker absorbs much more reading than the brief
    - Audits: confirm a finding against the code only before acting on it.
    - "Done" or "passing" without command output counts as unverified. Repository-wide checks run once, after all workers finish.
 6. **Recover.** Wrong or partial result: one short follow-up to the same worker (it keeps its context) naming exactly what is wrong. A second failure: do it inline. Never resend the same brief. Revert any change outside the boundary.
-7. **Measure.** On subscription plans, `/usage` in Claude Code shows the share of recent usage spent by subagents. If delegation is not lowering total usage, delegate less.
+7. **Measure** with the harness's usage view (Harness Settings). If delegation is not lowering total usage, delegate less.
 
-Spawn with `subagent_type: "task-worker"` (edits) or `"research-worker"` (read-only), defined in `claude-code-agents/` (linked into `~/.claude/agents/`) and `antigravity-agents/` (registered via `~/.gemini/config/agents.json` for `invoke_subagent`). Claude Code definitions default to `effort: medium` (leave `CLAUDE_CODE_EFFORT_LEVEL` unset so it does not override per-call `effort`). Without them, use a general agent with `model: "haiku"` and an explicit `effort` in Claude Code, or `Model: "flash"` in Antigravity.
+## Harness Settings
+
+Only Claude Code has verified worker settings. Its two workers are `task-worker` (edits) and `research-worker` (read-only). Add a harness here only after its worker model, effort control, and definition format are tested end to end.
+
+### Claude Code
+
+- Main session: Opus 5.5 at `medium` effort (`/model opus`, `/effort medium`).
+- Workers: Haiku 5.5, defined in [assets/claude-code-agents/task-worker.md](assets/claude-code-agents/task-worker.md) and [assets/claude-code-agents/research-worker.md](assets/claude-code-agents/research-worker.md) (`model: haiku`, `effort: medium`), linked as `~/.claude/agents`. Spawn with `subagent_type: "task-worker"` or `"research-worker"` and pass `effort` (`low` to `xhigh`) on each Agent call. Without the definitions, use a general agent with `model: "haiku"` and an explicit `effort`.
+- Cost: a Haiku 5.5 token costs about a fortieth of an Opus 5.5 token (API list prices per million tokens: Haiku 5.5 $0.10 input and $0.50 output, Opus 5.5 $4 and $20).
+- Leave `CLAUDE_CODE_EFFORT_LEVEL` unset: it overrides every worker's `effort`.
+- Parallel editors on overlapping files: `isolation: "worktree"`.
+- Measure: `/usage` on a subscription plan shows the share of recent usage spent by subagents.
+
+### Other Harnesses
+
+OpenCode, Antigravity, Codex, and any other harness: never spawn workers, even where the harness offers subagents. Do the work inline with the same discipline.
 
 ## Examples
 
@@ -64,7 +79,7 @@ Delegated: "Find every place the 30 services under `services/` read environment 
 
 Bad brief: `Fix the billing tests.`
 
-Good brief (`task-worker`, `effort: "low"`, because the fix is fully specified):
+Good brief (`task-worker`, `effort: "low"` in Claude Code, because the fix is fully specified):
 
 ```text
 Goal: make tests/billing pass after `calc_total` was renamed to `compute_invoice_total` in src/billing/totals.py (done, do not revert).
@@ -78,18 +93,20 @@ If blocked: stop and report the failing test and its error.
 
 ## Common Rationalisations
 
-| Rationalisation                        | Reality                                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| "Haiku is 40 times cheaper, delegate"  | Only per token. Brief, cold start, report, validation, and retries often cost more than the work. |
-| "Use xhigh to be safe"                 | Effort multiplies thinking tokens. Start at the lowest level the table allows.                    |
-| "Parallel is faster, so spawn more"    | Parallelism saves time, not usage. Each spawn adds start-up and report cost.                      |
-| "The worker said the tests pass"       | Rerun the one command. Workers report optimistically.                                             |
-| "Re-check everything the worker did"   | Validation that repeats the work erases the saving. Check the claim, not the whole effort.        |
-| "The worker will work out the context" | It starts empty. Missing context produces plausible, wrong work and a costly retry.               |
+| Rationalisation                         | Reality                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| "The worker model is cheaper, delegate" | Only per token. Brief, cold start, report, validation, and retries often cost more than the work. |
+| "Use xhigh to be safe"                  | Effort multiplies thinking tokens. Start at the lowest level the table allows.                    |
+| "Parallel is faster, so spawn more"     | Parallelism saves time, not usage. Each spawn adds start-up and report cost.                      |
+| "The worker said the tests pass"        | Rerun the one command. Workers report optimistically.                                             |
+| "Re-check everything the worker did"    | Validation that repeats the work erases the saving. Check the claim, not the whole effort.        |
+| "The worker will work out the context"  | It starts empty. Missing context produces plausible, wrong work and a costly retry.               |
+| "This harness has subagents too"        | Only the Claude Code settings are verified. Elsewhere, work inline.                               |
 
 ## Red Flags
 
 - A worker spawned for work smaller than its brief, or for a decision.
+- A worker spawned in OpenCode, Antigravity, Codex, or another harness without verified settings.
 - `effort: "xhigh"` on a mechanical or well-specified task.
 - Several workers reading the same files, or many tiny workers where one batched worker would do.
 - A brief with no done-when check, or a deliverable that returns whole files or raw output.
@@ -98,8 +115,8 @@ If blocked: stop and report the failing test and its error.
 
 ## Verification
 
-- [ ] Every spawn passed Decide, and the inline alternative was cheaper to skip.
-- [ ] Each worker got the lowest fitting effort, and every brief had all seven parts.
+- [ ] Every spawn passed Decide, happened in Claude Code, and the inline alternative was cheaper to skip.
+- [ ] Each worker used Haiku 5.5 and the lowest fitting effort, and every brief had all seven parts.
 - [ ] Parallel workers were independent, with disjoint file scopes and no shared reading.
 - [ ] Every result validated with the cheapest proving check, and the repository checks ran once at the end.
-- [ ] The final reply says what was delegated, at which effort, what the orchestrator verified, and what remains unverified.
+- [ ] The final reply says what was delegated, at which model and effort, what the orchestrator verified, and what remains unverified.

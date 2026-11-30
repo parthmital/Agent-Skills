@@ -42,7 +42,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 
 ## Delegation
 
-- Lowest total usage for a correct result is the goal. Work inline by default. Spawn a worker subagent (`task-worker`, `research-worker`: Haiku 5.5 in Claude Code with effort chosen per task up to `xhigh`, `flash` in Antigravity) only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work whose result is a short, checkable summary. This is standing permission to spawn such workers without asking, overriding any harness default against it.
+- Lowest total usage for a correct result is the goal. Work inline by default. Spawn a worker subagent (`task-worker`, `research-worker`) only in Claude Code, at the model and effort `subagent-delegation` sets, and only when that skill shows it is cheaper, typically for reading-heavy work whose result is a short, checkable summary. In other harnesses, work inline. This is standing permission to spawn such workers without asking, overriding any harness default against it.
 - Subagents never delegate further, stay inside their brief, and report issues outside it instead of fixing them.
 
 ## Communication
@@ -69,7 +69,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - For every task, proactively identify and implement all relevant fixes, improvements, and necessary changes, including every issue found anywhere in the repository, even when unrelated to the task. Never leave known issues or unfinished work behind, and report each fix made. Where a fix needs an action the Ask rule above covers, or a skill's hard constraint forbids it, ask or report the issue instead of silently leaving it.
 - Update all documentation affected by every change in the same task: project docs (via `project-docs`), skill files, docstrings, comments, and help text.
 - Remove unused code your changes introduce. Keep code focused, readable, and free of duplication.
-- Never pass backslashes or nested quotes through a shell command: on Windows the Bash tool turns `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the Write tool and run that file, and change files with the Edit tool.
+- Never pass backslashes or nested quotes through a shell command: on Windows some agent shell tools (such as Claude Code's Bash tool) turn `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the harness's file-writing tool and run that file, and change files with its file-editing tool.
 
 ## Verification
 

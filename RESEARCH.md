@@ -2,7 +2,35 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Harness-Agnostic Skills and Worker Models (2026-11-30)
+
+**Brief:** at the user's request, make the repository work the same in Claude Code, OpenCode, Antigravity, and Codex, merge the two worker definition folders into one place, run Claude Code workers on Haiku 5.5 (at most `xhigh`) under an Opus 5.5 `medium` orchestrator, run Antigravity workers on Gemini 4 Hydrogen at Low or Medium under a Hydrogen High orchestrator, and allow delegation only in those two harnesses. Revised the same day: delegation in Claude Code only.
+
+**Scope:** Antigravity subagents, models, effort, and changelog docs, the Codex skills, AGENTS.md, and subagents docs, OpenCode skills and rules docs, and local `agy` 1.4.7 experiments (`agy models`, `agy plugin validate --strict`, and headless runs that invoked probe subagents). Searched and tested 2026-11-30. Codex and OpenCode were not installed, so their findings rest on docs only.
+
+**Findings:**
+
+- `agy models` lists `gemini-4-hydrogen-low`, `-medium`, `-high`, and `-xhigh`. Antigravity documents subagent `model` as a tier only (`inherit`, `flash`, `pro`, default `inherit`) and no effort field or per-call model or effort option for `invoke_subagent`.
+- `agy plugin validate --strict` rejects `model: gemini-4-hydrogen-low` and `model: hydrogen` (`Invalid model tier ... The loader skips this agent`) and reports nothing for unknown keys such as `effort` and `disallowedTools`.
+- Probe subagents under a Hydrogen Medium main session ran as `flash`: `gemini-4-hydrogen-tiered-high`, `pro`: `gemini-4-hydrogen-tiered-xhigh`, `inherit`: `gemini-4-hydrogen-medium` (the main session's level), and `flash_lite`: `gemini-3.5-flash-lite`, read from each subagent's transcript. Under a Hydrogen High main session, `flash` also ran as `tiered-high`. So no definition pins Hydrogen Low or Medium while the main session runs at High.
+- The two harnesses cannot share one definition file: Antigravity rejects `model: haiku`, and the `tools` field takes different tool names in each harness (Antigravity warns that an unknown tool name can hang a subagent).
+- Codex reads personal skills from `$HOME/.agents/skills` (symlinks followed), global rules from `~/.codex/AGENTS.md` (`AGENTS.override.md` first), and custom subagents as TOML in `~/.codex/agents/`. `agents/openai.yaml` is its skill metadata file. OpenCode reads skills from `~/.config/opencode/skills`, `~/.claude/skills`, and `~/.agents/skills`, and global rules from `~/.config/opencode/AGENTS.md`, falling back to `~/.claude/CLAUDE.md` without expanding imports.
+
+**Decision:**
+
+- Move `claude-code-agents/` to `subagent-delegation/assets/claude-code-agents/`, so the skill that decides delegation owns its workers.
+- Remove the Antigravity worker definitions, at the user's direction the same day: Antigravity subagents are volatile (no effort control, tier mappings that changed with model retirements), so only the verified Claude Code workers remain. A briefly added check that kept the two harnesses' worker bodies identical was removed with them. Alternative considered and rejected first: keeping Antigravity workers on `model: flash` (Hydrogen High), which misses the user's Low or Medium target and saves nothing per token.
+- `subagent-delegation` keeps a Harness Settings section with a Claude Code subsection and an Other Harnesses rule: OpenCode, Antigravity, Codex, and any other harness never spawn workers. A harness is added only after its worker model, effort control, and definition format are tested end to end.
+- `AGENTS.md` Delegation names Claude Code as the only harness that spawns workers, and its shell-escaping rule names Claude Code's Bash tool as one example instead of assuming it. README Installation gains a Codex section and drops the Antigravity `agents.json` manifest.
+
+**Sources:**
+
+- Docs: [Antigravity subagents](https://antigravity.google/docs/subagents.md), [Antigravity models](https://antigravity.google/docs/models.md), [Antigravity effort](https://antigravity.google/docs/cli/commands/effort), [Antigravity changelog](https://antigravity.google/docs/changelog/) (CLI v1.1.5, 2026-07-21: subagent `model` tier, CLI v1.5.8, 2026-11-13: Hydrogen Low to XHigh), [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [OpenCode skills](https://opencode.ai/docs/skills/), [OpenCode rules](https://opencode.ai/docs/rules/).
+- Local tests: `agy` 1.4.7 on Windows, 2026-11-30.
+
 ## Global Harness Links (2026-11-27)
+
+**Superseded in part 2026-11-30:** the Claude Code workers now live in `subagent-delegation/assets/claude-code-agents/`, the Antigravity workers and `agents.json` were removed, and Codex is covered. See Harness-Agnostic Skills and Worker Models.
 
 **Brief:** which filesystem links and discovery manifests make this repository's skills, worker agents, and rules global in Claude Code, OpenCode, and Google Antigravity, and where each harness actually reads them.
 
