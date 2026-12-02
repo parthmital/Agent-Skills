@@ -99,7 +99,7 @@ def _build_pdf_with_pages(path, pages_text, links=None, with_bookmark=False):
             for uri in links[index]:
                 writer.add_annotation(index, Link(rect=(10, 10, 50, 25), url=uri))
     if with_bookmark:
-        writer.add_outline_item("Title", 0)
+        writer.add_outline_item(title="Title", page_number=0)
     with path.open("wb") as handle:
         writer.write(handle)
 
@@ -131,6 +131,31 @@ def test_pdf_checks_flags_unresolved_bookmarks_unlinked_doi_and_late_float(
     assert any("PDF has no bookmarks" in item for item in problems)
     assert any("not clickable in the PDF" in item for item in problems)
     assert placement == ["figure 1 is on page 3, first mentioned on page 1"]
+
+
+def test_pdf_checks_renders_pages_with_pypdfium2(check_paper, tmp_path):
+    pdf = tmp_path / "paper.pdf"
+    render_dir = tmp_path / "pages"
+    _build_pdf_with_pages(
+        pdf,
+        ["First page", "Second page"],
+        with_bookmark=True,
+    )
+    report, problems, placement = check_paper.pdf_checks(
+        pdf,
+        floats=[],
+        appendix=None,
+        targets={},
+        render=render_dir,
+        check_links=False,
+    )
+    assert problems == []
+    assert placement == []
+    assert any("Rendered 2 pages to" in line for line in report)
+    assert sorted(p.name for p in render_dir.glob("*.png")) == [
+        "page-01.png",
+        "page-02.png",
+    ]
 
 
 def test_main_end_to_end_blocking_and_clean_with_allow_and_externaldocument(

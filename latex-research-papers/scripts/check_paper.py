@@ -391,12 +391,14 @@ def pdf_checks(
             )
         else:
             render.mkdir(parents=True, exist_ok=True)
-            document = pdfium.PdfDocument(str(pdf))
-            for i in range(len(document)):
-                document[i].render(scale=1.3).to_pil().save(
-                    render / f"page-{i + 1:02d}.png"
-                )
-            report.append(f"Rendered {len(document)} pages to {render}")
+            with pdfium.PdfDocument(str(pdf)) as document:
+                for i in range(len(document)):
+                    bitmap = document[i].render(scale=1.3)
+                    try:
+                        bitmap.to_pil().save(render / f"page-{i + 1:02d}.png")
+                    finally:
+                        bitmap.close()
+                report.append(f"Rendered {len(document)} pages to {render}")
     return report, problems, placement
 
 
