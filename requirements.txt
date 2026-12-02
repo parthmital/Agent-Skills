@@ -8,5 +8,5 @@ pillow==13.0.0
 # Repository checks (README "Checks"): tests, Python lint, skill lint, repo conventions.
 pytest==9.2.0
 ruff==0.17.6
-skillsaw==0.22.0
+skillsaw==0.23.0
 PyYAML==6.0.4
