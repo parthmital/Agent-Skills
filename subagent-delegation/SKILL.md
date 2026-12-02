@@ -42,7 +42,7 @@ So delegation pays only when the worker absorbs much more reading than the brief
    1. Goal: the outcome in one sentence.
    2. Context: exact paths, decisions already made, and the skills to load by name.
    3. Scope: what to change or answer, and what to leave alone.
-   4. Constraints: the negative rules that matter here (no new dependencies, no commits, no weakening tests, no notebook execution).
+   4. Constraints: the negative rules that matter here (no new dependencies, no commits, no weakening assertions to hide failures, no production hacks to appease stale tests, no notebook execution).
    5. Deliverable: the shortest return format that lets you validate. Never "return the file" or "paste the output".
    6. Done when: the check to run and its expected result.
    7. If blocked: stop and report what blocked and what was tried. Never guess or widen scope.

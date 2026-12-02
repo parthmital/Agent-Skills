@@ -25,8 +25,229 @@ def test_scan_log_classifies_lines(check_paper):
     assert check_paper.BLOCKING_WARNINGS.search(found["warning"][0])
 
 
-def test_strip_comments_keeps_escaped_percent(check_paper):
+def test_strip_comments_handles_even_and_odd_backslashes(check_paper):
     assert check_paper.strip_comments("50\\% done % note") == "50\\% done "
+    assert check_paper.strip_comments("line\\\\% comment") == "line\\\\"
+    assert check_paper.strip_comments("a\\\\\\% literal % end") == "a\\\\\\% literal "
+
+
+def test_read_aux_isolates_unrelated_documents(check_paper, tmp_path):
+    (tmp_path / "main.aux").write_text("\\citation{a}\n", encoding="utf-8")
+    (tmp_path / "chap1.aux").write_text("\\citation{b}\n", encoding="utf-8")
+    (tmp_path / "supplement.aux").write_text("\\citation{leaked}\n", encoding="utf-8")
+    aux = check_paper.read_aux(tmp_path, "main", {"chap1"})
+    assert "\\citation{a}" in aux and "\\citation{b}" in aux
+    assert "leaked" not in aux
+    assert aux.index("\\citation{a}") < aux.index("\\citation{b}")
+
+
+def test_link_status_falls_back_from_head_405_to_get(check_paper, monkeypatch):
+    import urllib.error
+
+    seen_methods = []
+
+    class FakeResponse:
+        def __init__(self, status):
+            self.status = status
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    def fake_urlopen(request, timeout=30):
+        seen_methods.append(request.get_method())
+        if request.get_method() == "HEAD":
+            raise urllib.error.HTTPError(
+                request.full_url, 405, "Method Not Allowed", {}, None
+            )
+        return FakeResponse(200)
+
+    monkeypatch.setattr(check_paper.urllib.request, "urlopen", fake_urlopen)
+    assert check_paper.link_status("https://example.org") == 200
+    assert seen_methods == ["HEAD", "GET"]
+
+
+def _build_pdf_with_pages(path, pages_text, links=None, with_bookmark=False):
+    from pypdf import PdfWriter
+    from pypdf.annotations import Link
+    from pypdf.generic import ContentStream, DictionaryObject, NameObject
+
+    writer = PdfWriter()
+    for index, text in enumerate(pages_text):
+        page = writer.add_blank_page(width=300, height=300)
+        stream = ContentStream(None, writer)
+        stream._data = f"BT /F1 12 Tf 10 200 Td ({text}) Tj ET".encode("latin1")
+        page[NameObject("/Contents")] = writer._add_object(stream)
+        page[NameObject("/Resources")] = DictionaryObject(
+            {
+                NameObject("/Font"): DictionaryObject(
+                    {
+                        NameObject("/F1"): DictionaryObject(
+                            {
+                                NameObject("/Type"): NameObject("/Font"),
+                                NameObject("/Subtype"): NameObject("/Type1"),
+                                NameObject("/BaseFont"): NameObject("/Helvetica"),
+                            }
+                        )
+                    }
+                )
+            }
+        )
+        if links and index in links:
+            for uri in links[index]:
+                writer.add_annotation(index, Link(rect=(10, 10, 50, 25), url=uri))
+    if with_bookmark:
+        writer.add_outline_item("Title", 0)
+    with path.open("wb") as handle:
+        writer.write(handle)
+
+
+def test_pdf_checks_flags_unresolved_bookmarks_unlinked_doi_and_late_float(
+    check_paper, tmp_path
+):
+    pdf = tmp_path / "paper.pdf"
+    _build_pdf_with_pages(
+        pdf,
+        ["See Fig. 1 and Fig. 2.", "Missing ?? ref.", "Figure 1 body", "Appendix fig"],
+        links={3: ["https://doi.org/10.1/linked"]},
+        with_bookmark=False,
+    )
+    floats = [
+        ("figure", "1", "3", "figure.caption.1"),
+        ("figure", "2", "4", "figure.caption.2"),
+    ]
+    report, problems, placement = check_paper.pdf_checks(
+        pdf,
+        floats,
+        appendix="4",
+        targets={"a": "10.1/unlinked", "b": "10.1/linked"},
+        render=None,
+        check_links=False,
+    )
+    assert any("Pages containing '??': 2" in line for line in report)
+    assert any("'??' in the PDF" in item for item in problems)
+    assert any("PDF has no bookmarks" in item for item in problems)
+    assert any("not clickable in the PDF" in item for item in problems)
+    assert placement == ["figure 1 is on page 3, first mentioned on page 1"]
+
+
+def test_main_end_to_end_blocking_and_clean_with_allow_and_externaldocument(
+    check_paper, tmp_path, monkeypatch, capsys
+):
+    import sys
+
+    tectonic = tmp_path / "tectonic"
+    tectonic.write_text("", encoding="utf-8")
+    tex = tmp_path / "main-anonymised.tex"
+    outdir = tmp_path / "out"
+    outdir.mkdir()
+
+    (tmp_path / "refs.bib").write_text(
+        "@article{a,\n doi = {10.1/a},\n year = {2025}\n}\n"
+        "@article{b,\n url = {https://x.org/b},\n year = {2024}\n}\n"
+        "@misc{pre,\n eprint = {2401.0001},\n year = {2024}\n}\n"
+        "@article{sup,\n doi = {10.1/sup},\n year = {2025}\n}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "supp-anonymised.aux").write_text(
+        "\\citation{sup}\n\\newlabel{fig:ext}{{1}{1}{Cap}{figure.caption.1}{}}\n",
+        encoding="utf-8",
+    )
+
+    # First run: failing paper with preprint, uncited entry, out-of-order cite, broken ref, no hyperref.
+    tex.write_text(
+        "\\documentclass{article}\n\\begin{document}\n"
+        "\\cite{b,a} \\ref{missing:lbl}\n"
+        "\\end{document}\n",
+        encoding="utf-8",
+    )
+
+    def write_failing_artifacts(_tectonic, _tex, out, _root):
+        (out / "main-anonymised.log").write_text(
+            "Overfull \\hbox (2.0pt too wide) in paragraph\n", encoding="utf-8"
+        )
+        (out / "main-anonymised.blg").write_text("", encoding="utf-8")
+        (out / "main-anonymised.aux").write_text(
+            "\\bibdata{refs}\n\\citation{b}\n\\citation{a}\n"
+            "\\bibcite{a}{1}\n\\bibcite{b}{2}\n",
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(check_paper, "compile_paper", write_failing_artifacts)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "check_paper.py",
+            str(tex),
+            "--tectonic",
+            str(tectonic),
+            "--outdir",
+            str(outdir),
+        ],
+    )
+    assert check_paper.main() == 1
+    out = capsys.readouterr().out
+    assert "RESULT: NOT CLEAN" in out
+    assert "Books or preprints in bibliography: 1" in out
+    assert "Citations not numbered in order of first appearance" in out
+    assert "Broken \\ref targets: 1" in out
+
+    # Second run: clean paper using --allow and \externaldocument[S-]{supp\Variant}.
+    (tmp_path / "refs.bib").write_text(
+        "@article{a,\n doi = {10.1/a},\n year = {2025}\n}\n"
+        "@article{sup,\n doi = {10.1/sup},\n year = {2025}\n}\n",
+        encoding="utf-8",
+    )
+    tex.write_text(
+        "\\documentclass{article}\n"
+        "\\externaldocument[S-]{supp\\Variant}\n"
+        "\\begin{document}\n"
+        "See Fig.~\\ref{S-fig:ext} and \\cite{a}.\n"
+        "\\end{document}\n",
+        encoding="utf-8",
+    )
+    pdf = outdir / "main-anonymised.pdf"
+    _build_pdf_with_pages(
+        pdf,
+        ["See Fig. 1."],
+        links={0: ["https://doi.org/10.1/a"]},
+        with_bookmark=True,
+    )
+
+    def write_clean_artifacts(_tectonic, _tex, out, _root):
+        (out / "main-anonymised.log").write_text(
+            "Package: hyperref 2025/01/01\n"
+            "Overfull \\hbox (1.0pt too wide) template line\n",
+            encoding="utf-8",
+        )
+        (out / "main-anonymised.blg").write_text("", encoding="utf-8")
+        (out / "main-anonymised.aux").write_text(
+            "\\bibdata{refs}\n\\citation{a}\n\\bibcite{a}{1}\n",
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(check_paper, "compile_paper", write_clean_artifacts)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "check_paper.py",
+            str(tex),
+            "--tectonic",
+            str(tectonic),
+            "--outdir",
+            str(outdir),
+            "--allow",
+            "template line",
+        ],
+    )
+    assert check_paper.main() == 0
+    assert "RESULT: CLEAN" in capsys.readouterr().out
 
 
 def test_source_files_follows_inputs_with_dotted_names(check_paper, tmp_path):

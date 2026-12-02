@@ -7,7 +7,7 @@ description: "Re-architects a whole repository to be production ready, scalable,
 
 ## Overview
 
-The scope is the whole repository: moving, merging, splitting, renaming, and deleting anywhere is in scope, but intended behaviour must be preserved and proven. Every run re-checks whether the architecture still fits the repo's size and growth, and migrates it if not.
+The scope is the whole repository: moving, merging, splitting, renaming, and deleting anywhere is in scope, and intended behaviour is proven rather than preserving flawed legacy behaviour or stale tests. Every run re-checks whether the architecture still fits the repo's size and growth, and migrates it if not.
 
 ## When to Use
 
@@ -22,8 +22,8 @@ The scope is the whole repository: moving, merging, splitting, renaming, and del
 2. Decide the architecture that fits now and at the next growth stage, researching current patterns and tooling for the stack with `internet-research`. List mismatches with file evidence.
 3. Inventory duplicates, monoliths, cycles, boundary leaks, production gaps, scaling limits, and dead code, files, dependencies, and docs. Leave Git-ignored work areas such as `.agent-local/` alone.
 4. Design the target: single-responsibility modules with small public APIs, allowed dependency directions, and where new code goes. Keep the language and framework unless they are the problem.
-5. Migrate in phases that each leave the repo green. Add characterisation tests before moving uncovered code. A mechanical phase (moves, renames, import rewrites) may go to `task-worker`s with disjoint file scopes and the phase's checks as their done-when check. Check each phase's checks and diff stat before starting the next.
-6. Enforce boundaries with tooling (`dependency-cruiser` or `eslint-plugin-boundaries`, `import-linter`, ArchUnit, Nx, Go `internal`) and a clone detector in CI.
+5. Migrate in phases that each leave the repo green. Cover risky, untested external boundaries with behavioural tests before restructuring them, then update or delete tests tied to discarded internals. A mechanical phase (moves, renames, import rewrites) may go to `task-worker`s with disjoint file scopes and the phase's checks as their done-when check. Check each phase's checks and diff stat before starting the next.
+6. Enforce boundaries with tooling (`dependency-cruiser` or `eslint-plugin-boundaries`, `import-linter`, ArchUnit, Nx, Go `internal`) and a clone detector inside the repository's existing check command and one lean CI workflow, without sprawling multi-job pipelines.
 7. Write `ARCHITECTURE.md` from the `project-docs` template, recording allowed duplication exceptions and growth signals for the next pass. Update docs referencing moved paths.
 
 ## Zero Redundancy
@@ -50,15 +50,15 @@ Merge into one named abstraction in the lowest module all callers may depend on,
 - Structured logs with correlation IDs, plus metrics, tracing, and health checks for services.
 - Timeouts on external calls, retries with backoff only when idempotent, graceful shutdown, idempotent jobs.
 - Versioned migrations, transactions for multi-step writes, indexes for real queries.
-- Formatter, linter, type checker, tests, and build runnable with one command and enforced in CI. Pinned runtime, committed lockfile, README setup works from a clean clone.
+- Formatter, linter, type checker, focused high-signal tests, and build runnable with one command and enforced in a lean CI workflow. Pinned runtime, committed lockfile, README setup works from a clean clone.
 - Fix only limits the code actually has: stateless handlers, no N+1 or unbounded queries, pagination and batching, background jobs for slow or bursty work, pooling, caching with explicit invalidation, back-pressure, suitable algorithms on hot paths. Adding a feature means adding a module, not editing many files.
 
 ## Rules
 
 - Move and rename with tooling, and update every import, config, script, CI file, and doc.
-- Delete superseded code in the same phase. Shims only for external consumers of a published API, marked deprecated.
+- Delete superseded code and obsolete tests in the same phase. Shims only for external consumers of a published API, marked deprecated, never internal hacks to satisfy stale tests.
 - Change dependencies via the package manager, never by editing lockfiles.
-- Never weaken or delete tests to pass. Move tests with their code.
+- Never weaken assertions to hide a bug, and never contort production code to keep outdated tests passing. Update or replace tests when the design or contract changes, and move valid tests with their code.
 - Ask before changing published APIs, public URLs, live database schemas, or deployment topology.
 
 ## Examples
@@ -77,17 +77,19 @@ Growth signal for the next pass: a team needing independent deploys, or one doma
 
 ## Common Rationalisations
 
-| Rationalisation                                                   | Reality                                               |
-| ----------------------------------------------------------------- | ----------------------------------------------------- |
-| "These two functions differ slightly, so they are not duplicates" | Parameterise the variation. Near clones drift apart.  |
-| "I'll keep the old path as a wrapper"                             | Forwarding wrappers are duplication with extra steps. |
-| "A `utils` file is fine for now"                                  | Drawers grow into the next monolith.                  |
-| "We should split into microservices"                              | Only on evidence. Modular code is enough until then.  |
+| Rationalisation                                                   | Reality                                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| "These two functions differ slightly, so they are not duplicates" | Parameterise the variation. Near clones drift apart.                                      |
+| "I'll keep the old path as a wrapper"                             | Forwarding wrappers are duplication with extra steps.                                     |
+| "Old tests broke, so keep the legacy code"                        | Stale tests reflect the old design. Update or remove them unless a public contract binds. |
+| "A `utils` file is fine for now"                                  | Drawers grow into the next monolith.                                                      |
+| "We should split into microservices"                              | Only on evidence. Modular code is enough until then.                                      |
 
 ## Red Flags
 
 - A phase that leaves the build or tests red.
-- Code moved without characterisation tests.
+- Risky boundaries restructured without behavioural tests, or trivial/mock-heavy tests added for padding.
+- Internal shims or workarounds added to appease stale tests.
 - Clone detector findings left without a recorded exception.
 
 ## Verification

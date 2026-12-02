@@ -72,17 +72,24 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - Solve each problem once: before debugging an error, search the installed skills for its text and apply any recorded fix. After solving a hard or repeated problem, record it with `skill-improvement`.
 - Do not reinvent the wheel: adopt or adapt the best existing solution that research finds. Prefer reliable, maintainable solutions with the least complexity.
 - Write the minimum code that fully completes the task and every fix. Add no unrequested features, abstractions, configurability, or premature optimisation.
-- Follow the existing style, tooling, package manager, and tests, and the existing architecture and design unless the task is to change them (a skill invoked by name is such a task for everything it covers). Add dependencies only when justified, installed inside the repository.
+- Follow the repository's sound tooling, package manager, and style, and replace flawed structure, patterns, or obsolete tests cleanly for long-term maintainability instead of building workarounds onto bad code (still ask before breaking published APIs, live data, or deployment topology). Add dependencies only when justified, installed inside the repository.
 - Names follow the repository's recorded conventions, else `naming-conventions`: one convention per kind of identifier, and every name says what the thing is or does.
 - For every task, proactively identify and implement all relevant fixes, improvements, and necessary changes, including every issue found anywhere in the repository, even when unrelated to the task. Never leave known issues or unfinished work behind, and report each fix made. Where a fix needs an action the Ask rule above covers, or a skill's hard constraint forbids it, ask or report the issue instead of silently leaving it.
 - Update all documentation affected by every change in the same task: project docs (via `project-docs`), skill files, docstrings, comments, and help text.
 - Remove unused code your changes introduce. Keep code focused, readable, and free of duplication.
 - Never pass backslashes or nested quotes through a shell command: on Windows some agent shell tools (such as Claude Code's Bash tool) turn `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the harness's file-writing tool and run that file, and change files with its file-editing tool.
 
+## Testing and CI
+
+- Test behaviour, contracts, invariants, boundary cases, and failure modes, never implementation details, framework internals, or trivial passthroughs.
+- Make every test falsifiable: name the real defect it catches and verify it fails when core logic is broken or removed (red-first or branch mutation). Never write tautological assertions, expectations derived from the code under test, or heavy mocks where the real boundary works.
+- Update or delete obsolete tests when intentional improvements change design or contracts. Never add shims, workarounds, or bad practices to production code just to keep stale tests green, and never weaken or skip assertions to hide a bug.
+- Keep CI minimal, fast, and proportional (lint, type-check, focused tests, and build in one or a few jobs). Never create sprawling GitHub Actions workflows or redundant pipeline checks.
+
 ## Verification
 
 - Verify the requested behaviour with the available non-destructive syntax, type, lint, test, and build checks. Never execute Jupyter notebooks locally. They are verified on their target runtime.
-- Confirm existing behaviour is preserved, and report every intentional behaviour change.
+- Confirm intended behaviour holds: update or remove obsolete tests broken by deliberate improvements, and report every intentional behaviour or contract change.
 - Before analysing changed files, run `git diff --ignore-cr-at-eol --stat`: files it omits differ only in line endings, so skip them.
 - Never claim code compiles or tests pass without running them, yourself or by rerunning a worker's check. State what was not verified.
 - Before any commit or push, run all tests, checks, and the full CI pipeline locally, except notebook execution. Fix every failure and rerun everything until it all passes. Commit and push only after all checks pass.
@@ -96,5 +103,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - "The docs can be updated later": stale docs mislead the next reader. Update them with the change.
 - "CI will catch it": run the full pipeline locally and get it green before committing.
 - "I'll note it as a follow-up" or "It is unrelated to the task": fix every known issue now instead of leaving it behind.
+- "Old tests failed, so keep a fallback": stale tests reflect the old design. Update or delete them instead of polluting production code.
+- "More tests and CI jobs mean higher quality": trivial tests and bloated CI pipelines create maintenance drag without catching bugs. Test real invariants and failure modes with lean checks.
 - "The user probably meant X": if a wrong guess changes the result, ask or state the assumption.
 - "A worker is cheaper, so delegate it": a spawn costs a brief, a cold start, a report, and validation. Delegate only when that is less than doing it inline.

@@ -2,6 +2,30 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Rigorous Testing, Lean CI, and Progressive Refactoring (2026-12-02)
+
+**Brief:** at the user's request, stop agents generating trivial or redundant tests and sprawling GitHub Actions pipelines, stop agents adding compatibility hacks or bad practices just to keep outdated tests green during codebase improvements, and encode standards directly in `AGENTS.md` and existing skills without adding a new skill.
+
+**Scope:** Google Testing Blog on testing behaviour rather than implementation, `addyosmani/agent-skills` (`test-driven-development`, `code-review-and-quality`), `obra/superpowers` (`test-driven-development`, `writing-good-tests`), and this repository's `AGENTS.md`, skills, and `tests/`. Opened and checked 2026-12-02.
+
+**Findings:**
+
+- Google Testing Blog (2013-08-05): tests should assert public API outcomes rather than internal implementation details, so internal refactoring leaves behaviour-based tests green unless user-facing behaviour intentionally changes.
+- `obra/superpowers` (`writing-good-tests`): every test must name the production bug that would make it fail, derive expected values independently of the code under test, avoid "change detectors" on constants or private structure, and survive a mutation check (realistic mutations must break at least one test). `addyosmani/agent-skills` (`code-review-and-quality`) applies the same check during review by inverting a condition in changed code and flagging any test suite that stays green.
+- Both `addyosmani/agent-skills` and `obra/superpowers` warn against over-mocking and testing framework mechanics: prefer real implementations and fakes at boundaries, and never assert on mock existence alone.
+- Inference from this repository's own rules: `AGENTS.md` required preserving existing behaviour, `production-architecture` stated "Never weaken or delete tests to pass", and `subagent-delegation` carried "no weakening tests" without distinguishing hiding bugs from updating tests when a design or contract intentionally changes. Meanwhile `tests/test_check_repo.py` included a live-repo check duplicating `scripts/check_repo.py`, while `check_skill`, `check_readme`, `check_paper.main()`, `pdf_checks`, `notebook_doctor.inspect_notebook` failure paths, and `check_kaggle` error cases lacked automated tests.
+
+**Decision:**
+
+- `AGENTS.md`: replace the blanket preservation rule in Implementation and Verification with progressive improvement (replace flawed structure and obsolete tests rather than wrapping them, while still asking before breaking published APIs, live data, or deployment topology), and add a `Testing and CI` section requiring falsifiable, behaviour-driven, mutation-checked tests, progressive test updates/deletions on contract changes, and minimal CI pipelines. No new skill is added, avoiding permanent startup description cost.
+- `production-architecture`, `security-hardening`, and `subagent-delegation`: refine test and CI rules to allow updating or removing obsolete tests when designs or secure contracts change, forbid internal shims to appease stale tests, and keep CI checks lean and proportional.
+- `latex-research-papers/scripts/check_paper.py` and `tests/`: fix `strip_comments` backslash-parity handling (`line\\% comment` was previously treated as an escaped percent), drop the redundant live-repo test in `test_check_repo.py`, and add unit and end-to-end tests covering `check_skill`, `check_headings` fences, `check_readme`, `check_agent_definitions`, `read_aux` isolation, `link_status` fallback, `pdf_checks`, `check_paper.main()`, and `notebook_doctor` failure paths.
+
+**Sources:**
+
+- Articles: [Google Testing Blog, Testing on the Toilet: Test Behavior, Not Implementation](https://testing.googleblog.com/2013/08/testing-on-toilet-test-behavior-not.html).
+- Repositories: [addyosmani/agent-skills test-driven-development](https://github.com/addyosmani/agent-skills/blob/main/skills/test-driven-development/SKILL.md), [addyosmani/agent-skills code-review-and-quality](https://github.com/addyosmani/agent-skills/blob/main/skills/code-review-and-quality/SKILL.md), [obra/superpowers test-driven-development](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/SKILL.md), [obra/superpowers writing-good-tests](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/writing-good-tests.md).
+
 ## Full Skill Runs on Existing Work and Viewport Screenshots (2026-11-30)
 
 **Brief:** at the user's request, stop named skill runs from building on flawed existing work (a `/frontend-design` run left an existing UI's hierarchy unchanged because the skill let small changes to an existing UI skip design steps), and save user-facing screenshots as device viewports instead of full-page scroll captures.

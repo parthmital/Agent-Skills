@@ -133,6 +133,126 @@ def test_cell_python_masks_magics(notebook_doctor):
     assert notebook_doctor.cell_python("%%bash\nls") is None
 
 
+# The fixture omits an ID on purpose so inspect_notebook flags it on a 4.5 notebook.
+@pytest.mark.filterwarnings("ignore:Cell is missing an id field")
+def test_inspect_flags_non_monotonic_counts_errors_hidden_state_and_missing_ids(
+    notebook_doctor, tmp_path, capsys
+):
+    cells = [
+        ("markdown", "# Title"),
+        ("code", "globals()['x'] = 1"),
+        ("code", "y = 2"),
+    ]
+    path = write_notebook(tmp_path / "bad.ipynb", cells, minor=5, ids=["a", "b", "c"])
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["cells"][1]["id"]
+    data["cells"][1]["execution_count"] = 3
+    data["cells"][2]["execution_count"] = 1
+    data["cells"][2]["outputs"] = [
+        {
+            "output_type": "error",
+            "ename": "ValueError",
+            "evalue": "boom",
+            "traceback": [],
+        }
+    ]
+    path.write_bytes(json.dumps(data).encode())
+
+    assert notebook_doctor.inspect_notebook(path) == 1
+    out = capsys.readouterr().out
+    assert "1 error output(s)" in out
+    assert "1 missing cell ID(s)" in out
+    assert "out-of-order execution" in out
+    assert "dynamic or hidden-state construct" in out
+
+
+@pytest.mark.filterwarnings("ignore:Non-unique cell id")
+def test_validate_rejects_duplicate_ids_and_invalid_schema(notebook_doctor, tmp_path):
+    dup = write_notebook(tmp_path / "dup.ipynb", KAGGLE_OK[:2], minor=5, ids=["x", "x"])
+    assert notebook_doctor.validate_notebook(dup) == 1
+
+    bad = write_notebook(tmp_path / "invalid.ipynb", KAGGLE_OK[:1], minor=5, ids=["x"])
+    raw = json.loads(bad.read_text(encoding="utf-8"))
+    raw["cells"][0]["cell_type"] = "not_a_type"
+    bad.write_bytes(json.dumps(raw).encode())
+    assert notebook_doctor.validate_notebook(bad) == 1
+
+
+def test_clean_drop_widgets_removes_widget_metadata_and_keeps_ids(
+    notebook_doctor, tmp_path
+):
+    path = write_notebook(
+        tmp_path / "w.ipynb", KAGGLE_OK, minor=5, ids=["a", "b", "c", "d", "e"]
+    )
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["metadata"]["widgets"] = {"state": {}}
+    raw["cells"][2]["outputs"] = [
+        {"output_type": "stream", "name": "stdout", "text": "hi\n"}
+    ]
+    path.write_bytes(json.dumps(raw).encode())
+
+    assert (
+        notebook_doctor.clean_notebook(path, make_backup=False, drop_widgets=True) == 0
+    )
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert "widgets" not in saved["metadata"]
+    assert [c["id"] for c in saved["cells"]] == ["a", "b", "c", "d", "e"]
+    assert saved["cells"][2]["outputs"] == []
+
+
+@pytest.mark.filterwarnings("ignore:Non-unique cell id")
+def test_repair_preserves_valid_ids_and_writes_backup(notebook_doctor, tmp_path):
+    (tmp_path / ".git").mkdir()
+    path = write_notebook(
+        tmp_path / "part.ipynb", KAGGLE_OK[:3], minor=5, ids=["keep-1", "dup", "dup"]
+    )
+    assert notebook_doctor.repair_notebook(path, make_backup=True) == 0
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    ids = [c["id"] for c in saved["cells"]]
+    assert ids[0] == "keep-1"
+    assert len(set(ids)) == 3
+    assert (tmp_path / ".agent-local" / "backups" / "part.ipynb.bak").exists()
+
+
+def test_check_kaggle_catches_syntax_fork_pool_silent_tqdm_and_machine_paths(
+    notebook_doctor, tmp_path, capsys
+):
+    cells = [
+        ("markdown", "# Overview"),
+        ("markdown", "Broken syntax"),
+        ("code", "def broken(:\n    pass"),
+        ("markdown", "Fork pool in %%writefile module"),
+        (
+            "code",
+            "%%writefile worker.py\nimport multiprocessing\nmultiprocessing.Pool(2)",
+        ),
+        ("markdown", "Silent tqdm and machine path"),
+        (
+            "code",
+            "from tqdm import tqdm\npath = 'C:\\\\data'\nfor x in tqdm([1]):\n    pass",
+        ),
+    ]
+    path = write_notebook(
+        tmp_path / "fails.ipynb",
+        cells,
+        minor=5,
+        ids=[f"c{i}" for i in range(len(cells))],
+    )
+    assert notebook_doctor.check_kaggle(path) == 1
+    out = capsys.readouterr().out
+    for expected in [
+        "syntax error on line 1",
+        "process pool without a spawn context",
+        "progress shown only by tqdm",
+        "Nothing prints with flush=True",
+        "Nothing references /kaggle/working",
+        "Machine-specific path found: C:\\",
+        "does not create the output zip",
+        "does not display a FileLink download link",
+    ]:
+        assert expected in out
+
+
 def test_diff_reports_changes(notebook_doctor, tmp_path, capsys):
     before = write_notebook(tmp_path / "a.ipynb", KAGGLE_OK)
     changed = [*KAGGLE_OK[:-1], ("code", "print('changed')")]

@@ -139,7 +139,7 @@ def scan_log(log: str) -> dict[str, list[str]]:
 
 
 def strip_comments(text: str) -> str:
-    return re.sub(r"(?<!\\)%.*", "", text)
+    return re.sub(r"(?<!\\)((?:\\\\)*)%.*", r"\1", text)
 
 
 def source_files(tex: Path) -> list[Path]:

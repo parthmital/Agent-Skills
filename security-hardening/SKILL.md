@@ -27,7 +27,7 @@ Find, fix, and prove fixes for every exploitable weakness. No code is provably a
 4. Confirm each finding with a concrete attack path and drop false positives. Rate Critical, High, Medium, or Low and tag the CWE.
 5. Fix highest severity first, with a regression test reproducing each attack. Fixes stay with the orchestrator, except mechanical ones (dependency bumps, header or config changes) that a `task-worker` may make with the regression test as its done-when check.
 6. Re-scan until nothing new appears.
-7. Add guardrails: secret-scanning pre-commit hook, Dependabot or Renovate, CI security scans, SHA-pinned least-privilege actions.
+7. Add proportionate guardrails without CI bloat: secret-scanning pre-commit hook, Dependabot or Renovate where supported, and minimal SHA-pinned least-privilege CI checks suited to the stack.
 8. Write or update root `SECURITY.md` from the `project-docs` template, with checklist status under Controls. Never secrets or exploit details for unfixed findings.
 
 ## Checklist
@@ -59,7 +59,7 @@ Covers the OWASP Top 10:2025 (including its Software Supply Chain Failures and M
 - Prefer framework protections. Allowlist input at boundaries, encode output by context, grant least privilege.
 - A committed secret is compromised: move it to config and tell the user to rotate it.
 - Upgrade dependencies via the package manager after checking changelogs. Otherwise mitigate or replace and record why.
-- Never silence scanners or weaken tests. Each suppression names its rule and reason inline.
+- Never silence scanners or weaken security assertions to hide a vulnerability. When a fix intentionally changes response codes or rejection paths, update affected tests to assert the new secure contract, and name the rule and reason inline on any justified suppression.
 
 ## Examples
 
