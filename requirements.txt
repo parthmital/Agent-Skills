@@ -2,7 +2,7 @@
 # and its --render option needs pypdfium2 and pillow.
 nbformat==5.11.1
 pypdf==7.2.0
-pypdfium2==5.14.0
+pypdfium2==5.15.2
 pillow==13.0.0
 
 # Repository checks (README "Checks"): tests, Python lint, skill lint, repo conventions.
