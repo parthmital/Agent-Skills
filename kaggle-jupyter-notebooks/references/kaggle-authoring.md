@@ -27,7 +27,7 @@ In the first code cell after imports, print the GPU count, names, and VRAM per G
 ## Keep the GPUs Fed
 
 - `DataLoader`: `num_workers` from `os.cpu_count()` (divided between DDP processes), `pin_memory=True`, `persistent_workers=True`, and a suitable `prefetch_factor`, created once per run, not per epoch.
-- Cache decoded or preprocessed data in RAM when it fits. Move heavy augmentation to the GPU when the CPU is the bottleneck.
+- Cache decoded or preprocessed data in RAM only as a logged read-through cache backed by `/kaggle/input/` or saved files in `/kaggle/working/`, never as the sole copy. Move heavy augmentation to the GPU when the CPU is the bottleneck.
 - Set `torch.backends.cudnn.benchmark = True` for fixed input shapes, unless the user needs bitwise reproducibility. Use `channels_last` for CNNs.
 - Use `torch.compile` only when it saves more time than it takes to compile within the session.
 - Parallelise CPU-only stages, such as feature engineering and file decoding, across all cores with `joblib`, `multiprocessing`, or vectorised libraries.
@@ -36,7 +36,7 @@ In the first code cell after imports, print the GPU count, names, and VRAM per G
 
 - Show per-GPU utilisation and memory each epoch, in the progress bar postfix or a log line, using `torch.cuda` memory functions or `nvidia-smi`. An idle GPU is a bug to fix.
 - Report throughput in samples per second and time per epoch.
-- Save the best checkpoint to `weights/` during training, for evaluation in the same session. Never design a run to be resumed in a later session.
+- Persist intermediate stage artifacts (splits, preprocessed features, checkpoints in `weights/`, fold predictions in `predictions/`, metrics in `metrics/`) to `/kaggle/working/` between stages so every stage is inspectable and traceable without relying solely on RAM, and evaluate within the same session (never design a run to be resumed in a later session).
 - Plan and enforce the session time budget per [runtime-budget.md](runtime-budget.md).
 - Seed data splits for reproducibility.
 

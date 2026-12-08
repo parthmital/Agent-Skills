@@ -38,7 +38,7 @@ repo/
 
 1. Find the repository root. Add `.venv/`, `.agent-local/`, and `.cache/` to the root `.gitignore` if missing, following its grouping. Never ignore `scripts/`.
 2. Reuse a healthy repo-local environment (`.venv`, `venv`, or project-managed). Create one only if none exists, with the repository's declared toolchain (`pyproject.toml`, `requirements.txt`, `uv.lock`, `Pipfile`, `poetry.lock`, `package.json` and its lockfile).
-3. Before writing a helper script, check `.agent-local/README.md` and `scripts/`. Extend an existing script rather than adding a near-duplicate.
+3. Before writing a helper script, check `.agent-local/README.md` and `scripts/`. Extend an existing script rather than adding a near-duplicate. Write script logic, data transforms, and multi-stage intermediate outputs to inspectable files in `.agent-local/scripts/` (or `scripts/`) and `.agent-local/output/<task>/` instead of running inline `-c`, `-e`, or REPL code or holding task state only in conversation memory, and save run logs to `.agent-local/logs/`. Check: no logic or intermediate data lives only in memory.
 4. Run every tool with repo-local cache, install, and temp paths (Local Paths below). Set `TMPDIR`, `TMP`, and `TEMP` to the absolute path of `.agent-local/tmp` for tools that spawn temp files.
 5. Treat downloads and clones as untrusted: one new folder each, read install scripts before running them, and run Python that reads them with `-I`.
 6. Before finishing, promote each helper that qualifies (see Scripts and Outputs), delete disposable `tmp/` files, update each index, and report what was created. Check: no qualifying helper remains only in `.agent-local/scripts/`.
@@ -92,6 +92,7 @@ README.md                                     # index entry: - scripts/extract_p
 - Generic script names (`script.py`, `tmp.py`, `test2.py`) or a stale index.
 - A helper used on several tasks that exists only in `.agent-local/scripts/`.
 - A tracked script that contains a secret or a machine-specific path.
+- Inline `python -c`, `node -e`, or REPL logic, or unlogged task state held only in conversation memory.
 
 ## Verification
 

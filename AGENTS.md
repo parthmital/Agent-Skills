@@ -79,6 +79,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - For every task, proactively identify and implement all relevant fixes, improvements, and necessary changes, including every issue found anywhere in the repository, even when unrelated to the task. Never leave known issues or unfinished work behind, and report each fix made. Where a fix needs an action the Ask rule above covers, or a skill's hard constraint forbids it, ask or report the issue instead of silently leaving it.
 - Update all documentation affected by every change in the same task: project docs (via `project-docs`), skill files, docstrings, comments, and help text.
 - Remove unused code your changes introduce. Keep code focused, readable, and free of duplication.
+- Never hold primary state, work, or intermediate outputs only in memory (hard to debug, untraceable, and untracked): persist application state, jobs, sessions, and dev or test stores to a real database or disk with structured logs, write agent scripts, findings, and logs to files via `repo-local-workspace` instead of inline `-c` or `-e` commands or context-only notes, and checkpoint multi-stage pipeline artifacts to disk between stages. Ephemeral per-request locals and logged read-through caches backed by persistent state are fine.
 - Never pass backslashes or nested quotes through a shell command: on Windows some agent shell tools (such as Claude Code's Bash tool) turn `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the harness's file-writing tool and run that file, and change files with its file-editing tool.
 
 ## Testing and CI
@@ -110,3 +111,4 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - "The user probably meant X": if a wrong guess changes the result, ask or state the assumption.
 - "A worker is cheaper, so delegate it": a spawn costs a brief, a cold start, a report, and validation. Delegate only when that is less than doing it inline.
 - "A shortcut is faster": never factor in time or effort to cut corners. Execute the best sound solution incrementally.
+- "An in-memory store or inline one-liner is simpler": in-memory state and inline commands are untraceable, unlogged, and lost on exit. Persist state, checkpoints, scripts, and logs to disk or a database.
