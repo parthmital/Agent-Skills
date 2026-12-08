@@ -57,9 +57,9 @@ Merge into one named abstraction in the lowest module all callers may depend on,
 ## Rules
 
 - Move and rename with tooling, and update every import, config, script, CI file, and doc.
-- Delete superseded code and obsolete tests in the same phase. Shims only for external consumers of a published API, marked deprecated, never internal hacks to satisfy stale tests.
+- Delete superseded code in the same phase. Shims only for external consumers of a published API, marked deprecated.
 - Change dependencies via the package manager, never by editing lockfiles.
-- Never weaken assertions to hide a bug, and never contort production code to keep outdated tests passing. Update or replace tests when the design or contract changes, and move valid tests with their code.
+- When design or contracts change, update, move, or delete obsolete tests rather than contorting production code or adding internal shims, and never weaken assertions to hide a bug.
 - Ask before changing published APIs, public URLs, live database schemas, or deployment topology.
 
 ## Examples

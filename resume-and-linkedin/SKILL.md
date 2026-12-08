@@ -32,7 +32,7 @@ Workspace (create it if missing, copy [assets/resume-template.tex](assets/resume
 
 ```text
 <workspace>/
-|-- Resume.tex          the only file this output edits (whatever its name; ask if several)
+|-- Resume.tex          the only file this output edits (whatever its name, ask if several)
 |-- Education/          transcripts, grades, coursework, certifications
 |-- Experience/         one file or folder per role
 `-- Projects/

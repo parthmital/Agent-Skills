@@ -138,7 +138,7 @@ Last verified: YYYY-MM-DD.
 
 ## Tokens
 
-Palette with roles and light and dark values; type scale; spacing and grid; breakpoints.
+Palette with roles and light and dark values, type scale, spacing and grid, breakpoints.
 
 ## Components
 

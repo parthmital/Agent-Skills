@@ -25,9 +25,9 @@ Only after the user agrees. Save `https://drop-ps1.fullyjustified.net` (Windows)
 
 ## Bibliography
 
-- Metadata: Crossref `https://api.crossref.org/works?query.bibliographic=<title>&rows=2` (space out to avoid 429), arXiv batch `https://export.arxiv.org/api/query?id_list=ID1,ID2`, and publisher pages. DBLP, IEEE Xplore, and JSTOR block automation. Full author lists and DOI-version pages.
+- Metadata: Crossref `https://api.crossref.org/works?query.bibliographic=<title>&rows=2` (space out to avoid 429), arXiv batch `https://export.arxiv.org/api/query?id_list=ID1,ID2` (to trace preprints to their peer-reviewed venue), and publisher pages. DBLP, IEEE Xplore, and JSTOR block automation. Full author lists and DOI-version pages.
 - DOI returning 403 or 202: fine if `https://doi.org/<doi>` redirects (302) to the right publisher.
-- arXiv-only: `howpublished = {\href{https://arxiv.org/abs/ID}{arXiv:ID}}`. Brace acronyms in titles (`{BERT}`).
+- Preprints (arXiv, bioRxiv, SSRN): never cite them (`SKILL.md`). Replace with the peer-reviewed journal or conference entry, or drop the claim. Brace acronyms in titles (`{BERT}`).
 - `volume and number` (plainnat): drop `number` from `@inproceedings`. `empty pages` for venues without pages: `--allow`, never invent pages.
 - Order: `\usepackage[numbers,sort&compress]{natbib}` with `unsrtnat`, while `plain` and `plainnat` sort alphabetically.
 - **No-references copy**: keep `\bibliography` and, under `\ifdefined\NoReferences` inside `\makeatletter`, redefine `thebibliography` as `{\setbox0=\vbox\bgroup\list{}{\usecounter{enumiv}}}{\endlist\egroup}` so citations keep their numbers. Without `\usecounter{enumiv}`, `\bibitem` fails with `Undefined control sequence` at `\@listctr`. Check: the PDF has no reference list and no `[?]` citations.

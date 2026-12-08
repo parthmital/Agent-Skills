@@ -97,7 +97,7 @@ def heartbeat(desc, status=None, quiet_seconds=120, stall_seconds=1200):
                     handle.write(f"\n=== {time.strftime('%H:%M:%S')} {desc}: no progress ===\n")
                     handle.flush()
                     faulthandler.dump_traceback(file=handle, all_threads=True)
-                log(f"WARNING {desc}: no progress for {(now - changed) / 60:.0f} min; stacks in logs/stacks.log")
+                log(f"WARNING {desc}: no progress for {(now - changed) / 60:.0f} min, stacks in logs/stacks.log")
                 changed = now
 
     thread = threading.Thread(target=beat, daemon=True)
