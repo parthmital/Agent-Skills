@@ -31,31 +31,36 @@ Imperative subject summarising the whole commit
 
 ## Process
 
+### Prepare
+
 1. **Inspect.** `git status --short`, `git diff --ignore-cr-at-eol --stat`, `git diff --cached --stat`, and targeted diffs until the behavioural scope is clear.
 2. **Scope.** One logical change per commit. When the diff mixes unrelated changes (a refactor and a feature, formatting and behaviour, two separate fixes), split it into several commits, staging by path or hunk (`git add -p` is interactive and unavailable to agents, so stage whole files or apply a patch with `git apply --cached`). Ask if the split is ambiguous.
 3. **Ignore Hygiene** (below), on every commit.
-4. **Docs.** Every doc the diff affects (README, other docs, skill files, docstrings, comments, help text) is updated. Update stale ones before continuing.
+4. **Docs.** Every doc the diff affects (README, other docs, skill files, docstrings, comments, help text) is updated, and `CHANGELOG.md` has an entry for every change users notice (`project-docs`). Update stale ones before continuing.
 5. **Local CI** (below). Do not commit or push until it passes.
+
+### Commit
+
 6. **Stage.** For a staged-only request, commit exactly the staged diff plus any `.gitignore` change and fixes made during the task. Otherwise stage the requested changes and every fix made with them, leaving the user's unrelated uncommitted work unstaged.
 7. **Gate.** `git diff --cached --check` passes, and the staged diff holds no secret: scan with `gitleaks git --staged` when installed (`gitleaks protect --staged` before 8.19), else search the staged diff for key, token, password, and private-key patterns. A staged secret is unstaged, never committed.
-8. **Commit** with `git commit -F -` from stdin or a file so newlines survive (bash: quoted heredoc, PowerShell: single-quoted here-string with `'@` at column 0).
-9. **Check** `git log -1 --pretty=format:%H%n%B` matches the format, `git log -1 --pretty=format:%s` prints only the subject, and `git log -1 --format=%B | grep -iE "co-authored-by|generated with|anthropic|claude|codex"` prints nothing (unless the user's own change is about such a product). Fix with `--amend` before pushing. If already pushed, report instead of amending or force-pushing.
+8. **Commit.** Write the message to a file in `.agent-local/tmp/`, run `python <skill>/scripts/check_commit_message.py <file>` ([scripts/check_commit_message.py](scripts/check_commit_message.py)) until it passes, then `git commit -F <file>`.
+9. **Check** every new commit with `check_commit_message.py --range @{upstream}..HEAD`, or `HEAD~<n>..HEAD` without an upstream. It finds format errors, AI attribution, em dashes, and semicolons. Fix with `--amend` before pushing. If already pushed, report instead of amending or force-pushing.
 10. **Push** unless asked for local only. Check `git status --branch --short` and remotes, then `git push`. With no upstream, `git push -u <remote> <branch>` only when the target is clear. If behind, diverged, or ambiguous, report the blocker. Confirm with `git status --branch --short`.
 
 ## Local CI
 
-1. Find every check: CI workflows (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `Jenkinsfile`, `.circleci/`), task runners and manifests (`package.json` scripts, `Makefile`, `justfile`, `tox.ini`, `noxfile.py`, `pyproject.toml`), pre-commit hooks, and documented check commands.
+1. Find every check. When Docker is available, `act --list` lists the GitHub Actions jobs and `act` runs the Linux ones. Lint changed workflows with `actionlint`. Otherwise read the CI workflows (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `Jenkinsfile`, `.circleci/`), task runners and manifests (`package.json` scripts, `Makefile`, `justfile`, `tox.ini`, `noxfile.py`, `pyproject.toml`), pre-commit hooks, and documented check commands.
 2. Run every CI job's steps locally, plus every test, lint, format, type, and build check, with the same commands and options CI uses. A long, verbose suite may run in a `task-worker` at `low` effort that returns only failing output, when `subagent-delegation` shows it is cheaper. The final full pass runs in the main session.
 3. Fix every failure, including ones the requested changes did not cause, and rerun everything until all pass in one run. Commit the fixes with body lines describing them.
-4. A job that cannot run locally (deploy steps, required secrets, unavailable OS or service, or notebook execution, which `kaggle-jupyter-notebooks` forbids locally) blocks the commit: report it and ask before committing without it. With no tests or CI at all, say so and run whatever checks exist.
+4. A job that cannot run locally (deploy steps, required secrets, unavailable OS or service, or notebook execution, which `kaggle-jupyter-notebooks` forbids locally) blocks the commit: report it and wait for the user's decision. With no tests or CI at all, say so and run whatever checks exist.
 
 ## Ignore Hygiene
 
 1. Review `git status --short --untracked-files=all` and everything staged or about to be.
 2. Flag what does not belong: dependencies and environments (`node_modules/`, `.venv/`, installed `vendor/`), build output (`dist/`, `build/`, `.next/`, `target/`, `__pycache__/`, coverage, binaries), caches, logs, temp files, backups, agent work areas (`.agent-local/`, `.cache/`), editor and OS files (`.vscode/` and `.idea/` unless shared, `.DS_Store`, `Thumbs.db`, `desktop.ini`), secrets and local config (`.env`, `.env.*` except `.env.example`, keys, certificates, `*.pem`), and large data, media, archives, or models not tracked on purpose.
-3. Add patterns to the root or nearest `.gitignore`, following its grouping, preferring folder or glob patterns, skipping existing ones. Never ignore source, lockfiles, `.env.example`, shared config, fixtures, or deliberately committed files. Ask when unsure.
+3. Files that are tracked although a pattern ignores them: `git ls-files --cached --ignored --exclude-standard` lists them. Add missing patterns to the root or nearest `.gitignore`, following its grouping, preferring folder or glob patterns, skipping existing ones. Never ignore source, lockfiles, `.env.example`, shared config, fixtures, or deliberately committed files. Ask when unsure.
 4. Confirm with `git check-ignore -v <path>`, and include the `.gitignore` change in the same commit with a body line.
-5. Ignoring does not untrack. Ask before `git rm --cached <path>`: it deletes the file for everyone who pulls.
+5. Ignoring does not untrack. `git rm --cached <path>` deletes the file for everyone who pulls, so run it only with the user's agreement.
 6. A secret already committed or pushed: stop and tell the user that history still holds it and it must be rotated.
 
 ## Examples
@@ -109,5 +114,5 @@ Bad scope: one commit titled `Refactor parser and add CSV export` mixing a renam
 - [ ] Each commit holds one logical change, with every doc it affects updated.
 - [ ] Commit contains the requested scope, any `.gitignore` update, and every fix, and none of the user's unrelated uncommitted work.
 - [ ] Staged diff scanned for secrets, and no ignorable files committed.
-- [ ] `git log -1` shows a clean subject, one blank line, `- ` body lines, no AI attribution, and trailers only if required.
+- [ ] `check_commit_message.py --range` passes on every new commit.
 - [ ] Pushed, or the blocker or local-only request reported, with the final `git status --branch --short` shown.
