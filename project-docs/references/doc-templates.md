@@ -2,13 +2,12 @@
 
 Contents: README.md, AGENTS.md, ARCHITECTURE.md, DATABASE.md, DESIGN.md, SECURITY.md, RESEARCH.md, CONTRIBUTING.md, CHANGELOG.md.
 
-Every file starts with its H1, then `Purpose: ... Read when: ...` and `Last verified: YYYY-MM-DD.` as in the examples. Omit any section with nothing to say for this repository.
+Every file except README.md and AGENTS.md starts with its H1, then `Purpose: ... Read when: ...` and `Last verified: YYYY-MM-DD.` as in the examples. Omit any section with nothing to say for this repository.
 
 ## README.md
 
 Depth follows the `project-docs` Process. Opens with the H1 and a one-paragraph overview (what it is, who it is for), then a table of contents when there are more than four sections. Candidate sections, in this order, only when the fact ledger supports them: Screenshots, Quick Start, Features, Tech Stack, Structure, Prerequisites, Installation, Configuration, Environment Variables, Running, Scripts, API, Testing, Build, Deployment, Troubleshooting, Known Limitations, Contributing, Licence, Documentation.
 
-- Screenshots, for any repository with a GUI, straight after the overview: one row per main screen and theme (light, then dark when the UI has both), one column per width (375px, 768px, 1440px). Each cell embeds a relative path into `docs/screenshots/` with alt text naming the screen, theme, and width. Each image is a viewport-only capture (what a user sees on that device), never a full-page scroll capture. Images must match the current UI: re-capture them after each UI change, and remove images of deleted screens.
 - Quick Start, near the top: the minimum verified steps. For each command, what it does, where to run it, the expected result, and common errors with fixes.
 - Tech Stack: name, version, purpose, and where it is used.
 - Environment Variables table: name, required or optional, purpose, format, safe example, default, security notes. Never real secrets.
@@ -20,7 +19,15 @@ Depth follows the `project-docs` Process. Opens with the H1 and a one-paragraph 
 - Badges only when they reflect real, working services.
 - Ends with a `## Documentation` table of every other doc that exists: file and the question it answers.
 
-Screenshots layout (illustrative):
+### README Screenshots
+
+For any repository with a GUI, straight after the overview:
+
+- One row per main screen and theme (light, then dark when the UI has both), one column per width (375px, 768px, 1440px). Each cell embeds a relative path into `docs/screenshots/` with alt text naming the screen, theme, and width.
+- Each image is a viewport-only capture (what a user sees on that device), never a full-page scroll capture.
+- Images match the current UI: re-capture them after each UI change, and remove images of deleted screens.
+
+Layout (illustrative):
 
 ```markdown
 ## Screenshots
@@ -37,9 +44,6 @@ Loaded by most agents in every session, so keep it to what most tasks need, unde
 
 ```markdown
 # Agent Guide
-
-Purpose: rules and commands every agent task in this repository needs. Read when: always.
-Last verified: YYYY-MM-DD.
 
 ## Commands
 
@@ -219,4 +223,28 @@ Branching, commit format, checks to run, pull request rules, review expectations
 
 ## CHANGELOG.md
 
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: an `Unreleased` section, then one section per version with date, grouped as Added, Changed, Deprecated, Removed, Fixed, Security.
+Every repository has one, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) categories. It is for the people who use the project, so an entry says what changed for them, not which files changed. Refactors, test changes, and routine updates stay in the Git history.
+
+```markdown
+# Changelog
+
+Purpose: what changed for users, and what they must do. Read when: updating, or tracing when behaviour changed.
+
+## Unreleased
+
+### Changed
+
+- Exports use UTF-8. **Action needed**: reopen old files with the right encoding.
+
+## 1.4.0 (YYYY-MM-DD)
+
+### Fixed
+
+- Totals include refunds made on the last day of the month.
+```
+
+- Categories, only those with entries: Added, Changed, Deprecated, Removed, Fixed, Security. Newest section first.
+- Add the entry in the same change as the behaviour. A release renames `Unreleased` to the version and date.
+- A repository used straight from its main branch has no versions: use one section per date.
+- Start the part of an entry that users must act on with **Action needed**.
+- **No changelog yet**: draft it from the history with `npx --yes git-cliff@2.14.2 --config keepachangelog --output .agent-local/tmp/changelog-draft.md`, then rewrite the draft into user-facing entries and drop what users never see. Never commit the raw draft: commit subjects describe code, not effects.
