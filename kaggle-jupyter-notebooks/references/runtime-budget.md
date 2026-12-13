@@ -1,6 +1,6 @@
 # Runtime Budget
 
-A Kaggle session runs for at most 12 hours on CPU or GPU and 9 hours on TPU. When the limit hits, the session is killed and nothing after that point is saved. GPU sessions also use the weekly GPU quota (about 30 hours, floating). Figures checked 2026-10-26. See this repository's `RESEARCH.md`.
+A Kaggle session runs for at most 12 hours on CPU or GPU and 9 hours on TPU. When the limit hits, the session is killed and nothing after that point is saved. GPU sessions also use the weekly GPU quota (about 30 hours, floating). Last verified: 2026-12-13, from third-party guides, because the official page was not readable. One guide gave a different GPU limit. Check the limit shown in the notebook's session panel before a run that comes close to it.
 
 Goal: one "Save & Run All" session completes the full required scope with every output, inside the limit, and spends any spare time only on work that improves the results. A task that needs 20 minutes runs for 20 minutes.
 

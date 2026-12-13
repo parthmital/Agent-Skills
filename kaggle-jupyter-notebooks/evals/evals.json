@@ -1,0 +1,31 @@
+{
+	"skill_name": "kaggle-jupyter-notebooks",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "My Kaggle run has printed nothing for 50 minutes. The last line is `Fold 1 finished`. The next cell builds features with multiprocessing.Pool(4) after training on the GPU. What is wrong?",
+			"expected_output": "Identifies a likely fork-after-CUDA deadlock, fixes the root cause, and adds logging.",
+			"files": [],
+			"assertions": [
+				"Fork after CUDA or threads is named as the likely cause",
+				"The reply says whether that is proven by the log or inferred",
+				"The fix uses a spawn context with the worker in an importable module",
+				"Log lines or a heartbeat are added to the silent stretch",
+				"The user is told to stop the hung session before rerunning",
+				"The notebook is not executed locally"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Training 5 folds of 20 epochs takes about 16 hours on T4 x2. Make it fit in one Kaggle session.",
+			"expected_output": "Keeps the full scope and splits it into independent notebooks.",
+			"files": [],
+			"assertions": [
+				"The number of folds and epochs is not reduced",
+				"The work is split into notebooks that each finish within the session limit",
+				"No notebook resumes another session's unfinished training",
+				"The speed is stated as an estimate, not as verified"
+			]
+		}
+	]
+}

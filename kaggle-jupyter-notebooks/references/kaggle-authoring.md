@@ -47,11 +47,16 @@ A saved Kaggle run ("Save & Run All") is watched through its log, and that log s
 - **Never more than about 2 minutes without a log line** while the notebook works, and a line at the start and end of every stage that takes more than a few seconds, with its duration and key counts (cases found, rows, files, batch size chosen).
 - Define `log`, `heartbeat` and `progress` (below) in the configuration cell and use them everywhere. `progress` replaces bare `tqdm` for every loop that takes noticeable time: epochs, folds, file loading, preprocessing, inference, scoring and zipping. Its bar still updates in an interactive session, and it adds log lines every tenth of the items, with elapsed time and ETA.
 - Wrap long calls that have no loop (model download or build, `torch.compile`, a big file read, `pip install`, a library `fit` with no callback) in `with heartbeat("..."):`.
+
+### Training and Worker Logs
+
 - Training logs one line per epoch (loss, main metric, learning rate, throughput, peak GPU memory, epoch time) and an intra-epoch status line at least every few minutes. Keras: `verbose=2` (one line per epoch, not a bar). Hugging Face `Trainer`: `disable_tqdm=True` with `logging_steps`, so its `PrinterCallback` prints plain lines.
 - Under DDP, log only from rank 0. Rank 0 also includes every rank's status where it can, so a single stuck rank is visible.
 - Worker scripts (`torchrun`, one process per GPU, background jobs) log plain timestamped lines with `flush=True`, not tqdm bars, because bars in a redirected log turn into carriage-return noise. The notebook relays their lines and watches them (see "Watch Worker Processes").
 - Refresh training curves live each epoch, for example with an `IPython.display` display handle.
 - Everything logged also goes to `/kaggle/working/logs/`.
+
+### Log Helpers
 
 ```python
 import faulthandler
@@ -138,6 +143,9 @@ Hangs on Kaggle usually come from forking. Kaggle's kernel already runs threads:
 - Pool workers that only do CPU work should not call PyTorch, CUDA or thread-pool APIs (`torch.set_num_threads`, `torch.cuda.*`). joblib's default `loky` backend already starts fresh processes.
 - **DataLoader**: create it once per run, with `persistent_workers=True` or one iterator spanning all epochs (for example `itertools.islice` per epoch). Do not create it each epoch: every new iterator forks the workers again from a process with live CUDA and threads.
 - **`accelerate.notebook_launcher`** forks the kernel and refuses to start once CUDA has been initialised. Do no CUDA work in the notebook before it, or launch a `%%writefile` script with `torchrun` instead.
+
+### Waits and Collectives
+
 - **Timeouts on every wait**: `future.result(timeout=...)`, `process.wait(timeout=...)`, polling loops that also check `process.poll()`, and `dist.init_process_group(..., timeout=timedelta(minutes=30))`, so that a hung collective raises instead of blocking forever. No bare `.join()` or `.wait()` on something that might never finish.
 - Collectives must be reached by every rank: no rank-dependent early `return`/`break` or rank-0-only evaluation that calls `all_reduce`/`barrier`.
 

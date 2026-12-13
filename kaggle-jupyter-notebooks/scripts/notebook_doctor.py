@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe Jupyter notebook inspection and maintenance utility."""
+"""Inspect and Maintain Jupyter Notebooks Safely."""
 
 from __future__ import annotations
 
@@ -16,21 +16,42 @@ from typing import Any
 
 try:
     import nbformat
+    from nbformat.corpus.words import generate_corpus_id
     from nbformat.validator import NotebookValidationError
 except ImportError as exc:
     raise SystemExit(
-        "Missing dependency: install nbformat in a project-local virtual environment, "
-        "for example `.venv/bin/python -m pip install nbformat`."
+        "Missing Dependency: Install nbformat in a Project-Local Virtual Environment, "
+        "for Example `.venv/bin/python -m pip install nbformat`."
     ) from exc
 
 
-def load_notebook(path: Path):
+PROCESS_POOLS = {
+    "concurrent.futures.ProcessPoolExecutor",
+    "concurrent.futures.process.ProcessPoolExecutor",
+    "multiprocessing.Pool",
+    "multiprocessing.pool.Pool",
+    "torch.multiprocessing.Pool",
+}
+
+
+def load_notebook(path: Path) -> Any:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Unable to Read {path}: {exc}") from exc
+    cells = raw.get("cells", []) if isinstance(raw, dict) else None
+    if not isinstance(cells, list):
+        raise SystemExit(f"Invalid Notebook {path}: No List of Cells Found.")
+    for index, cell in enumerate(cells):
+        if not isinstance(cell, dict):
+            raise SystemExit(
+                f"Invalid Notebook {path}: Cell {index} Is Not a JSON Object. "
+                "Restore It from Version Control or Remove It."
+            )
     try:
         return nbformat.read(path, as_version=4)
-    except json.JSONDecodeError as exc:
-        raise SystemExit(f"Invalid JSON in {path}: {exc}") from exc
     except Exception as exc:
-        raise SystemExit(f"Unable to read {path}: {exc}") from exc
+        raise SystemExit(f"Unable to Read {path}: {exc}") from exc
 
 
 def raw_cell_ids(path: Path) -> list[Any]:
@@ -60,7 +81,7 @@ def backup_file(path: Path) -> Path:
     return candidate
 
 
-def atomic_write(nb, path: Path) -> None:
+def atomic_write(nb: Any, path: Path) -> None:
     """Validate, then write LF line endings on every OS (text mode would write CRLF on Windows)."""
     nbformat.validate(nb)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -69,7 +90,7 @@ def atomic_write(nb, path: Path) -> None:
     tmp.replace(path)
 
 
-def has_cell_ids(nb) -> bool:
+def has_cell_ids(nb: Any) -> bool:
     """Cell IDs are part of the format from nbformat 4.5. Older notebooks have none."""
     return (nb.nbformat, nb.nbformat_minor) >= (4, 5)
 
@@ -106,7 +127,7 @@ def inspect_notebook(path: Path) -> int:
                 token in src
                 for token in ("globals()", "locals()", "exec(", "eval(", "%run ")
             ):
-                warnings.append(f"cell {index}: dynamic or hidden-state construct")
+                warnings.append(f"Cell {index}: Dynamic or Hidden-State Construct")
         elif cell.cell_type == "markdown":
             markdown_cells += 1
 
@@ -116,29 +137,29 @@ def inspect_notebook(path: Path) -> int:
 
     print(f"File: {path}")
     print(f"Format: {nb.nbformat}.{nb.nbformat_minor}")
-    print(f"Cells: {len(nb.cells)} total, {code_cells} code, {markdown_cells} markdown")
-    print(f"Kernel: {nb.metadata.get('kernelspec', {}).get('name', 'unspecified')}")
-    print(f"Outputs: {output_bytes / 1024:.1f} KiB, {error_outputs} error output(s)")
-    print(f"Cell IDs: {missing_ids} missing, {len(duplicates)} duplicate value(s)")
+    print(f"Cells: {len(nb.cells)} Total, {code_cells} Code, {markdown_cells} Markdown")
+    print(f"Kernel: {nb.metadata.get('kernelspec', {}).get('name', 'Unspecified')}")
+    print(f"Outputs: {output_bytes / 1024:.1f} KiB, {error_outputs} Error Output(s)")
+    print(f"Cell IDs: {missing_ids} Missing, {len(duplicates)} Duplicate Value(s)")
     print(
-        f"Execution counts: {'non-monotonic or repeated' if non_monotonic else 'monotonic/empty'}"
+        f"Execution Counts: {'Non-Monotonic or Repeated' if non_monotonic else 'Monotonic or Empty'}"
     )
     if "widgets" in nb.metadata:
-        print("Widget state: present")
+        print("Widget State: Present")
     if duplicates:
-        warnings.append("Duplicate cell IDs: " + ", ".join(duplicates))
+        warnings.append("Duplicate Cell IDs: " + ", ".join(duplicates))
     if missing_ids:
-        warnings.append(f"{missing_ids} missing cell ID(s)")
+        warnings.append(f"{missing_ids} Missing Cell ID(s)")
     if non_monotonic:
-        warnings.append("Execution counts suggest out-of-order execution")
+        warnings.append("Execution Counts Suggest Out-of-Order Execution")
     if output_bytes > 5 * 1024 * 1024:
-        warnings.append("Embedded outputs exceed 5 MiB")
+        warnings.append("Embedded Outputs Exceed 5 MiB")
     if warnings:
         print("Warnings:")
         for warning in warnings:
             print(f"  - {warning}")
         return 1
-    print("Warnings: none detected")
+    print("Warnings: None Detected")
     return 0
 
 
@@ -152,7 +173,7 @@ def validate_notebook(path: Path) -> int:
     ids = raw_cell_ids(path)
     duplicates = [value for value, n in Counter(ids).items() if value and n > 1]
     if duplicates:
-        print(f"INVALID: duplicate cell IDs: {duplicates}", file=sys.stderr)
+        print(f"INVALID: Duplicate Cell IDs: {duplicates}", file=sys.stderr)
         return 1
     print(f"VALID: {path}")
     return 0
@@ -171,7 +192,7 @@ def repair_notebook(path: Path, make_backup: bool) -> int:
     for cell in nb.cells:
         cell_id = cell.get("id")
         if not cell_id or cell_id in seen:
-            cell["id"] = nbformat.corpus.words.generate_corpus_id()
+            cell["id"] = generate_corpus_id()
         seen.add(cell["id"])
     atomic_write(nb, path)
     print(f"Repaired: {path}")
@@ -195,7 +216,7 @@ def clean_notebook(path: Path, make_backup: bool, drop_widgets: bool) -> int:
         del nb.metadata["widgets"]
         changed += 1
     atomic_write(nb, path)
-    print(f"Cleaned: {path} ({changed} field group(s) changed)")
+    print(f"Cleaned: {path} ({changed} Field Group(s) Changed)")
     return 0
 
 
@@ -210,7 +231,7 @@ def export_code(path: Path, output: Path) -> int:
         chunks.append(f"# %% [cell {index}, id={cell_id}]\n{source.rstrip()}\n")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(chunks), encoding="utf-8", newline="\n")
-    print(f"Exported {len(chunks)} code cells to {output}")
+    print(f"Exported {len(chunks)} Code Cells to {output}")
     return 0
 
 
@@ -245,29 +266,77 @@ def call_name(node: ast.Call) -> str | None:
     return None
 
 
-def fork_pool_lines(tree: ast.AST) -> list[int]:
+def imported_names(tree: ast.AST) -> dict[str, str]:
+    """Local name -> the qualified name it stands for, so an unrelated `Pool` is not flagged."""
+    names: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                names[alias.asname or root] = alias.name if alias.asname else root
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for alias in node.names:
+                if alias.name == "*":
+                    names.update(
+                        (pool.rpartition(".")[2], pool)
+                        for pool in PROCESS_POOLS
+                        if pool.rpartition(".")[0] == node.module
+                    )
+                else:
+                    names[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+        elif isinstance(node, ast.ClassDef | ast.FunctionDef):
+            names[node.name] = node.name
+    return names
+
+
+def qualified_name(node: ast.expr, names: dict[str, str]) -> str | None:
+    """Dotted name of a plain name or attribute chain, with its imports resolved."""
+    if isinstance(node, ast.Name):
+        return names.get(node.id)
+    if isinstance(node, ast.Attribute):
+        parent = qualified_name(node.value, names)
+        return f"{parent}.{node.attr}" if parent else None
+    return None
+
+
+def fork_pool_lines(tree: ast.AST, names: dict[str, str]) -> list[int]:
     """Lines creating a process pool with the default (fork) start method on Linux."""
     lines = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        name = call_name(node)
+        name = qualified_name(node.func, names)
+        if name not in PROCESS_POOLS:
+            continue
         # mp_context is the second positional parameter of ProcessPoolExecutor.
-        executor = (
-            name == "ProcessPoolExecutor"
-            and len(node.args) < 2
-            and not any(keyword.arg == "mp_context" for keyword in node.keywords)
+        has_context = name.endswith("ProcessPoolExecutor") and (
+            len(node.args) > 1
+            or any(keyword.arg == "mp_context" for keyword in node.keywords)
         )
-        pool = name == "Pool" and (
-            isinstance(node.func, ast.Name)
-            or (
-                isinstance(node.func.value, ast.Name)
-                and node.func.value.id in {"multiprocessing", "mp"}
-            )
-        )
-        if executor or pool:
+        if not has_context:
             lines.append(node.lineno)
     return lines
+
+
+def flushes_run_log(tree: ast.AST) -> bool:
+    """True for `flush=True`, an explicit `.flush()`, or a logging handler on a stream.
+
+    logging.StreamHandler flushes after every record, and basicConfig adds one unless it
+    is given a filename.
+    """
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = call_name(node)
+        keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+        flush = keywords.get("flush")
+        if isinstance(flush, ast.Constant) and flush.value is True:
+            return True
+        if name in {"flush", "StreamHandler"}:
+            return True
+        if name == "basicConfig" and "filename" not in keywords:
+            return True
+    return False
 
 
 def silent_progress(tree: ast.AST) -> bool:
@@ -283,8 +352,10 @@ def check_kaggle(path: Path) -> int:
     nb = load_notebook(path)
     cells = nb.cells
     problems: list[str] = []
+    kernel_names: dict[str, str] = {}  # imports carry over between kernel cells
+    flushed = False
     if not cells or cells[0].cell_type != "markdown":
-        problems.append("First cell is not a markdown overview")
+        problems.append("First Cell Is Not a Markdown Overview")
     code_indices = [i for i, cell in enumerate(cells) if cell.cell_type == "code"]
     for index in code_indices:
         previous = cells[index - 1] if index > 0 else None
@@ -294,7 +365,7 @@ def check_kaggle(path: Path) -> int:
             or not source_text(previous).strip()
         ):
             problems.append(
-                f"Cell {index}: code cell without an explanatory markdown cell before it"
+                f"Cell {index}: Code Cell Without an Explanatory Markdown Cell Before It"
             )
         source = source_text(cells[index])
         python = cell_python(source)
@@ -304,36 +375,41 @@ def check_kaggle(path: Path) -> int:
             tree = ast.parse(python)
         except SyntaxError as exc:
             problems.append(
-                f"Cell {index}: syntax error on line {exc.lineno}: {exc.msg}"
+                f"Cell {index}: Syntax Error on Line {exc.lineno}: {exc.msg}"
             )
             continue
-        for line in fork_pool_lines(tree):
+        flushed = flushed or flushes_run_log(tree)
+        is_kernel_cell = not source.lstrip().startswith("%%")
+        names = imported_names(tree)
+        if is_kernel_cell:
+            kernel_names.update(names)
+            names = kernel_names
+        for line in fork_pool_lines(tree, names):
             problems.append(
-                f"Cell {index} line {line}: process pool without a spawn context "
-                "(forking a kernel with CUDA or threads can deadlock silently)"
+                f"Cell {index} Line {line}: Process Pool Without a Spawn Context "
+                "(Forking a Kernel with CUDA or Threads Can Deadlock Silently)"
             )
-        if not source.lstrip().startswith("%%") and silent_progress(tree):
+        if is_kernel_cell and silent_progress(tree):
             problems.append(
-                f"Cell {index}: progress shown only by tqdm, which a saved Kaggle run's "
-                "log does not show. Log progress lines too"
+                f"Cell {index}: Progress Shown Only by tqdm, Which a Saved Kaggle Run's "
+                "Log Does Not Show. Log Progress Lines Too"
             )
     all_code = "\n".join(source_text(cells[i]) for i in code_indices)
-    if "tqdm" not in all_code:
-        problems.append("No cell uses tqdm")
-    if "flush=True" not in all_code:
+    if not flushed:
         problems.append(
-            "Nothing prints with flush=True, so the run log may lag or stay empty"
+            "Nothing Flushes the Run Log, So It May Lag or Stay Empty. Use "
+            "print(..., flush=True), sys.stdout.flush(), or a Logging StreamHandler"
         )
     if "/kaggle/working" not in all_code:
-        problems.append("Nothing references /kaggle/working as the output location")
+        problems.append("Nothing References /kaggle/working as the Output Location")
     for marker in ("C:\\", "/Users/", "/home/"):
         if marker in all_code:
-            problems.append(f"Machine-specific path found: {marker}")
+            problems.append(f"Machine-Specific Path Found: {marker}")
     last_code = source_text(cells[code_indices[-1]]) if code_indices else ""
     if not any(token in last_code for token in ("zipfile", "make_archive")):
-        problems.append("Final code cell does not create the output zip")
+        problems.append("Final Code Cell Does Not Create the Output Zip")
     if "FileLink" not in last_code:
-        problems.append("Final code cell does not display a FileLink download link")
+        problems.append("Final Code Cell Does Not Display a FileLink Download Link")
     if problems:
         print(f"KAGGLE CHECK FAILED: {path}")
         for problem in problems:
@@ -366,7 +442,7 @@ def diff_notebooks(before: Path, after: Path) -> int:
         tofile=str(after),
     )
     text = "".join(diff)
-    print(text or "No semantic differences.")
+    print(text or "No Semantic Differences.")
     return 1 if text else 0
 
 

@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+EXECUTOR = "from concurrent.futures import ProcessPoolExecutor\n"
 KAGGLE_OK = [
     ("markdown", "# Overview"),
     ("markdown", "Setup"),
@@ -36,7 +37,8 @@ def test_repair_upgrades_old_notebook_and_adds_ids(notebook_doctor, tmp_path):
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["nbformat_minor"] >= 5
     ids = [cell["id"] for cell in saved["cells"]]
-    assert all(ids) and len(set(ids)) == len(ids)
+    assert all(ids)
+    assert len(set(ids)) == len(ids)
 
 
 # The fixture duplicates IDs on purpose, so nbformat warns while validating it.
@@ -68,7 +70,7 @@ def test_clean_clears_outputs_and_counts(notebook_doctor, tmp_path):
 def test_inspect_does_not_require_ids_before_4_5(notebook_doctor, tmp_path, capsys):
     path = write_notebook(tmp_path / "old.ipynb", KAGGLE_OK, minor=4)
     assert notebook_doctor.inspect_notebook(path) == 0
-    assert "0 missing" in capsys.readouterr().out
+    assert "0 Missing" in capsys.readouterr().out
 
 
 def test_backup_goes_to_agent_local_inside_git_repo(notebook_doctor, tmp_path):
@@ -76,7 +78,8 @@ def test_backup_goes_to_agent_local_inside_git_repo(notebook_doctor, tmp_path):
     path = write_notebook(tmp_path / "nb.ipynb", KAGGLE_OK)
     first, second = notebook_doctor.backup_file(path), notebook_doctor.backup_file(path)
     assert first.parent == tmp_path / ".agent-local" / "backups"
-    assert first.name == "nb.ipynb.bak" and second.name == "nb.ipynb.bak.1"
+    assert first.name == "nb.ipynb.bak"
+    assert second.name == "nb.ipynb.bak.1"
 
 
 def test_check_kaggle_passes_conforming_notebook(notebook_doctor, tmp_path):
@@ -90,8 +93,8 @@ def test_check_kaggle_reports_missing_markdown_and_zip(
     path = write_notebook(tmp_path / "bad.ipynb", [("code", "x = 1")])
     assert notebook_doctor.check_kaggle(path) == 1
     out = capsys.readouterr().out
-    assert "First cell is not a markdown overview" in out
-    assert "does not create the output zip" in out
+    assert "First Cell Is Not a Markdown Overview" in out
+    assert "Does Not Create the Output Zip" in out
 
 
 @pytest.mark.parametrize(
@@ -99,14 +102,26 @@ def test_check_kaggle_reports_missing_markdown_and_zip(
     [
         ("from multiprocessing import Pool\nPool(4)", True),
         ("import multiprocessing\nmultiprocessing.Pool(4)", True),
-        ("ProcessPoolExecutor(4)", True),
-        ("ProcessPoolExecutor(4, mp_context=ctx)", False),
-        ("ProcessPoolExecutor(4, ctx)", False),
-        ('get_context("spawn").Pool(4)', False),
+        ("import multiprocessing as mp\nmp.Pool(4)", True),
+        ("import multiprocessing.pool\nmultiprocessing.pool.Pool(4)", True),
+        ("from multiprocessing.pool import Pool as P\nP(4)", True),
+        ("from multiprocessing import *\nPool(4)", True),
+        ("import torch.multiprocessing as mp\nmp.Pool(4)", True),
+        (EXECUTOR + "ProcessPoolExecutor(4)", True),
+        ("from concurrent.futures import ProcessPoolExecutor as E\nE(4)", True),
+        ("import concurrent.futures as cf\ncf.ProcessPoolExecutor(4)", True),
+        (EXECUTOR + "ProcessPoolExecutor(4, mp_context=ctx)", False),
+        (EXECUTOR + "ProcessPoolExecutor(4, ctx)", False),
+        ('import multiprocessing as mp\nmp.get_context("spawn").Pool(4)', False),
+        ("from psycopg_pool import Pool\nPool(4)", False),
+        ("class Pool:\n    pass\nPool()", False),
+        ("import asyncpg\nasyncpg.Pool(4)", False),
     ],
 )
 def test_fork_pool_detection(notebook_doctor, source, flagged):
-    assert bool(notebook_doctor.fork_pool_lines(ast.parse(source))) is flagged
+    tree = ast.parse(source)
+    names = notebook_doctor.imported_names(tree)
+    assert bool(notebook_doctor.fork_pool_lines(tree, names)) is flagged
 
 
 @pytest.mark.parametrize(
@@ -160,10 +175,10 @@ def test_inspect_flags_non_monotonic_counts_errors_hidden_state_and_missing_ids(
 
     assert notebook_doctor.inspect_notebook(path) == 1
     out = capsys.readouterr().out
-    assert "1 error output(s)" in out
-    assert "1 missing cell ID(s)" in out
-    assert "out-of-order execution" in out
-    assert "dynamic or hidden-state construct" in out
+    assert "1 Error Output(s)" in out
+    assert "1 Missing Cell ID(s)" in out
+    assert "Out-of-Order Execution" in out
+    assert "Dynamic or Hidden-State Construct" in out
 
 
 @pytest.mark.filterwarnings("ignore:Non-unique cell id")
@@ -221,6 +236,10 @@ def test_check_kaggle_catches_syntax_fork_pool_silent_tqdm_and_machine_paths(
         ("markdown", "# Overview"),
         ("markdown", "Broken syntax"),
         ("code", "def broken(:\n    pass"),
+        ("markdown", "Import in one cell, pool in the next"),
+        ("code", "from multiprocessing import Pool"),
+        ("markdown", "Pool"),
+        ("code", "Pool(2)"),
         ("markdown", "Fork pool in %%writefile module"),
         (
             "code",
@@ -241,14 +260,15 @@ def test_check_kaggle_catches_syntax_fork_pool_silent_tqdm_and_machine_paths(
     assert notebook_doctor.check_kaggle(path) == 1
     out = capsys.readouterr().out
     for expected in [
-        "syntax error on line 1",
-        "process pool without a spawn context",
-        "progress shown only by tqdm",
-        "Nothing prints with flush=True",
-        "Nothing references /kaggle/working",
-        "Machine-specific path found: C:\\",
-        "does not create the output zip",
-        "does not display a FileLink download link",
+        "Syntax Error on Line 1",
+        "Cell 6 Line 1: Process Pool Without a Spawn Context",
+        "Cell 8 Line 2: Process Pool Without a Spawn Context",
+        "Progress Shown Only by tqdm",
+        "Nothing Flushes the Run Log",
+        "Nothing References /kaggle/working",
+        "Machine-Specific Path Found: C:\\",
+        "Does Not Create the Output Zip",
+        "Does Not Display a FileLink Download Link",
     ]:
         assert expected in out
 
@@ -260,3 +280,71 @@ def test_diff_reports_changes(notebook_doctor, tmp_path, capsys):
     assert notebook_doctor.diff_notebooks(before, before) == 0
     assert notebook_doctor.diff_notebooks(before, after) == 1
     assert "changed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad_cell", ["just text", None])
+@pytest.mark.parametrize("command", ["inspect_notebook", "validate_notebook"])
+def test_non_object_cells_are_reported_not_crashed_on(
+    notebook_doctor, tmp_path, bad_cell, command
+):
+    path = write_notebook(tmp_path / "bad.ipynb", KAGGLE_OK[:1])
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["cells"].append(bad_cell)
+    path.write_bytes(json.dumps(raw).encode())
+    with pytest.raises(SystemExit, match="Cell 1 Is Not a JSON Object"):
+        getattr(notebook_doctor, command)(path)
+
+
+def test_repair_refuses_non_object_cells_and_leaves_the_file_alone(
+    notebook_doctor, tmp_path
+):
+    path = write_notebook(tmp_path / "bad.ipynb", KAGGLE_OK[:1])
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["cells"].append("just text")
+    path.write_bytes(json.dumps(raw).encode())
+    before = path.read_bytes()
+    with pytest.raises(SystemExit, match="Cell 1 Is Not a JSON Object"):
+        notebook_doctor.repair_notebook(path, make_backup=False)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("source", "flushes"),
+    [
+        ('print("x", flush=True)', True),
+        ('import sys\nprint("x")\nsys.stdout.flush()', True),
+        ("import logging\nlogging.basicConfig(level=logging.INFO)", True),
+        ("import logging\nlogging.StreamHandler()", True),
+        ("from functools import partial\nprint = partial(print, flush=True)", True),
+        ('import logging\nlogging.basicConfig(filename="run.log")', False),
+        ('print("x", flush=False)', False),
+        ('print("flush=True")', False),
+    ],
+)
+def test_kaggle_log_flushing_forms(notebook_doctor, tmp_path, capsys, source, flushes):
+    cells = [*KAGGLE_OK[:2], ("code", source), *KAGGLE_OK[3:]]
+    path = write_notebook(tmp_path / "log.ipynb", cells)
+    assert notebook_doctor.check_kaggle(path) == (0 if flushes else 1)
+    assert ("Nothing Flushes the Run Log" in capsys.readouterr().out) is not flushes
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (["inspect", "{nb}"], "Kernel: Unspecified"),
+        (["validate", "{nb}"], "VALID"),
+        (["check-kaggle", "{nb}"], "KAGGLE CHECK PASSED"),
+        (["repair", "{nb}", "--backup"], "Backup:"),
+        (["clean", "{nb}", "--drop-widgets"], "Cleaned:"),
+        (["export-code", "{nb}", "--output", "{out}"], "Exported 2 Code Cells"),
+        (["diff", "{nb}", "{nb}"], "No Semantic Differences."),
+    ],
+)
+def test_every_subcommand_runs_from_the_command_line(
+    notebook_doctor, tmp_path, monkeypatch, capsys, arguments, expected
+):
+    path = write_notebook(tmp_path / "nb.ipynb", KAGGLE_OK)
+    filled = [a.format(nb=path, out=tmp_path / "cells.py") for a in arguments]
+    monkeypatch.setattr("sys.argv", ["notebook_doctor.py", *filled])
+    assert notebook_doctor.main() == 0
+    assert expected in capsys.readouterr().out

@@ -31,5 +31,35 @@ def check_paper():
 
 
 @pytest.fixture(scope="session")
+def check_title_case():
+    return load_script("frontend-design/scripts/check_title_case.py")
+
+
+@pytest.fixture(scope="session")
 def check_repo():
     return load_script("scripts/check_repo.py")
+
+
+@pytest.fixture(scope="session")
+def check_all():
+    return load_script("scripts/check_all.py")
+
+
+@pytest.fixture(scope="session")
+def check_commit_message():
+    return load_script("git-commit-and-push/scripts/check_commit_message.py")
+
+
+@pytest.fixture(scope="session")
+def check_docs():
+    return load_script("project-docs/scripts/check_docs.py")
+
+
+@pytest.fixture(scope="session")
+def count_name_styles():
+    return load_script("naming-conventions/scripts/count_name_styles.py")
+
+
+@pytest.fixture(scope="session")
+def check_career_text():
+    return load_script("resume-and-linkedin/scripts/check_career_text.py")
