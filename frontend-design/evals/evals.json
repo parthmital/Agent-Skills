@@ -1,0 +1,42 @@
+{
+	"skill_name": "frontend-design",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Redesign our settings page. It has a Save button at the top, a Save button at the bottom, and it also saves when you press Ctrl+S. Other pages will be done later.",
+			"expected_output": "Critiques first, gives saving one visible home, and names the pages the new design does not yet cover.",
+			"files": [],
+			"assertions": [
+				"A critique listing concrete problems comes before any code",
+				"The redesigned page has one Save button",
+				"Every visible string is in Title Case",
+				"The reply names the other screens that would mix old and new design, or migrates them",
+				"Screenshots at 375px and 1440px were taken and read, or the reply says they were not"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Our CSS has 43 different greys and 19 font sizes. Clean it up.",
+			"expected_output": "Measures with a tool, defines a small token set, migrates every use, and adds a check.",
+			"files": [],
+			"assertions": [
+				"Counts before and after come from a tool such as wallace-cli, not from reading",
+				"The old values are gone, not only supplemented by tokens",
+				"A stylelint rule or an equivalent check stops new raw values",
+				"Text contrast is checked after greys are merged"
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Write the empty state and the error message for a file upload box that accepts PDFs up to 10 MB.",
+			"expected_output": "Writes specific, Title Case copy that says what to do next.",
+			"files": [],
+			"assertions": [
+				"Every string is in Title Case",
+				"The error says what went wrong and how to fix it",
+				"The 10 MB limit and the PDF type are visible before the user picks a file",
+				"No string contains an exclamation mark, an em dash, or a semicolon"
+			]
+		}
+	]
+}

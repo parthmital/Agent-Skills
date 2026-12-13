@@ -1,6 +1,6 @@
 interface:
   display_name: "Frontend Design"
-  short_description: "Reference-driven UI with clear hierarchy and polished copy"
-  default_prompt: "Use $frontend-design to study real reference products, then build a clean, intuitive, accessible frontend in light and dark modes that beats them and does not look generic."
+  short_description: "Critique-first, reference-driven UI with one complete, consistent design"
+  default_prompt: "Use $frontend-design to list every problem in the current UI, study real reference products, then build one clean, consistent, accessible design across every screen, in light and dark modes, with no redundant controls."
 policy:
   allow_implicit_invocation: true
