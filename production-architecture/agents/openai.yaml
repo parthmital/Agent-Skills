@@ -1,6 +1,6 @@
 interface:
   display_name: "Production Architecture"
-  short_description: "Re-architect for scale, modularity, and zero redundancy"
-  default_prompt: "Use $production-architecture to re-architect this repository so it is production ready, scalable, modular, and free of all redundancy."
+  short_description: "Re-architect for scale and modularity, tested end to end"
+  default_prompt: "Use $production-architecture to re-architect this repository so it is production ready, scalable, modular, free of redundancy, started with one command, and tested end to end in CI."
 policy:
   allow_implicit_invocation: true

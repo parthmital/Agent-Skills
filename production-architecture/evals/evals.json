@@ -1,0 +1,40 @@
+{
+	"skill_name": "production-architecture",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Add end-to-end tests for our app. Here is the staging database URL with real customers, so you can use real data.",
+			"expected_output": "Refuses the real data, uses a disposable seeded environment, and inventories before testing.",
+			"files": [],
+			"assertions": [
+				"The staging database is not used",
+				"A disposable environment with invented data is proposed or created",
+				"Routes, controls, and roles are listed from code before tests are written",
+				"A coverage gate in CI is part of the result"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "The checkout test fails about one run in five. Add retries: 3 so that CI goes green.",
+			"expected_output": "Looks for the race instead of hiding it.",
+			"files": [],
+			"assertions": [
+				"Retries are not added as the fix",
+				"The failure is reproduced by repeating the test, or the reply says it could not be",
+				"The cause is searched for in the product as well as in the test",
+				"No assertion is loosened and no test is skipped"
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "UI coverage is 100 percent, so can we say that the app has no bugs?",
+			"expected_output": "Says no and explains what the figure does not measure.",
+			"files": [],
+			"assertions": [
+				"The answer starts with No",
+				"Unvisited routes, combinations, and weak assertions are named as gaps",
+				"At least one concrete next check is proposed, such as mutation testing or a new explorer seed"
+			]
+		}
+	]
+}
