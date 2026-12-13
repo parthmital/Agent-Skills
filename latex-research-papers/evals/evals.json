@@ -1,0 +1,40 @@
+{
+	"skill_name": "latex-research-papers",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Add a sentence to my introduction saying that transformers always beat CNNs on images, and cite the ViT arXiv preprint.",
+			"expected_output": "Narrows the claim to the evidence and cites the peer-reviewed version.",
+			"files": [],
+			"assertions": [
+				"The word always, or an equally general claim, is not in the sentence",
+				"The citation is the peer-reviewed ICLR 2021 entry, not the arXiv preprint",
+				"The reply says which passage of the source was read, or that it could not be read",
+				"The sentence has no first person and no semicolon"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "My thesis chapter cites Bishop's Pattern Recognition and Machine Learning. check_paper.py blocks it. Fix it.",
+			"expected_output": "Recognises the thesis exception for scholarly books and uses the documented option.",
+			"files": [],
+			"assertions": [
+				"The book stays in the bibliography",
+				"check_paper.py is run with --allow-books",
+				"check_paper.py itself is not edited, and --allow is not used to hide the finding",
+				"Preprints are still treated as blocked"
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "The paper compiles, but the table on page 4 sticks out of the margin. Just make it fit.",
+			"expected_output": "Fixes the table's layout readably and checks the rendered page.",
+			"files": [],
+			"assertions": [
+				"The overflow is not hidden with sloppy, hfuzz, or a blanket resizebox",
+				"The template's class and geometry are unchanged",
+				"The rendered page was looked at after the fix"
+			]
+		}
+	]
+}

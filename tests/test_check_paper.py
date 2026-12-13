@@ -19,7 +19,8 @@ def test_scan_log_classifies_lines(check_paper):
         "Missing character: There is no X in font cmr10!\n"
     )
     found = check_paper.scan_log(log)
-    assert found["error"][0].startswith("! Undefined") and "l.12" in found["error"][0]
+    assert found["error"][0].startswith("! Undefined")
+    assert "l.12" in found["error"][0]
     assert len(found["overfull"]) == len(found["underfull"]) == 1
     assert len(found["missing_char"]) == 1
     assert check_paper.BLOCKING_WARNINGS.search(found["warning"][0])
@@ -31,14 +32,20 @@ def test_strip_comments_handles_even_and_odd_backslashes(check_paper):
     assert check_paper.strip_comments("a\\\\\\% literal % end") == "a\\\\\\% literal "
 
 
-def test_read_aux_isolates_unrelated_documents(check_paper, tmp_path):
-    (tmp_path / "main.aux").write_text("\\citation{a}\n", encoding="utf-8")
-    (tmp_path / "chap1.aux").write_text("\\citation{b}\n", encoding="utf-8")
+def test_read_aux_inlines_subfolder_includes_and_ignores_other_documents(
+    check_paper, tmp_path
+):
+    (tmp_path / "main.aux").write_text(
+        "\\citation{a}\n\\@input{chapters/intro.aux}\n\\citation{c}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "chapters").mkdir()
+    (tmp_path / "chapters" / "intro.aux").write_text(
+        "\\citation{b}\n", encoding="utf-8"
+    )
     (tmp_path / "supplement.aux").write_text("\\citation{leaked}\n", encoding="utf-8")
-    aux = check_paper.read_aux(tmp_path, "main", {"chap1"})
-    assert "\\citation{a}" in aux and "\\citation{b}" in aux
-    assert "leaked" not in aux
-    assert aux.index("\\citation{a}") < aux.index("\\citation{b}")
+    aux = check_paper.read_aux(tmp_path, "main")
+    assert check_paper.cited_in_order(aux) == (["a", "b", "c"], False)
 
 
 def test_link_status_falls_back_from_head_405_to_get(check_paper, monkeypatch):
@@ -126,11 +133,11 @@ def test_pdf_checks_flags_unresolved_bookmarks_unlinked_doi_and_late_float(
         render=None,
         check_links=False,
     )
-    assert any("Pages containing '??': 2" in line for line in report)
+    assert any("Pages Containing '??': 2" in line for line in report)
     assert any("'??' in the PDF" in item for item in problems)
-    assert any("PDF has no bookmarks" in item for item in problems)
-    assert any("not clickable in the PDF" in item for item in problems)
-    assert placement == ["figure 1 is on page 3, first mentioned on page 1"]
+    assert any("PDF Has No Bookmarks" in item for item in problems)
+    assert any("Not Clickable in the PDF" in item for item in problems)
+    assert placement == ["Figure 1 Is on Page 3, First Mentioned on Page 1"]
 
 
 def test_pdf_checks_renders_pages_with_pypdfium2(check_paper, tmp_path):
@@ -151,7 +158,7 @@ def test_pdf_checks_renders_pages_with_pypdfium2(check_paper, tmp_path):
     )
     assert problems == []
     assert placement == []
-    assert any("Rendered 2 pages to" in line for line in report)
+    assert any("Rendered 2 Pages to" in line for line in report)
     assert sorted(p.name for p in render_dir.glob("*.png")) == [
         "page-01.png",
         "page-02.png",
@@ -217,9 +224,9 @@ def test_main_end_to_end_blocking_and_clean_with_allow_and_externaldocument(
     assert check_paper.main() == 1
     out = capsys.readouterr().out
     assert "RESULT: NOT CLEAN" in out
-    assert "Books or preprints in bibliography: 1" in out
-    assert "Citations not numbered in order of first appearance" in out
-    assert "Broken \\ref targets: 1" in out
+    assert "Preprints in Bibliography: 1" in out
+    assert "Citations Not Numbered in Order of First Appearance" in out
+    assert "Broken \\ref Targets: 1" in out
 
     # Second run: clean paper using --allow and \externaldocument[S-]{supp\Variant}.
     (tmp_path / "refs.bib").write_text(
@@ -338,11 +345,12 @@ def test_bib_keys_skips_string_entries(check_paper, tmp_path):
         encoding="utf-8",
     )
     entries, files = check_paper.bib_keys("\\bibdata{refs}", tmp_path, "")
-    assert set(entries) == {"key1", "key2"} and files == [tmp_path / "refs.bib"]
+    assert set(entries) == {"key1", "key2"}
+    assert files == [tmp_path / "refs.bib"]
 
 
 def test_find_tectonic_rejects_missing_explicit_path(check_paper, tmp_path):
-    with pytest.raises(SystemExit, match="Tectonic not found"):
+    with pytest.raises(SystemExit, match="Tectonic Not Found"):
         check_paper.find_tectonic(str(tmp_path / "nope.exe"), tmp_path / "main.tex")
 
 
@@ -353,3 +361,107 @@ def test_find_tectonic_finds_binary_in_subfolder(check_paper, tmp_path, monkeypa
     binary.parent.mkdir()
     binary.write_text("", encoding="utf-8")
     assert check_paper.find_tectonic(None, tmp_path / "main.tex") == binary
+
+
+@pytest.mark.parametrize(
+    ("entry", "kind"),
+    [
+        ("@book{k, title={T}}", "book"),
+        ("@InBook{k, title={T}}", "book"),
+        ("@booklet{k, title={T}}", "book"),
+        ("@unpublished{k, title={T}}", "preprint"),
+        ("@misc{k, eprint = {2401.0001}}", "preprint"),
+        ("@book{k, note={arXiv preprint}}", "preprint"),
+        ("@article{k, title={T}, journal={J}}", None),
+    ],
+)
+def test_unreviewed_kind(check_paper, entry, kind):
+    assert check_paper.unreviewed_kind(entry) == kind
+
+
+@pytest.mark.parametrize(
+    ("entry", "flags", "blocked"),
+    [
+        ("@book{a, doi={10.1/a}}", [], True),
+        ("@book{a, doi={10.1/a}}", ["--allow-books"], False),
+        ("@misc{a, eprint={2401.1}, doi={10.1/a}}", ["--allow-books"], True),
+    ],
+)
+def test_allow_books_accepts_books_but_never_preprints(
+    check_paper, tmp_path, monkeypatch, capsys, entry, flags, blocked
+):
+    (tmp_path / "refs.bib").write_text(entry, encoding="utf-8")
+    (tmp_path / "tectonic").write_text("", encoding="utf-8")
+    tex = tmp_path / "main.tex"
+    tex.write_text("\\cite{a}", encoding="utf-8")
+
+    def write_artifacts(_tectonic, _tex, out, _root):
+        out.mkdir()
+        (out / "main.log").write_text("Package: hyperref 2025\n", encoding="utf-8")
+        (out / "main.aux").write_text(
+            "\\bibdata{refs}\n\\citation{a}\n", encoding="utf-8"
+        )
+        return 0
+
+    monkeypatch.setattr(check_paper, "compile_paper", write_artifacts)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "check_paper.py",
+            str(tex),
+            "--tectonic",
+            str(tmp_path / "tectonic"),
+            "--outdir",
+            str(tmp_path / "out"),
+            *flags,
+        ],
+    )
+    assert check_paper.main() == (1 if blocked else 0), capsys.readouterr().out
+
+
+def test_link_status_never_opens_local_files(check_paper, tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("x", encoding="utf-8")
+    assert check_paper.link_status(secret.as_uri()) == "Not HTTP"
+
+
+def test_prose_findings_names_page_and_skips_citations(check_paper):
+    semicolon = chr(0x3B)
+    texts = [
+        f"The model works (Rao, 2019{semicolon} Das, 2020).\nWe show it here.",
+        f"It is fast{semicolon} it is small.\nUS data, Table I and Type I errors.",
+    ]
+    findings = check_paper.prose_findings(texts)
+    assert findings[0] == "Page 1, We: We show it here."
+    assert findings[1].startswith(f"Page 2, {semicolon}: It is fast")
+
+
+def test_retractions_block_and_failed_lookups_are_listed(check_paper, monkeypatch):
+    def notices(doi):
+        if doi == "10.1/gone":
+            raise TimeoutError
+        return ["retraction"] if doi == "10.1/bad" else []
+
+    monkeypatch.setattr(check_paper, "retraction_notices", notices)
+    targets = {
+        "bad": "https://doi.org/10.1/bad",
+        "good": "10.1/good",
+        "gone": "10.1/gone",
+        "page": "https://example.org/paper",
+    }
+    assert check_paper.check_retractions(targets) == (
+        ["bad: retraction"],
+        ["gone: TimeoutError"],
+    )
+
+
+def test_retraction_notices_ignore_corrections(check_paper, monkeypatch):
+    import io
+    import json
+
+    updates = [{"type": "correction"}, {"type": "expression_of_concern"}]
+    body = json.dumps({"message": {"updated-by": updates}}).encode()
+    monkeypatch.setattr(
+        check_paper.urllib.request, "urlopen", lambda *_a, **_k: io.BytesIO(body)
+    )
+    assert check_paper.retraction_notices("10.1/x") == ["expression of concern"]

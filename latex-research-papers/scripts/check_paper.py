@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-r"""Compile a LaTeX paper with Tectonic and report layout, reference, citation, and link problems.
+r"""Compile a LaTeX Paper with Tectonic and Report Layout, Citation, and Link Problems.
 
 Usage: python check_paper.py main.tex [--tectonic PATH] [--outdir DIR] [--allow REGEX]...
-                              [--render DIR] [--check-links]
+                              [--allow-books] [--render DIR] [--check-links]
 Exits 1 when anything blocking remains: TeX errors, overfull boxes, missing glyphs,
 undefined or duplicate labels, BibTeX warnings, missing or uncited bibliography
-entries, book or preprint entries (book types, arXiv, bioRxiv, medRxiv, SSRN,
-eprint), unreferenced or unlabelled figures and tables, numeric citations out of
-order of first appearance, no hyperref, and (when pypdf is installed) '??' in the
+entries, preprint entries (arXiv, bioRxiv, medRxiv, SSRN, eprint, unpublished), book
+entries (unless --allow-books, for theses and fields that cite books), unreferenced or
+unlabelled figures and tables, numeric citations out of order of first appearance, no hyperref, and (when pypdf is installed) '??' in the
 PDF, cited DOIs or URLs that are not links in the PDF, or figures and tables more
 than one page after their first mention.
 Labels of a document named by \externaldocument (xr or xr-hyper, for example a separate
 supplementary PDF) are valid \ref targets, read from its .aux next to the main file, and
 a bibliography entry cited only by that document is not reported as uncited.
 --allow downgrades log or BibTeX lines matching REGEX (for example a
-template-internal overfull box already checked in the PDF) to accepted.
+template-internal overfull box already checked in the PDF) to accepted. Citations are
+read in document order, following each \include into its own .aux file.
+--check-links requests every link, and asks Crossref whether each cited DOI was retracted,
+which blocks. First-person words and semicolons in the PDF text are listed with their page
+and never fail the check, because quotations and citation separators are allowed.
 Figures and tables in the appendix are exempt from the placement check. Underfull boxes and other
 warnings are listed but never fail the check.
 PDF checks need pypdf, and --render also needs pypdfium2 and pillow. Without them they are skipped.
@@ -23,6 +27,7 @@ PDF checks need pypdf, and --render also needs pypdfium2 and pillow. Without the
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -46,6 +51,11 @@ BLOCKING_WARNINGS = re.compile(
     r"destination with the same identifier",
     re.IGNORECASE,
 )
+PREPRINT = re.compile(
+    r"^@\s*unpublished\b|arxiv|biorxiv|medrxiv|ssrn|preprint|[,\s]eprint\s*=",
+    re.IGNORECASE,
+)
+BOOK = re.compile(r"^@\s*(?:book|inbook|booklet)\b", re.IGNORECASE)
 REF_COMMANDS = r"\\(?:[cC]ref|[vV]ref|autoref|ref|eqref|pageref|nameref|cpageref|labelcref)\*?\{([^}]+)\}"
 
 
@@ -61,7 +71,7 @@ def find_tectonic(explicit: str | None, tex: Path) -> Path:
         given = Path(explicit or os.environ["TECTONIC"])
         if not given.is_file():
             raise SystemExit(
-                f"Tectonic not found at {given} (from --tectonic or TECTONIC)."
+                f"Tectonic Not Found at {given} (from --tectonic or TECTONIC)."
             )
         return given
     on_path = shutil.which("tectonic")
@@ -75,20 +85,17 @@ def find_tectonic(explicit: str | None, tex: Path) -> Path:
             if candidates:
                 return candidates[0]
     raise SystemExit(
-        "Tectonic not found: pass --tectonic PATH, set TECTONIC, or install it into the project (see references/latex-fixes.md, Install Tectonic)."
+        "Tectonic Not Found: Pass --tectonic PATH, Set TECTONIC, or Install It into the "
+        "Project (See references/latex-fixes.md, Install Tectonic)."
     )
 
 
 def compile_paper(tectonic: Path, tex: Path, outdir: Path, root: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
-    # A fixed rerun count: Tectonic 0.15's automatic .bbl check otherwise loops to
-    # its six-pass limit after the document has converged.
     cmd = [
         str(tectonic),
         "--keep-logs",
         "--keep-intermediates",
-        "--reruns",
-        "3",
         "--outdir",
         str(outdir),
         str(tex),
@@ -97,7 +104,7 @@ def compile_paper(tectonic: Path, tex: Path, outdir: Path, root: Path) -> int:
     env.setdefault("TECTONIC_CACHE_DIR", str(root / ".cache" / "tectonic"))
     print("$ " + " ".join(cmd))
     print(f"  TECTONIC_CACHE_DIR={env['TECTONIC_CACHE_DIR']}")
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 (the user's own Tectonic and paper)
         cmd,
         cwd=tex.parent,
         env=env,
@@ -158,21 +165,21 @@ def source_files(tex: Path) -> list[Path]:
     return seen
 
 
-def read_aux(outdir: Path, stem: str, includes: set[str]) -> str:
-    """Main .aux first, then those of \\include files, so citation order is preserved.
+def read_aux(outdir: Path, stem: str) -> str:
+    """The main .aux with each \\@input line replaced by that file, which keeps citation order.
 
-    Only included files count: another document's .aux in the same build folder (for
-    example a supplement built there earlier) must not leak into this one.
+    \\include{chapters/intro} writes chapters/intro.aux and an \\@input line for it. Another
+    document's .aux in the same build folder is never named there, so it cannot leak in.
     """
-    main = outdir / f"{stem}.aux"
-    others = [
-        p for p in sorted(outdir.glob("*.aux")) if p != main and p.stem in includes
-    ]
-    return "\n".join(
-        p.read_text(encoding="utf-8", errors="replace")
-        for p in [main, *others]
-        if p.exists()
-    )
+    path = outdir / f"{stem}.aux"
+    if not path.exists():
+        return ""
+
+    def included(match: re.Match[str]) -> str:
+        return read_aux(outdir, match.group(1).removesuffix(".aux"))
+
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return re.sub(r"\\@input\{([^}]+)\}", included, text)
 
 
 def bib_keys(
@@ -235,7 +242,7 @@ def is_author_year(sources: str) -> bool:
     return (
         bool(natbib)
         and not numeric
-        and not re.search(r"numbers|super", natbib.group(1) or "")
+        and not re.search(r"numbers|super", (natbib and natbib.group(1)) or "")
     )
 
 
@@ -264,6 +271,13 @@ def appendix_page(aux: str) -> str | None:
     return match.group(1) if match else None
 
 
+def unreviewed_kind(entry: str) -> str | None:
+    """ "preprint" or "book" for an entry that is not a peer-reviewed paper, else None."""
+    if PREPRINT.search(entry):
+        return "preprint"
+    return "book" if BOOK.search(entry) else None
+
+
 def bib_targets(entries: dict[str, str], cited: list[str]) -> dict[str, str]:
     """key -> the DOI (or else URL) each cited entry should link to in the PDF."""
     targets = {}
@@ -271,26 +285,71 @@ def bib_targets(entries: dict[str, str], cited: list[str]) -> dict[str, str]:
         body = entries.get(key, "")
         doi = re.search(r"[,\s]doi\s*=\s*[{\"]\s*([^}\"\s]+)", body, re.IGNORECASE)
         url = re.search(r"[,\s]url\s*=\s*[{\"]\s*([^}\"\s]+)", body, re.IGNORECASE)
-        if doi or url:
-            targets[key] = (doi or url).group(1).lower().rstrip("/")
+        found = doi or url
+        if found:
+            targets[key] = found.group(1).lower().rstrip("/")
     return targets
 
 
 def link_status(uri: str) -> int | str:
     """HTTP status of a link: HEAD first, then GET when the server rejects HEAD."""
+    if not uri.lower().startswith(("http://", "https://")):
+        return "Not HTTP"
     status: int | str = "?"
     for method in ("HEAD", "GET"):
         try:
-            request = urllib.request.Request(
+            request = urllib.request.Request(  # noqa: S310 (scheme checked above)
                 uri, method=method, headers={"User-Agent": "Mozilla/5.0"}
             )
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
                 return response.status
         except Exception as exc:  # report every link, never stop
             status = getattr(exc, "code", type(exc).__name__)
             if status not in (403, 405, 501):
                 return status
     return status
+
+
+def retraction_notices(doi: str) -> list[str]:
+    """Retractions and expressions of concern that Crossref records for a DOI."""
+    url = "https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="")
+    with urllib.request.urlopen(url, timeout=30) as response:
+        updates = json.load(response)["message"].get("updated-by", [])
+    kinds = {update.get("type", "").replace("_", " ") for update in updates}
+    return sorted(k for k in kinds if re.search("retract|withdraw|removal|concern", k))
+
+
+def check_retractions(targets: dict[str, str]) -> tuple[list[str], list[str]]:
+    """(retracted entries, entries that could not be checked) among the cited DOIs."""
+    retracted, unchecked = [], []
+    for key, target in targets.items():
+        doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", target)
+        if not doi.startswith("10."):
+            continue
+        try:
+            notices = retraction_notices(doi)
+        except Exception as exc:  # report every entry, never stop
+            unchecked.append(f"{key}: {getattr(exc, 'code', type(exc).__name__)}")
+        else:
+            if notices:
+                retracted.append(f"{key}: {', '.join(notices)}")
+    return retracted, unchecked
+
+
+def prose_findings(texts: list[str]) -> list[str]:
+    """First-person words and semicolons in the text of each page, citations left out."""
+    first_person = re.compile(
+        r"\b(?:[Ww]e|us|[Mm]y|me|[Oo]urs?|[Oo]urselves|[Mm]yself)\b|\bI(?= [a-z])"
+    )
+    semicolon = chr(0x3B)
+    found = []
+    for number, text in enumerate(texts, 1):
+        prose = re.sub(r"[(\[][^()\[\]]*\d[^()\[\]]*[)\]]", "", text)
+        for line in prose.splitlines():
+            words = first_person.findall(line) + [semicolon] * (semicolon in line)
+            if words:
+                found.append(f"Page {number}, {', '.join(words)}: {line.strip()[:80]}")
+    return found
 
 
 def pdf_checks(
@@ -306,7 +365,7 @@ def pdf_checks(
         from pypdf import PdfReader
     except ImportError:
         return (
-            ["PDF checks skipped: pypdf is not installed in this environment."],
+            ["PDF Checks Skipped: pypdf Is Not Installed in This Environment."],
             [],
             [],
         )
@@ -315,14 +374,18 @@ def pdf_checks(
     report, problems, placement = [f"Pages: {len(texts)}"], [], []
 
     unresolved = [str(i + 1) for i, text in enumerate(texts) if "??" in text]
-    report.append(f"Pages containing '??': {', '.join(unresolved) or 'none'}")
+    report.append(f"Pages Containing '??': {', '.join(unresolved) or 'None'}")
     if unresolved:
-        problems.append("'??' in the PDF (unresolved reference or citation)")
+        problems.append("'??' in the PDF (Unresolved Reference or Citation)")
+
+    prose = prose_findings(texts)
+    report.append(f"Lines with First Person or Semicolons: {len(prose)}")
+    report += [f"  - {item}" for item in prose[:40]]
 
     bookmarks = len(reader.outline)
-    report.append(f"Top-level PDF bookmarks: {bookmarks}")
+    report.append(f"Top-Level PDF Bookmarks: {bookmarks}")
     if bookmarks == 0:
-        problems.append("PDF has no bookmarks (see references/latex-fixes.md, Links)")
+        problems.append("PDF Has No Bookmarks (See references/latex-fixes.md, Links)")
 
     labels = list(reader.page_labels)
 
@@ -347,12 +410,13 @@ def pdf_checks(
         first = next((i for i, text in enumerate(texts) if mention.search(text)), index)
         if index - first > 1:
             placement.append(
-                f"{kind} {number} is on page {index + 1}, first mentioned on page {first + 1}"
+                f"{kind.title()} {number} Is on Page {index + 1}, First Mentioned on Page {first + 1}"
             )
 
-    internal, external = 0, {}
-    for page in reader.pages:
-        for annot in page.get("/Annots") or []:
+    internal = 0
+    external: dict[str, int] = {}
+    for pdf_page in reader.pages:
+        for annot in pdf_page.get("/Annots") or []:
             obj = annot.get_object()
             if obj.get("/Subtype") != "/Link":
                 continue
@@ -363,7 +427,7 @@ def pdf_checks(
             else:
                 internal += 1
     report.append(
-        f"Links: {internal} internal, {sum(external.values())} external ({len(external)} unique)"
+        f"Links: {internal} Internal, {sum(external.values())} External ({len(external)} Unique)"
     )
     linked = [urllib.parse.unquote(uri).lower().rstrip("/") for uri in external]
     unlinked = [
@@ -371,23 +435,29 @@ def pdf_checks(
         for key, target in targets.items()
         if not any(uri.endswith(target) or uri == target for uri in linked)
     ]
-    report.append(f"Cited DOIs or URLs not clickable in the PDF: {len(unlinked)}")
+    report.append(f"Cited DOIs or URLs Not Clickable in the PDF: {len(unlinked)}")
     report += [f"  - {item}" for item in unlinked[:40]]
     if unlinked:
         problems.append(
-            "Cited DOIs or URLs not clickable in the PDF (style drops or does not link them)"
+            "Cited DOIs or URLs Not Clickable in the PDF (Style Drops or Does Not Link Them)"
         )
     if check_links:
         for uri in sorted(external):
             report.append(f"  [{link_status(uri)}] {uri}")
+        retracted, unchecked = check_retractions(targets)
+        report.append(f"Retracted or Doubted References: {len(retracted)}")
+        report += [f"  - {item}" for item in retracted]
+        report += [f"  - Not Checked at Crossref: {item}" for item in unchecked]
+        if retracted:
+            problems.append("Retracted or Doubted References Are Cited")
 
     if render:
         try:
             import PIL  # noqa: F401  (pypdfium2's to_pil needs pillow)
-            import pypdfium2 as pdfium
+            import pypdfium2 as pdfium  # type: ignore[import-untyped]
         except ImportError:
             report.append(
-                "Render skipped: pypdfium2 or pillow is not installed in this environment."
+                "Render Skipped: pypdfium2 or pillow Is Not Installed in This Environment."
             )
         else:
             render.mkdir(parents=True, exist_ok=True)
@@ -398,7 +468,7 @@ def pdf_checks(
                         bitmap.to_pil().save(render / f"page-{i + 1:02d}.png")
                     finally:
                         bitmap.close()
-                report.append(f"Rendered {len(document)} pages to {render}")
+                report.append(f"Rendered {len(document)} Pages to {render}")
     return report, problems, placement
 
 
@@ -408,20 +478,25 @@ def main() -> int:
     parser.add_argument("--tectonic")
     parser.add_argument("--outdir", type=Path)
     parser.add_argument("--allow", action="append", default=[], metavar="REGEX")
+    parser.add_argument(
+        "--allow-books",
+        action="store_true",
+        help="Accept Book Entries, for a Thesis or a Field That Cites Books.",
+    )
     parser.add_argument("--render", type=Path, metavar="DIR")
     parser.add_argument("--check-links", action="store_true")
     args = parser.parse_args()
 
     tex = args.tex.resolve()
     if not tex.is_file():
-        raise SystemExit(f"{tex} not found.")
+        raise SystemExit(f"{tex} Not Found.")
     root = repo_root(tex.parent) or tex.parent
     outdir = (args.outdir or root / ".agent-local" / "tmp" / "latex-build").resolve()
     tectonic = find_tectonic(args.tectonic, tex)
     problems: list[str] = []
 
     if compile_paper(tectonic, tex, outdir, root):
-        problems.append("Tectonic failed. Fix the first error shown above.")
+        problems.append("Tectonic Failed. Fix the First Error Shown Above.")
 
     log_path = outdir / f"{tex.stem}.log"
     log = (
@@ -454,10 +529,7 @@ def main() -> int:
         strip_comments(p.read_text(encoding="utf-8", errors="replace"))
         for p in source_files(tex)
     )
-    includes = {
-        Path(name).stem for name in re.findall(r"\\include\{([^}]+)\}", sources_text)
-    }
-    aux = read_aux(outdir, tex.stem, includes)
+    aux = read_aux(outdir, tex.stem)
     cited, cite_all = cited_in_order(aux)
     entries, bib_files = bib_keys(aux, tex.parent, sources_text)
     if re.search(r"\\bibitem", sources_text):
@@ -474,11 +546,9 @@ def main() -> int:
         r"\\externaldocument(?:\[([^]]*)\])?\{([^}]+)\}", sources_text
     ):
         name = re.sub(r"\\Variant(?:\{\})?", variant, name)
-        ext_aux = tex.parent / f"{name}.aux"
-        if ext_aux.exists():
-            ext_text = ext_aux.read_text(encoding="utf-8", errors="replace")
-            external_labels.update(prefix + k for k in label_anchors(ext_text))
-            external_cited.update(cited_in_order(ext_text)[0])
+        ext_text = read_aux(tex.parent, name)
+        external_labels.update(prefix + k for k in label_anchors(ext_text))
+        external_cited.update(cited_in_order(ext_text)[0])
     missing = [k for k in cited if k not in entries]
     uncited = (
         []
@@ -487,22 +557,22 @@ def main() -> int:
     )
 
     numbers = bib_numbers(aux)
-    order_note = "skipped (no bibliography numbers in .aux)"
+    order_note = "Skipped (No Bibliography Numbers in .aux)"
     out_of_order: list[str] = []
     if numbers and is_author_year(sources_text):
-        order_note = "skipped (author-year citations: the style orders the list)"
+        order_note = "Skipped (Author-Year Citations: The Style Orders the List)"
     elif numbers and all(numbers.get(k, "").isdigit() for k in cited if k in numbers):
         in_list = [k for k in cited if k in numbers]
         sequence = [int(numbers[k]) for k in in_list]
         out_of_order = [
-            f"{k} is [{numbers[k]}]"
+            f"{k} Is [{numbers[k]}]"
             for k, n, e in zip(in_list, sequence, sorted(sequence), strict=True)
             if n != e
         ][:10]
-        order_note = "ok" if not out_of_order else "out of order"
+        order_note = "OK" if not out_of_order else "Out of Order"
 
     anchors = label_anchors(aux)
-    referenced = set()
+    referenced: set[str] = set()
     for group in re.findall(REF_COMMANDS, sources_text):
         referenced.update(k.strip() for k in group.split(","))
     floats = float_entries(aux)
@@ -525,16 +595,8 @@ def main() -> int:
         for k, body in entries.items()
         if body and not re.search(r"[,\s](doi|url)\s*=", body, re.IGNORECASE)
     ]
-    not_peer_reviewed = [
-        k
-        for k, body in entries.items()
-        if re.search(
-            r"^@\s*(?:book|inbook|booklet|unpublished)\b"
-            r"|arxiv|biorxiv|medrxiv|ssrn|preprint|[,\s]eprint\s*=",
-            body,
-            re.IGNORECASE,
-        )
-    ]
+    preprints = [k for k, v in entries.items() if unreviewed_kind(v) == "preprint"]
+    books = [k for k, v in entries.items() if unreviewed_kind(v) == "book"]
     bare_urls = re.findall(
         r"(?<![{=/\w])(https?://[^\s}{]+)",
         re.sub(r"\\(?:url|href)\{[^}]*\}", "", sources_text),
@@ -550,7 +612,7 @@ def main() -> int:
         for item in items[:40]:
             print("  - " + item)
         if len(items) > 40:
-            print(f"  ... {len(items) - 40} more")
+            print(f"  ... {len(items) - 40} More")
         if blocking and items:
             problems.append(f"{title}: {len(items)}")
 
@@ -558,29 +620,30 @@ def main() -> int:
     print(f"\nPDF: {pdf}")
     print(f"Log: {log_path}")
     section("Errors", found["error"], True)
-    section("Overfull boxes (overflow)", found["overfull"], True)
-    section("Missing glyphs", found["missing_char"], True)
+    section("Overfull Boxes (Overflow)", found["overfull"], True)
+    section("Missing Glyphs", found["missing_char"], True)
     section(
-        "Blocking warnings (undefined, duplicate, rerun, float too large)",
+        "Blocking Warnings (Undefined, Duplicate, Rerun, Float Too Large)",
         blocking_warnings,
         True,
     )
-    section("BibTeX warnings", bibtex_warnings, True)
-    section("Broken \\ref targets", broken_refs, True)
-    section("Cited but missing from bibliography", missing, True)
-    section("Bibliography entries never cited", uncited, True)
-    section("Books or preprints in bibliography", not_peer_reviewed, True)
-    section("Figures or tables never referenced in text", unreferenced_floats, True)
-    section("Figures or tables without a \\label", unlabelled_floats, True)
-    print(f"\nCitation order of first appearance: {order_note}")
+    section("BibTeX Warnings", bibtex_warnings, True)
+    section("Broken \\ref Targets", broken_refs, True)
+    section("Cited but Missing from Bibliography", missing, True)
+    section("Bibliography Entries Never Cited", uncited, True)
+    section("Preprints in Bibliography", preprints, True)
+    section("Books in Bibliography", books, not args.allow_books)
+    section("Figures or Tables Never Referenced in Text", unreferenced_floats, True)
+    section("Figures or Tables Without a \\label", unlabelled_floats, True)
+    print(f"\nCitation Order of First Appearance: {order_note}")
     for item in out_of_order:
         print("  - " + item)
     if out_of_order:
-        problems.append("Citations not numbered in order of first appearance")
-    print(f"Package hyperref loaded: {'yes' if hyperref else 'no'}")
+        problems.append("Citations Not Numbered in Order of First Appearance")
+    print(f"Package hyperref Loaded: {'Yes' if hyperref else 'No'}")
     if not hyperref:
         problems.append(
-            "The hyperref package is not loaded, so links are not clickable"
+            "The hyperref Package Is Not Loaded, So Links Are Not Clickable"
         )
 
     if pdf.exists():
@@ -596,26 +659,26 @@ def main() -> int:
         print("\n".join(report))
         problems += pdf_problems
         section(
-            "Figures or tables more than one page after their first mention",
+            "Figures or Tables More Than One Page After Their First Mention",
             placement,
             True,
         )
 
-    section("Bibliography entries without doi or url", no_link_entries, False)
-    section("Bare URLs outside \\url or \\href", sorted(set(bare_urls)), False)
+    section("Bibliography Entries Without doi or url", no_link_entries, False)
+    section("Bare URLs Outside \\url or \\href", sorted(set(bare_urls)), False)
     if years:
         print(
-            f"\nReference years: {years[0]} to {years[-1]}, median {years[len(years) // 2]}"
+            f"\nReference Years: {years[0]} to {years[-1]}, Median {years[len(years) // 2]}"
         )
-    section("Underfull boxes", found["underfull"], False)
+    section("Underfull Boxes", found["underfull"], False)
     section(
-        "Other warnings",
+        "Other Warnings",
         [w for w in found["warning"] if w not in blocking_warnings],
         False,
     )
-    section("Accepted by --allow (name each in the final reply)", accepted, False)
+    section("Accepted by --allow (Name Each in the Final Reply)", accepted, False)
     print(
-        f"\nBibliography files: {', '.join(str(p) for p in bib_files) or 'none found'}"
+        f"\nBibliography Files: {', '.join(str(p) for p in bib_files) or 'None Found'}"
     )
 
     print("\nRESULT: " + ("CLEAN" if not problems else "NOT CLEAN"))
