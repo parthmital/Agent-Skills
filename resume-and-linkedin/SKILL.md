@@ -1,6 +1,6 @@
 ---
 name: resume-and-linkedin
-description: Writes, updates, or tailors a single-page LaTeX resume from ground-truth documentation with ATS keyword coverage, and turns project or role write-ups into human-first LinkedIn descriptions (projects at most 500 characters, experience at most 1,000) that lead with impact, both with no invented claims. Use when the user asks to write, update, rewrite, tighten, or tailor a resume or CV, rewrite resume bullets, fit a resume on one page, tailor it to a job description, set up a resume workspace, or write a LinkedIn project or experience description, summary, or post. Not for cover letters.
+description: Writes, tailors, or tightens a single-page LaTeX resume with ATS keyword coverage, and impact-led LinkedIn descriptions, from ground-truth documentation with no invented claims. Use for a resume or CV, resume bullets, fitting one page, tailoring to a job description, setting up a resume workspace, or a LinkedIn project or experience description, summary, or post. Not for cover letters.
 ---
 
 # Resume and LinkedIn
@@ -28,6 +28,8 @@ Career writing where every claim traces to a source the user owns. Two outputs s
 
 ### Resume
 
+#### Workspace
+
 Workspace (create it if missing, copy [assets/resume-template.tex](assets/resume-template.tex) to `Resume.tex`, and ask the user to add documentation first):
 
 ```text
@@ -41,21 +43,33 @@ Workspace (create it if missing, copy [assets/resume-template.tex](assets/resume
     `-- Future/         in-progress projects, Technical Skills keywords only
 ```
 
-1. Read every relevant file in `Education/`, `Experience/`, and `Projects/` before editing. With a job description, extract its required and preferred skills, then rank documented content by match.
+#### Steps
+
+1. Copy the current resume to `.agent-local/backups/`. Read every relevant file in `Education/`, `Experience/`, and `Projects/` before editing. With a job description, extract its required and preferred skills, then rank documented content by match.
 2. Write per Shared Rules and these resume rules:
    - Edit only content inside existing macros (`\resumeSubheading`, `\resumeItem`, `\resumeProject`, `\skillCategory`, `\Candidate...`). Never change the preamble, packages, geometry, margins, fonts, spacing, section order, macro definitions, or any ground-truth file.
    - About 200 characters (two printed lines) per bullet as a guide. Bullet counts follow depth and impact, most relevant first.
    - Each bullet bolds its single most impactful element with `\textbf{...}` (metric, outcome, or scale), never a bare technology name. `\&` instead of "and".
    - No redundancy: Experience and Projects show depth, Coursework uses formal curriculum titles from `Education/`, and Technical Skills holds only keywords not shown elsewhere, job description matches first.
    - ATS-parseable: standard headings (`Education \& Certifications`, `Experience`, `Projects \& Research`, `Technical Skills`), `Month Year -- Month Year` dates, single column. Escape `\%`, `\&`, `\_`, `\$`, `\#`, official tool spellings.
+
+#### Fit and Check
+
 3. Fit to one page, recompiling after each step, compressing and never dropping an item: cut filler and articles, shorten phrasing (`using` to `with`), merge related bullets of one role, trim bullets that spill a few words onto a new line, move secondary tools to Technical Skills and merge its categories. If it still does not fit, stop and ask what to cut, listing candidates.
-4. Compile: with `pdflatex` available, run `pdflatex -interaction=nonstopmode -output-directory .agent-local/tmp/resume-build Resume.tex` in the workspace, read `Output written on ... (N page` from the log, then delete the build folder.
+4. Compile with `pdflatex` in the workspace. It does not create its output folder, so create the folder first:
+
+   ```bash
+   mkdir -p .agent-local/tmp/resume-build
+   pdflatex -interaction=nonstopmode -output-directory .agent-local/tmp/resume-build Resume.tex
+   ```
+
+   In PowerShell the first line is `New-Item -ItemType Directory -Force .agent-local/tmp/resume-build`. Then run `python <skill>/scripts/check_career_text.py resume Resume.tex --log .agent-local/tmp/resume-build/Resume.log --before <backup>` ([scripts/check_career_text.py](scripts/check_career_text.py)) until it passes, and delete the build folder. It checks the page count, the unchanged layout, one bold phrase per bullet, repeated opening verbs, and wording. Without `pdflatex`, leave out `--log` and report the page count as unverified.
 
 ### LinkedIn
 
 1. Get the source, asking if none is given. Read every file in the project or role folder in full, not only the README: papers, research notes, evaluations, and design docs hold the outcomes a reader cares about. Delegate the reading per folder under `subagent-delegation` when it is large, and ask each worker for problem, beneficiaries, outcomes, papers, and limits with `path:line`.
 2. Never copy resume bullets. Write one plain sentence on the problem and who it serves, then 3 to 6 bullets starting with `•`, each pairing what was achieved with how (method, architecture, key tools) and the exact documented evidence (metrics with their units and test set, papers with venue and status, adoption or feedback). Cover every major piece of work in the source. Do not simplify away technical detail or metrics: engineers read LinkedIn too. A bullet may carry several related items.
-3. Count characters including spaces. Limits: 500 for a project, 1,000 for an experience entry. Over the limit: compress, never drop a listed item. In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations. Recount after each pass.
+3. Save the text to a file and run `check_career_text.py linkedin <file> --kind project` or `--kind experience`. Limits, spaces included: 500 for a project, 1,000 for an experience entry. These are this skill's own limits, kept short so readers finish. LinkedIn itself allows about 2,000 (third-party guides, Last verified: 2026-12-13). Over the limit: compress, never drop a listed item. In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations. Run the check after each pass.
 4. Reply with only the description in one code block. Add one short line after it only when something needs attention: a contradiction, an unsupported claim left out, or an item that could not fit.
 
 ## Examples
@@ -97,6 +111,6 @@ Support agents spent minutes searching 12k past tickets per answer, so I built a
 ## Verification
 
 - [ ] Every claim and metric traces to the source, and every listed item appears or the user agreed to cut it.
-- [ ] Resume: only the target `.tex` changed, content only. One page verified by compiling, or reported unverified with the sections that grew. Projects only from `Projects/Present/`. Verb limit, one `\textbf{...}` per bullet, escaping, headings, and single column intact.
-- [ ] LinkedIn: every source file read, at most 500 (project) or 1,000 (experience) characters, counted. One opening sentence plus 3 to 6 `•` bullets that lead with outcomes, not a technology list or a copy of the resume bullets.
+- [ ] Resume: only the target `.tex` changed, content only. `check_career_text.py resume` passes with the log of the last compile, or the page count is reported unverified with the sections that grew. Projects only from `Projects/Present/`. Verb limit, one `\textbf{...}` per bullet, escaping, headings, and single column intact.
+- [ ] LinkedIn: every source file read, and `check_career_text.py linkedin` passes. One opening sentence plus 3 to 6 `•` bullets that lead with outcomes, not a technology list or a copy of the resume bullets.
 - [ ] Final reply lists claims left without metrics, unsupported job description keywords, and anything outside editable content (reported, not fixed).
