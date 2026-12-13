@@ -1,17 +1,32 @@
+# A release must be a week old before an update is proposed, so a hijacked one can be pulled first.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       pip-dependencies:
+        patterns:
+          - "*"
+  - package-ecosystem: npm # Prettier
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-dependencies:
         patterns:
           - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:

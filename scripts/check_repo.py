@@ -1,32 +1,56 @@
 #!/usr/bin/env python3
-"""Check this repository's own conventions, which generic skill linters do not know.
+"""Check This Repository's Own Conventions, Which Generic Skill Linters Do Not Know.
 
 Usage: python scripts/check_repo.py
 Exits 1 and lists every problem when:
 - a SKILL.md front matter has keys other than `name` and `description`,
 - a SKILL.md lacks a required section, or its H1 differs from `agents/openai.yaml` display_name,
 - `agents/openai.yaml` is missing a field or its default prompt does not name `$<skill>`,
-- a file in `references/`, `scripts/`, or `assets/` is not mentioned in its SKILL.md or
+- a file in `references/`, `scripts/`, `assets/`, or `evals/` is not mentioned in its SKILL.md or
   README.md, or breaks the file naming convention (kebab-case, Python snake_case),
 - a Markdown heading breaks the heading case convention,
-- the AGENTS.md intent map does not route to exactly the skill folders,
+- AGENTS.md names a skill that has no folder, or exceeds its character budget,
 - a Claude Code worker definition in `subagent-delegation/assets/claude-code-agents/`
   lacks required front matter fields or is not listed in README.md,
 - the README skills table or skill folder count does not match the skill folders,
+- the README structure tree misses a tracked file or lists one that does not exist,
+- a relative Markdown link or heading anchor does not resolve,
+- a `-output-directory` in a skill is used before a command creates it,
+- the skillsaw versions in requirements-dev.txt, .skillsaw.yaml, and the active
+  environment differ,
 - any text file has an em dash, or a semicolon outside Markdown code (the AGENTS.md
-  Writing rule: this repository has no code that needs one).
+  Writing rule: this repository has no code that needs one, except workflow shell).
+It also warns, without failing, about `Last verified:` dates older than a quarter.
 Spec checks (name format, description length, links) are left to skillsaw.
 """
 
 from __future__ import annotations
 
+import datetime
+import importlib.metadata
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+# One Title Case rule for headings here and for UI copy in frontend-design. Skill folders
+# are linked into agent harnesses, so keep __pycache__ out of them. Link, fence, and
+# punctuation checks come from project-docs.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "frontend-design" / "scripts"))
+sys.path.insert(0, str(ROOT / "project-docs" / "scripts"))
+from check_docs import (  # noqa: E402
+    link_problems,
+    outside_fences,
+    punctuation_problems,
+    stale_facts,
+)
+from check_title_case import title_case_problems  # noqa: E402
+
 SECTIONS = (
     "Overview",
     "When to Use",
@@ -37,24 +61,18 @@ SECTIONS = (
     "Verification",
 )
 OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
-SUPPORT_DIRS = ("references", "scripts", "assets")
+SUPPORT_DIRS = ("references", "scripts", "assets", "evals")
 AGENT_FIELDS = ("name", "description", "model", "effort")
 AGENTS_DIR = ROOT / "subagent-delegation" / "assets" / "claude-code-agents"
 SKIPPED_DIRS = {".git", ".venv", ".cache", ".agent-local", "node_modules"}
 TEXT_SUFFIXES = {".md", ".py", ".tex", ".yaml", ".yml", ".toml", ".txt", ".json"}
 TEXT_NAMES = {".gitignore", ".gitattributes", ".prettierignore"}
-# Written as code points so this file does not contain the characters it bans.
-SEMICOLON, EM_DASH = chr(0x3B), chr(0x2014)
 KEBAB_FILE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$")
 PYTHON_FILE = re.compile(r"^[a-z][a-z0-9_]*\.py$")
-# Title case: these words stay lowercase unless they open the heading or follow a colon.
-MINOR_WORDS = {
-    *("a", "an", "the", "and", "but", "or", "nor", "as", "at", "by", "for"),
-    *("from", "in", "into", "of", "on", "onto", "per", "to", "via", "vs", "with"),
-}
+AGENTS_MAX_CHARACTERS = 11_000
 
 
-def front_matter(text: str) -> dict | None:
+def front_matter(text: str) -> dict[str, object] | None:
     match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
     data = yaml.safe_load(match.group(1)) if match else None
     return data if isinstance(data, dict) else None
@@ -69,7 +87,7 @@ def check_file_name(skill: str, folder: str, path: Path) -> list[str]:
     if pattern.match(path.name):
         return []
     rule = "snake_case" if path.suffix == ".py" else "kebab-case"
-    return [f"{skill}: {folder}/{path.name} must be {rule}"]
+    return [f"{skill}: {folder}/{path.name} Must Be {rule}"]
 
 
 def check_skill(skill: Path, readme: str) -> list[str]:
@@ -78,10 +96,10 @@ def check_skill(skill: Path, readme: str) -> list[str]:
     front = front_matter(text)
     if front is None or set(front) != {"name", "description"}:
         problems.append(
-            f"{name}: front matter must have exactly `name` and `description`"
+            f"{name}: Front Matter Must Have Exactly `name` and `description`"
         )
     headings = set(re.findall(r"^## (.+?)\s*$", text, re.MULTILINE))
-    problems += [f"{name}: missing `## {s}`" for s in SECTIONS if s not in headings]
+    problems += [f"{name}: Missing `## {s}`" for s in SECTIONS if s not in headings]
 
     meta_path = skill / "agents" / "openai.yaml"
     meta = (
@@ -91,22 +109,22 @@ def check_skill(skill: Path, readme: str) -> list[str]:
     )
     interface = (meta or {}).get("interface") or {}
     problems += [
-        f"{name}: agents/openai.yaml lacks interface.{field}"
+        f"{name}: agents/openai.yaml Lacks interface.{field}"
         for field in OPENAI_FIELDS
         if not interface.get(field)
     ]
     if f"${name}" not in str(interface.get("default_prompt", "")):
         problems.append(
-            f"{name}: agents/openai.yaml default_prompt does not name ${name}"
+            f"{name}: agents/openai.yaml default_prompt Does Not Name ${name}"
         )
     if "allow_implicit_invocation" not in ((meta or {}).get("policy") or {}):
         problems.append(
-            f"{name}: agents/openai.yaml lacks policy.allow_implicit_invocation"
+            f"{name}: agents/openai.yaml Lacks policy.allow_implicit_invocation"
         )
     title = re.search(r"^# (.+?)\s*$", text, re.MULTILINE)
     if title and interface.get("display_name") != title.group(1):
         problems.append(
-            f"{name}: H1 `{title.group(1)}` differs from display_name "
+            f"{name}: H1 `{title.group(1)}` Differs from display_name "
             f"`{interface.get('display_name')}`"
         )
 
@@ -116,10 +134,11 @@ def check_skill(skill: Path, readme: str) -> list[str]:
             if "__pycache__" in path.parts or not path.is_file():
                 continue
             if relative not in text:
-                problems.append(f"{name}: {relative} is not mentioned in SKILL.md")
+                problems.append(f"{name}: {relative} Is Not Mentioned in SKILL.md")
             if path.name not in readme:
-                problems.append(f"{name}: {relative} is not listed in README.md")
+                problems.append(f"{name}: {relative} Is Not Listed in README.md")
             problems += check_file_name(name, folder, path)
+    problems += check_output_directories(name, text)
     return problems
 
 
@@ -127,15 +146,7 @@ def heading_problems(heading: str) -> list[str]:
     """Return the words of one heading that break title case."""
     plain = re.sub(r"`[^`]*`", "Code", heading)
     plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", plain)
-    wrong, after_colon = [], True
-    for word in plain.split():
-        core = word.strip("\"'()[],.!?")
-        if core[:1].isalpha():
-            minor = core.lower() in MINOR_WORDS and not after_colon
-            if (minor and core != core.lower()) or (not minor and core[0].islower()):
-                wrong.append(core)
-        after_colon = word.endswith(":")
-    return wrong
+    return title_case_problems(plain)
 
 
 def markdown_files() -> list[Path]:
@@ -149,35 +160,13 @@ def markdown_files() -> list[Path]:
 def check_headings() -> list[str]:
     problems = []
     for path in markdown_files():
-        in_fence = False
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for number, line in enumerate(lines, 1):
-            if line.lstrip().startswith("```"):
-                in_fence = not in_fence
-                continue
-            match = None if in_fence else re.match(r"#{1,6} (.+?)\s*$", line)
+        for number, line in outside_fences(path.read_text(encoding="utf-8")):
+            match = re.match(r"#{1,6} (.+?)\s*$", line)
             wrong = heading_problems(match.group(1)) if match else []
             if wrong:
                 where = f"{path.relative_to(ROOT).as_posix()}:{number}"
-                problems.append(f"{where}: heading case of {', '.join(wrong)}")
+                problems.append(f"{where}: Heading Case of {', '.join(wrong)}")
     return problems
-
-
-def punctuation_problems(text: str, is_markdown: bool) -> list[tuple[int, str]]:
-    """Return (line number, character name) for each banned character outside Markdown code."""
-    found, in_fence = [], False
-    for number, line in enumerate(text.splitlines(), 1):
-        if is_markdown and line.lstrip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if is_markdown and in_fence:
-            continue
-        prose = re.sub(r"`[^`]*`", "", line) if is_markdown else line
-        if EM_DASH in line:
-            found.append((number, "em dash"))
-        if SEMICOLON in prose:
-            found.append((number, "semicolon"))
-    return found
 
 
 def check_punctuation() -> list[str]:
@@ -194,17 +183,112 @@ def check_punctuation() -> list[str]:
     return problems
 
 
-def check_intent_map(agents: str, names: list[str]) -> list[str]:
-    routed = set(re.findall(r"^- .+: `([a-z0-9-]+)`", agents, re.MULTILINE))
+def check_agents_file(agents: str, names: list[str]) -> list[str]:
+    """Every backticked kebab-case name with a hyphen in AGENTS.md is a skill or a worker."""
+    known = {*names, *(path.stem for path in AGENTS_DIR.glob("*.md"))}
+    used = set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", agents))
     problems = [
-        f"AGENTS.md intent map routes to `{n}`, which is not a skill folder"
-        for n in sorted(routed - set(names))
+        f"AGENTS.md Names `{name}`, Which Is Not a Skill Folder or Worker"
+        for name in sorted(used - known)
+    ]
+    if len(agents) > AGENTS_MAX_CHARACTERS:
+        problems.append(
+            f"AGENTS.md Has {len(agents)} Characters, Over {AGENTS_MAX_CHARACTERS}: It Loads "
+            "in Every Session, So Move Detail into the Skill That Owns It"
+        )
+    return problems
+
+
+def check_links() -> list[str]:
+    return [
+        f"{path.relative_to(ROOT).as_posix()}: {problem}"
+        for path in markdown_files()
+        for problem in link_problems(path)
+    ]
+
+
+def tree_paths(readme: str) -> list[str]:
+    """File and folder paths drawn in the README structure tree."""
+    tree = re.search(
+        r"^## Repository Structure\n+```text\n(.*?)^```",
+        readme,
+        re.MULTILINE | re.DOTALL,
+    )
+    stack: list[str] = []
+    paths = []
+    for line in (tree.group(1) if tree else "").splitlines():
+        match = re.match(r"((?:\|   |    )*)(?:\|--|`--) (.+)$", line)
+        if match:
+            depth = len(match.group(1)) // 4
+            stack = [*stack[:depth], match.group(2).strip("/")]
+            paths.append("/".join(stack))
+    return paths
+
+
+def check_tree(readme: str, files: list[str], names: list[str]) -> list[str]:
+    """Compare the tree with the repository's files. `<skill>/...` stands for every skill."""
+    drawn = set()
+    for path in tree_paths(readme):
+        head, _, rest = path.partition("/")
+        drawn |= (
+            {f"{n}/{rest}".strip("/") for n in names} if head == "<skill>" else {path}
+        )
+    folders = {
+        "/".join(parts[:end])
+        for parts in (file.split("/") for file in files)
+        for end in range(1, len(parts))
+    }
+    problems = [
+        f"README Structure Tree Lists `{path}`, Which Does Not Exist"
+        for path in sorted(drawn - set(files) - folders)
     ]
     problems += [
-        f"AGENTS.md intent map has no route to `{n}`"
-        for n in sorted(set(names) - routed)
+        f"README Structure Tree Lacks `{path}`" for path in sorted(set(files) - drawn)
     ]
     return problems
+
+
+def repository_files() -> list[str]:
+    """Tracked and new files, without ignored or deleted ones."""
+    listing = subprocess.run(  # noqa: S603 (fixed arguments)
+        [
+            shutil.which("git") or "git",
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    ).stdout
+    return sorted({f for f in listing.split("\0") if f and (ROOT / f).exists()})
+
+
+def check_output_directories(name: str, text: str) -> list[str]:
+    """pdflatex does not create its output folder, so a skill must create it first."""
+    problems = []
+    for match in re.finditer(r"-output-directory[ =](\S+)", text):
+        folder, before = match.group(1), text[: match.start()]
+        if not re.search(rf"(?:mkdir|New-Item)[^\n]*{re.escape(folder)}", before):
+            problems.append(f"{name}: `{folder}` Is Used Before a Command Creates It")
+    return problems
+
+
+def check_skillsaw_version(requirements: str, config: str, installed: str) -> list[str]:
+    pin = re.search(r"^skillsaw==(\S+)", requirements, re.MULTILINE)
+    setting = re.search(r"^version: (\S+)", config, re.MULTILINE)
+    versions = {
+        "requirements-dev.txt": pin.group(1) if pin else "none",
+        ".skillsaw.yaml": setting.group(1) if setting else "none",
+        "The Active Environment": installed,
+    }
+    if len(set(versions.values())) == 1:
+        return []
+    listed = ", ".join(f"{version} in {where}" for where, version in versions.items())
+    return [f"Versions of `skillsaw` Differ: {listed}"]
 
 
 def check_agent_definitions(readme: str) -> list[str]:
@@ -213,16 +297,16 @@ def check_agent_definitions(readme: str) -> list[str]:
         where = f"{AGENTS_DIR.name}/{path.name}"
         front = front_matter(path.read_text(encoding="utf-8")) or {}
         problems += [
-            f"{where}: front matter lacks `{field}`"
+            f"{where}: Front Matter Lacks `{field}`"
             for field in AGENT_FIELDS
             if not front.get(field)
         ]
         if front.get("name") != path.stem:
-            problems.append(f"{where}: `name` must equal the file name `{path.stem}`")
+            problems.append(f"{where}: `name` Must Equal the File Name `{path.stem}`")
         if not KEBAB_FILE.match(path.name):
-            problems.append(f"{where}: file name must be kebab-case")
+            problems.append(f"{where}: File Name Must Be Kebab-Case")
         if where not in readme:
-            problems.append(f"{where} is not listed in README.md")
+            problems.append(f"{where} Is Not Listed in README.md")
     return problems
 
 
@@ -234,11 +318,11 @@ def check_readme(readme: str, names: list[str]) -> list[str]:
     )
     if rows != names:
         problems.append(
-            f"README Skills table lists {rows}, expected the skill folders {names} in order"
+            f"README Skills Table Lists {rows}, Expected the Skill Folders {names} in Order"
         )
     count = re.search(r"each of the (\d+) skill folders", readme)
     if not count or int(count.group(1)) != len(names):
-        problems.append(f"README must say `each of the {len(names)} skill folders`")
+        problems.append(f"README Must Say `each of the {len(names)} skill folders`")
     return problems
 
 
@@ -248,15 +332,28 @@ def main() -> int:
     skills = skill_dirs()
     names = [s.name for s in skills]
     problems = check_readme(readme, names)
-    problems += check_intent_map(agents, names)
+    problems += check_tree(readme, repository_files(), names)
+    problems += check_agents_file(agents, names)
+    problems += check_links()
+    problems += check_skillsaw_version(
+        (ROOT / "requirements-dev.txt").read_text(encoding="utf-8"),
+        (ROOT / ".skillsaw.yaml").read_text(encoding="utf-8"),
+        importlib.metadata.version("skillsaw"),
+    )
     problems += check_agent_definitions(readme)
     problems += check_headings()
     problems += check_punctuation()
     for skill in skills:
         problems += check_skill(skill, readme)
+    for path in markdown_files():
+        for date in stale_facts(
+            path.read_text(encoding="utf-8"), datetime.date.today()
+        ):
+            where = path.relative_to(ROOT).as_posix()
+            print(f"Warning: {where} Was Last Verified {date}. Re-Verify Its Facts.")
     for problem in problems:
         print(f"- {problem}")
-    print(f"{len(skills)} skills checked, {len(problems)} problem(s).")
+    print(f"{len(skills)} Skills Checked, {len(problems)} Problem(s).")
     return 1 if problems else 0
 
 

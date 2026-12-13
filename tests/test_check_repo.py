@@ -1,3 +1,4 @@
+import datetime
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ import pytest
         "Node.js and `npm`",
         "Kaggle Session Limits (2026-10-26)",
         "Step 1: The Plan",
+        "Support iOS, iPadOS, and macOS",
     ],
 )
 def test_heading_case_accepts_title_case(check_repo, heading):
@@ -46,13 +48,15 @@ def test_file_names_follow_convention(check_repo, folder, name, ok):
     assert (check_repo.check_file_name("skill", folder, Path(name)) == []) is ok
 
 
-def test_intent_map_reports_missing_and_unknown_skills(check_repo):
-    agents = "- Commit: `git-commit-and-push`\n- Other: `no-such-skill`\n"
-    problems = check_repo.check_intent_map(
-        agents, ["git-commit-and-push", "project-docs"]
-    )
-    assert any("no-such-skill" in p for p in problems)
-    assert any("no route to `project-docs`" in p for p in problems)
+def test_agents_file_reports_unknown_skills_and_size(check_repo):
+    names = ["git-commit-and-push"]
+    agents = "Use `git-commit-and-push` and `no-such-skill`, worker `task-worker`."
+    problems = check_repo.check_agents_file(agents, names)
+    assert problems == [
+        "AGENTS.md Names `no-such-skill`, Which Is Not a Skill Folder or Worker"
+    ]
+    long = "x" * (check_repo.AGENTS_MAX_CHARACTERS + 1)
+    assert "Loads in Every Session" in check_repo.check_agents_file(long, names)[0]
 
 
 def test_punctuation_skips_markdown_code_only(check_repo):
@@ -68,10 +72,10 @@ def test_punctuation_skips_markdown_code_only(check_repo):
         ]
     )
     assert check_repo.punctuation_problems(text, is_markdown=True) == [
-        (1, "semicolon"),
-        (6, "em dash"),
+        (1, "Semicolon"),
+        (6, "Em Dash"),
     ]
-    assert (4, "semicolon") in check_repo.punctuation_problems(text, is_markdown=False)
+    assert (4, "Semicolon") in check_repo.punctuation_problems(text, is_markdown=False)
 
 
 def test_check_skill_catches_metadata_section_and_reference_errors(
@@ -119,13 +123,13 @@ def test_check_skill_catches_metadata_section_and_reference_errors(
     (skill / "agents" / "openai.yaml").write_text(broken_yaml, encoding="utf-8")
     problems = check_repo.check_skill(skill, "unrelated readme")
     expected_fragments = [
-        "front matter must have exactly",
-        "missing `## Red Flags`",
-        "differs from display_name",
-        "does not name $demo-skill",
-        "lacks policy.allow_implicit_invocation",
-        "references/guide.md is not mentioned in SKILL.md",
-        "references/guide.md is not listed in README.md",
+        "Front Matter Must Have Exactly",
+        "Missing `## Red Flags`",
+        "Differs from display_name",
+        "Does Not Name $demo-skill",
+        "Lacks policy.allow_implicit_invocation",
+        "references/guide.md Is Not Mentioned in SKILL.md",
+        "references/guide.md Is Not Listed in README.md",
     ]
     for fragment in expected_fragments:
         assert any(fragment in item for item in problems), fragment
@@ -149,7 +153,7 @@ def test_check_headings_skips_fenced_code_blocks_and_flags_bad_prose_headings(
     )
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     problems = check_repo.check_headings()
-    assert problems == ["doc.md:5: heading case of Of"]
+    assert problems == ["doc.md:5: Heading Case of Of"]
 
 
 def test_check_readme_validates_skill_table_order_and_folder_count(check_repo):
@@ -188,9 +192,71 @@ def test_check_agent_definitions_rejects_invalid_workers(
     )
     problems = check_repo.check_agent_definitions("claude-code-agents/task-worker.md")
     for fragment in [
-        "front matter lacks `effort`",
-        "must equal the file name `Bad_Name`",
-        "file name must be kebab-case",
-        "claude-code-agents/Bad_Name.md is not listed in README.md",
+        "Front Matter Lacks `effort`",
+        "Must Equal the File Name `Bad_Name`",
+        "File Name Must Be Kebab-Case",
+        "claude-code-agents/Bad_Name.md Is Not Listed in README.md",
     ]:
         assert any(fragment in item for item in problems), fragment
+
+
+def test_links_report_missing_files_and_anchors(check_repo, tmp_path, monkeypatch):
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    (tmp_path / "other.md").write_text(
+        "# Other\n\n## Use `x` (2026-01-02)\n\n## Same\n\n## Same\n\n"
+        "```text\n## Fenced\n```\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "doc.md").write_text(
+        "# Doc\n\n[a](other.md#use-x-2026-01-02) [b](other.md#same-1) [c](#doc) "
+        "[d](https://x.org/#y) `[e](gone.md)`\n"
+        "[f](gone.md) [g](other.md#fenced) [h](#nope)\n",
+        encoding="utf-8",
+    )
+    assert check_repo.check_links() == [
+        "doc.md: Link `gone.md` Points to a Missing File",
+        "doc.md: Link `other.md#fenced` Points to a Missing Heading",
+        "doc.md: Link `#nope` Points to a Missing Heading",
+    ]
+
+
+def test_tree_must_match_the_files(check_repo):
+    readme = (
+        "## Repository Structure\n\n```text\n.\n|-- docs/\n|   `-- guide.md\n"
+        "|-- <skill>/\n|   `-- SKILL.md\n`-- gone.md\n```\n"
+    )
+    files = ["alpha/SKILL.md", "beta/SKILL.md", "docs/guide.md", "new.md"]
+    assert check_repo.check_tree(readme, files, ["alpha", "beta"]) == [
+        "README Structure Tree Lists `gone.md`, Which Does Not Exist",
+        "README Structure Tree Lacks `new.md`",
+    ]
+
+
+def test_output_directory_must_be_created_first(check_repo):
+    compile_step = "run `pdflatex -output-directory .tmp/build Resume.tex`"
+    assert check_repo.check_output_directories("s", compile_step) == [
+        "s: `.tmp/build` Is Used Before a Command Creates It"
+    ]
+    created = f"run `mkdir -p .tmp/build`, then {compile_step}"
+    assert check_repo.check_output_directories("s", created) == []
+
+
+@pytest.mark.parametrize(
+    ("config", "installed", "agrees"),
+    [
+        ("0.23.0", "0.23.0", True),
+        ("0.22.0", "0.23.0", False),
+        ("0.23.0", "0.24.0", False),
+    ],
+)
+def test_skillsaw_versions_must_agree(check_repo, config, installed, agrees):
+    problems = check_repo.check_skillsaw_version(
+        "ruff==1\nskillsaw==0.23.0\n", f"version: {config}\n", installed
+    )
+    assert (problems == []) is agrees
+
+
+def test_stale_facts_after_a_quarter(check_repo):
+    text = "Last verified: 2026-01-01. Last verified: 2026-06-01."
+    today = datetime.date(2026, 6, 30)
+    assert check_repo.stale_facts(text, today) == ["2026-01-01"]

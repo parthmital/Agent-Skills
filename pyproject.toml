@@ -6,8 +6,40 @@ target-version = "py311"
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "W", "B", "UP", "I", "N"]
+select = ["E4", "E7", "E9", "F", "W", "B", "UP", "I", "N", "S", "RUF", "SIM", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest tests are built on assert.
+"tests/*" = ["S101"]
+
+[tool.mypy]
+files = ["scripts", "*/scripts/*.py"]
+mypy_path = "frontend-design/scripts:project-docs/scripts"
+cache_dir = ".cache/mypy"
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-p no:cacheprovider"
+addopts = "-p no:cacheprovider --strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+data_file = ".cache/coverage/data"
+source = [
+	"frontend-design/scripts",
+	"kaggle-jupyter-notebooks/scripts",
+	"git-commit-and-push/scripts",
+	"latex-research-papers/scripts",
+	"naming-conventions/scripts",
+	"project-docs/scripts",
+	"resume-and-linkedin/scripts",
+	"scripts",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 88

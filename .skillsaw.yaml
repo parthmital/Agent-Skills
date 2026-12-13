@@ -9,6 +9,9 @@ exclude:
   - "**/__pycache__/**"
 
 rules:
+  # Long sections are the first sign that detail belongs in a reference, so they fail the build.
+  content-section-length:
+    severity: warning
   # Flags prose rules (no semicolons in papers, Indian English) as Prettier-enforced. Prettier enforces neither.
   content-redundant-with-tooling:
     enabled: false

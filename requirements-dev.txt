@@ -1,0 +1,12 @@
+# Everything scripts/check_all.py runs, plus the runtime packages the tests import.
+# The skillsaw version must equal `version` in .skillsaw.yaml (checked by check_repo.py).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1
+types-PyYAML==6.0.12.20261206
+skillsaw==0.23.0
+PyYAML==6.0.4
+zizmor==1.33.1
+pip-audit==2.10.1

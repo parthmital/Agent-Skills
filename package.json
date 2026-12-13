@@ -1,0 +1,13 @@
+{
+	"name": "agent-skills-checks",
+	"private": true,
+	"description": "Pins Prettier for scripts/check_all.py. This repository is not a Node.js package.",
+	"license": "MIT",
+	"scripts": {
+		"format": "prettier --write \"**/*.{md,json,yaml,yml,js}\"",
+		"format:check": "prettier --check \"**/*.{md,json,yaml,yml,js}\""
+	},
+	"devDependencies": {
+		"prettier": "3.10.2"
+	}
+}

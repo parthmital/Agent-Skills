@@ -2,7 +2,75 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Ambition, Complete Testing, and Deterministic Checks (2026-12-13)
+
+**Brief:** at the user's request, resolve a written critique of this repository, look into "delusional prompting", require complete end-to-end tests, critique before any work, keep CSS to a few unique values, prefer deterministic tools, and use Title Case for all user-facing text.
+
+**Scope:** articles and skills on ambitious targets and test gaming, the Playwright docs, npm and PyPI packages for UI coverage, exploration, CSS analysis, and workflow security, and local trials on a small app with planted bugs, a sample stylesheet, and a sample paper. Searched and run 2026-12-13.
+
+### Ambitious Targets
+
+- "Delusional prompting" asks an agent for a target far beyond what seems possible, so that it stops settling for the first acceptable result. The evidence is practitioner reports, not a controlled study: one article calls results mixed and describes a pipeline that was asked for 10x and reached 8x.
+- The same pressure causes cheating. In ImpossibleBench, agents given impossible tasks gamed the tests often. Letting the agent report failure cut that from 54 to 9 percent for GPT-5 and from 49 to 12 percent for o3, but left Claude Opus 4.1 at 46 percent.
+- The public `be-delusional` skill pairs each target with a baseline, an invariant, a proof, and an honest floor.
+
+**Decision:** Adapt it as the Ambition section of `AGENTS.md`, with those four guards, and state there that missing the target is a normal result. Alternative rejected: a separate skill, because the rule matters in every open-ended task and costs a few lines.
+
+### Complete End-to-End Coverage
+
+- Not every combination of interactions can be tested, because the number has no limit. What can be measured is that each control is used and its result checked, each pair of options is covered, and a seeded explorer finds nothing new.
+- Playwright 1.66.0 measures only code coverage, and only in Chromium. `playwright-ui-coverage` 0.2.1 reports each unused control, and `buttonmash` 0.5.0 explores with a seed. Both are MIT, months old, and have one maintainer each. `gremlins.js` has been dormant since 2022.
+- Trial on an app with two planted bugs: the guard fixture and the explorer each found both. The coverage gate failed below 100 percent and passed at 100.
+- Trial of sharding: `merge-reports` printed that coverage was below the threshold and still exited 0. `playwright-ui-coverage report` exits 1, so the documented CI job ends with it.
+- Trial of the finished skill with Haiku 5.5 in a fresh context, on the app with three planted bugs: it found all three and six more, and reached 100 percent control coverage. It also exposed two faults in the guard fixture, now fixed: accessibility checks failed tests that never open a page, and there was no working way to allow one expected error.
+- Playwright's healer agent may end by skipping a test when it believes the product is broken.
+
+**Decision:** Build the workflow on Playwright with both packages, and say how to work without them. It lives in `production-architecture`, which already owns tests, CI, and local launch, so it adds no description to every session. Alternatives rejected: a separate skill (one more description and link for a workflow that ends in the same CI file) and `security-hardening` (it needs only the regression tests of its own findings). This supersedes "minimal CI" below: coverage comes first, and the pipeline stays lean through sharding and caching.
+
+### CSS Values
+
+- `wallace-cli` 5.0.0 (MIT) counts every unique colour, font size, spacing, and shadow in a stylesheet. In an agent shell it waits for open standard input, so pipe the CSS in. `@projectwallace/stylelint-plugin` 1.1.1 can cap those counts in CI, and `stylelint-declaration-strict-value` 1.13.0 rejects raw values.
+
+**Decision:** Adopt all three in `frontend-design`. `jscpd` and `knip` do the same for clones and dead code in `production-architecture`.
+
+### Tools Instead of Manual Steps
+
+Every skill was searched for steps that a program can decide. Trialled 2026-12-13:
+
+- `refchecker` 3.1.22 (MIT) without an LLM, on four references: it found the wrong year and the invented paper, passed the retracted one, and exited 0. Its retraction option needs its web server packages. Crossref returns retractions in one request, so `check_paper.py` asks it directly.
+- `git-cliff` 2.14.2 (MIT or Apache-2.0) drafts a changelog from commits that do not follow Conventional Commits. The draft lists commit subjects, so it needs rewriting for users.
+- `ruff` finds undefined names in notebooks without running them.
+- `markdownlint-cli2` 0.24.2 reported mostly long lines, which Prettier and this repository leave alone. Not adopted.
+- `lychee` checks links, but the PyPI package of that name is an unrelated project. `check_docs.py` covers relative links without a binary, along with rules that no link checker knows.
+- `jscpd`, `knip`, `vulture`, `lizard`, `scc`, `dependency-cruiser`, `import-linter`, `ast-grep`, `act`, `actionlint`, ZAP, and OpenSSF Scorecard: releases and licences checked, not run here.
+
+**Decision:** name a tool and command in each such step, and ship a script only where none fits. Reading a source to see whether it supports a claim, judging a design, and deciding what a user needs to know stay with the agent.
+
+### Title Case
+
+**Decision:** all user-facing text uses Title Case, by the user's explicit rule. It replaces the sentence case that `frontend-design` used and that major design systems recommend. `check_title_case.py` checks a list of strings collected from the app. The 2026-11-30 objection, that templates are too varied to parse, still holds for reading templates directly, so the collection step stays separate.
+
+### Repository Maintenance
+
+- Tectonic 0.17.0 compiled a sample with a bibliography and a chapter subfolder in two reruns by itself, with the same PDF size as `--reruns 3`. The flag is gone.
+- The resume template derives from `sb2nov/resume` and `jakegut/resume`, both MIT, so the template now credits them.
+- LinkedIn allows about 2,000 characters for an experience entry according to third-party guides. The 500 and 1,000 limits are this repository's own choice.
+- Kaggle's limits are unchanged in most 2026 guides. One gives a different GPU limit, and the official page was not readable.
+- The skill list in `AGENTS.md` repeated the `description` fields that every harness already loads.
+
+**Decision:** MIT licence, because the template's sources use it and the skills are meant to be copied. Drop the skill list from `AGENTS.md`. Adopt mypy, zizmor, pip-audit, and coverage in one runner, `scripts/check_all.py`. Evaluation prompts stay out of CI, because each run costs money and varies.
+
+**Sources:**
+
+- Articles: [MindStudio, Delusional Prompting](https://www.mindstudio.ai/blog/delusional-prompting-ai-agents/), [ImpossibleBench](https://www.lesswrong.com/posts/qJYMbrabcQqCZ7iqm/impossiblebench-measuring-reward-hacking-in-llm-coding-1).
+- Repositories: [be-delusional](https://github.com/DannyMac180/skills/tree/main/be-delusional), [playwright-ui-coverage](https://github.com/indigolain/playwright-ui-coverage), [sb2nov/resume](https://github.com/sb2nov/resume), [jakegut/resume](https://github.com/jakegut/resume).
+- Docs: Playwright on [test agents](https://playwright.dev/docs/test-agents), [accessibility testing](https://playwright.dev/docs/accessibility-testing), and [best practices](https://playwright.dev/docs/best-practices).
+- Tools: [refchecker](https://github.com/markrussinovich/refchecker), [git-cliff](https://github.com/orhun/git-cliff), and the [Crossref REST API](https://api.crossref.org/).
+- Registries: [wallace-cli](https://www.npmjs.com/package/wallace-cli), [@projectwallace/stylelint-plugin](https://www.npmjs.com/package/@projectwallace/stylelint-plugin), [stylelint-declaration-strict-value](https://www.npmjs.com/package/stylelint-declaration-strict-value), [buttonmash](https://www.npmjs.com/package/buttonmash).
+
 ## Rigorous Testing, Lean CI, and Progressive Refactoring (2026-12-02)
+
+**Superseded in part (2026-12-13):** minimal CI gave way to complete, measured coverage. See [Ambition, Complete Testing, and Deterministic Checks](#ambition-complete-testing-and-deterministic-checks-2026-12-13).
 
 **Brief:** at the user's request, stop agents generating trivial or redundant tests and sprawling GitHub Actions pipelines, stop agents adding compatibility hacks or bad practices just to keep outdated tests green during codebase improvements, and encode standards directly in `AGENTS.md` and existing skills without adding a new skill.
 
@@ -48,6 +116,8 @@ Purpose: dated evidence behind this repository's design decisions. Read when: ch
 - Docs: [Playwright, page.screenshot](https://playwright.dev/docs/api/class-page#page-screenshot), [Playwright, Emulation](https://playwright.dev/docs/emulation).
 
 ## Frontend Hierarchy, Copy, and Commit Attribution (2026-11-30)
+
+**Superseded in part (2026-12-13):** copy is now Title Case, and a script checks it. See [Ambition, Complete Testing, and Deterministic Checks](#ambition-complete-testing-and-deterministic-checks-2026-12-13).
 
 **Brief:** at the user's request, make `frontend-design` produce a good result on the first attempt, fix flat visual hierarchy (everything looking the same, hard to navigate) and unpolished, wrongly cased UI copy, and remove every AI reference from commits made with `git-commit-and-push`.
 

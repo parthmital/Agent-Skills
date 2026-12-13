@@ -15,25 +15,26 @@ Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigrav
 9. [Checks](#checks)
 10. [Troubleshooting](#troubleshooting)
 11. [Known Limitations](#known-limitations)
-12. [Documentation](#documentation)
+12. [Licence](#licence)
+13. [Documentation](#documentation)
 
 ## Skills
 
-| Skill                      | Purpose                                                                                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend-design`          | Reference-driven UI: studies 3 to 5 real products, designs to beat them, planned three-level hierarchy, a checked copy pass, light and dark modes, and a screenshot review loop until clean. |
-| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format with no AI attribution, secret and `.gitignore` checks, and push.                        |
-| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                                               |
-| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                                             |
-| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.                             |
-| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                                    |
-| `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                                              |
-| `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.                               |
-| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                                        |
-| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.                             |
-| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                                                 |
-| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                               |
-| `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                                   |
+| Skill                      | Purpose                                                                                                                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design`          | Critique first, then reference-driven UI across every screen: one home per action, few unique CSS values, Title Case copy, light and dark modes, and a screenshot review loop until clean.    |
+| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format with no AI attribution, secret and `.gitignore` checks, and push.                         |
+| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                                                |
+| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                                              |
+| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.                              |
+| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                                     |
+| `production-architecture`  | Whole-repo re-architecture for production readiness, modularity, and zero redundancy, a one-command local launcher, and end-to-end tests of every screen, control, and endpoint, gated in CI. |
+| `project-docs`             | Verified README, changelog, and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, with a checker for links, commands, and format.                   |
+| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                                         |
+| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.                              |
+| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                                                  |
+| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                                |
+| `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                                    |
 
 Invoking skills by name, such as `/frontend-design /production-architecture`, runs each one end to end: every step, script, and output, over the arguments given or else everything the skill covers in the current repository, without pausing to ask whether to continue, and closing with its Verification checklist. `AGENTS.md` (Skills) holds the rule.
 
@@ -43,7 +44,7 @@ Invoking skills by name, such as `/frontend-design /production-architecture`, ru
 
 `project-docs` owns the documentation of target repositories, the README included: which file answers which question, when a file should exist, and one template per file. The skills that write `ARCHITECTURE.md`, `DESIGN.md`, `SECURITY.md`, and `RESEARCH.md` follow its templates.
 
-Merged on 2026-11-13 (see [RESEARCH.md](RESEARCH.md#skill-consolidation-and-cost-aware-delegation-2026-11-13)): `research-driven-development` into `internet-research`, `readme-generator` into `project-docs`, and `resume-tailoring` with `linkedin-project-description` into `resume-and-linkedin`. On 2026-11-30 (see [RESEARCH.md](RESEARCH.md#harness-agnostic-skills-and-worker-models-2026-11-30)) the top-level `claude-code-agents/` folder moved to `subagent-delegation/assets/claude-code-agents/` and the Antigravity worker definitions were removed, so re-create the `~/.claude/agents` junction and delete `~/.gemini/config/agents.json` after pulling.
+What changed and what to do after pulling is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Orchestration
 
@@ -102,6 +103,13 @@ A file symlink needs Windows Developer Mode or an elevated shell, unlike the jun
 
 OpenCode V2 does not read `~/.claude/agents`, and `subagent-delegation` keeps OpenCode sessions inline, so no worker definitions are installed for it.
 
+Check that the skills are found and their descriptions are used:
+
+1. `opencode debug skill` lists every skill folder with its description.
+2. In a new session, ask `Audit the names in this repository.` without naming a skill. The session loads `naming-conventions`.
+
+These steps follow the OpenCode docs. They have not been run here, because OpenCode is not installed on the machine that maintains this repository.
+
 ### Google Antigravity
 
 Skills and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans and fails to parse JSON manifests that start with a UTF-8 byte order mark, so register the repository skills via a BOM-free `skills.json` manifest, and symlink `AGENTS.md` (run in PowerShell from the repository root):
@@ -131,7 +139,7 @@ cmd.exe /c "mklink `"$HOME\.codex\AGENTS.md`" `"$PWD\AGENTS.md`""
 
 On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AGENTS.md" ~/.codex/AGENTS.md`. OpenCode also reads `~/.agents/skills`, so after this it finds each skill twice with identical content, which is harmless. Codex custom subagents (TOML files in `~/.codex/agents/`) are not installed, because `subagent-delegation` keeps Codex sessions inline.
 
-Any other harness, or one without subagents, runs the `subagent-delegation` method inline. A harness that does not follow links needs a copy of each skill folder (`SKILL.md`, `agents/`, `references/`, `scripts/`, `assets/`), recopied after every change.
+Any other harness, or one without subagents, runs the `subagent-delegation` method inline. A harness that does not follow links needs a copy of each skill folder (`SKILL.md`, `agents/`, `references/`, `scripts/`, `assets/`, `evals/`), recopied after every change.
 
 `agents/openai.yaml` in each skill is optional metadata (`display_name`, `short_description`, `default_prompt`, `allow_implicit_invocation`) for harnesses that read it. Others ignore it.
 
@@ -158,30 +166,59 @@ agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 |   |-- dependabot.yml
 |   `-- workflows/ci.yml
 |-- scripts/
+|   |-- check_all.py
 |   `-- check_repo.py
 |-- tests/
 |   |-- conftest.py
+|   |-- test_check_all.py
+|   |-- test_check_career_text.py
+|   |-- test_check_commit_message.py
+|   |-- test_check_docs.py
 |   |-- test_check_paper.py
 |   |-- test_check_repo.py
+|   |-- test_check_title_case.py
+|   |-- test_count_name_styles.py
 |   `-- test_notebook_doctor.py
 |-- <skill>/
 |   |-- SKILL.md
 |   `-- agents/openai.yaml
-|-- frontend-design/references/copy-and-review.md
-|-- frontend-design/references/custom-controls.md
+|-- frontend-design/
+|   |-- evals/evals.json
+|   |-- references/copy-and-review.md
+|   |-- references/css-consistency.md
+|   |-- references/custom-controls.md
+|   |-- references/quality-bar.md
+|   |-- scripts/check_title_case.py
+|   `-- scripts/collect-page-facts.js
+|-- git-commit-and-push/scripts/check_commit_message.py
 |-- kaggle-jupyter-notebooks/
+|   |-- evals/evals.json
 |   |-- references/kaggle-authoring.md
+|   |-- references/notebook-maintenance.md
 |   |-- references/runtime-budget.md
 |   `-- scripts/notebook_doctor.py
 |-- latex-research-papers/
+|   |-- evals/evals.json
 |   |-- references/latex-fixes.md
+|   |-- references/submission-copies.md
 |   `-- scripts/check_paper.py
-|-- production-architecture/references/local-launch.md
+|-- naming-conventions/scripts/count_name_styles.py
+|-- production-architecture/
+|   |-- evals/evals.json
+|   |-- references/end-to-end-testing.md
+|   |-- references/local-launch.md
+|   |-- references/playwright-suite.md
+|   `-- references/production-checklist.md
 |-- project-docs/
 |   |-- references/doc-templates.md
-|   `-- references/notebook-walkthrough.md
-|-- resume-and-linkedin/assets/resume-template.tex
-|-- security-hardening/references/scanner-fixes.md
+|   |-- references/notebook-walkthrough.md
+|   `-- scripts/check_docs.py
+|-- resume-and-linkedin/
+|   |-- assets/resume-template.tex
+|   `-- scripts/check_career_text.py
+|-- security-hardening/
+|   |-- evals/evals.json
+|   `-- references/scanner-fixes.md
 |-- skill-improvement/references/environment-fixes.md
 |-- subagent-delegation/assets/claude-code-agents/
 |   |-- research-worker.md
@@ -192,40 +229,63 @@ agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 |-- .prettierrc.json
 |-- .skillsaw.yaml
 |-- AGENTS.md
+|-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- LICENSE
 |-- README.md
 |-- RESEARCH.md
+|-- package-lock.json
+|-- package.json
 |-- pyproject.toml
+|-- requirements-dev.txt
 `-- requirements.txt
 ```
 
 `<skill>` stands for each of the 13 skill folders listed above. Each has a `SKILL.md` (the instructions) and an `agents/openai.yaml` (optional harness metadata).
 
-| Path                                                               | Purpose                                                                                         |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `frontend-design/references/copy-and-review.md`                    | UI copy rules, the hierarchy review loop tests, and screenshot saving.                          |
-| `frontend-design/references/custom-controls.md`                    | Browser-native UI to replace with custom components.                                            |
-| `kaggle-jupyter-notebooks/references/kaggle-authoring.md`          | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.    |
-| `kaggle-jupyter-notebooks/references/runtime-budget.md`            | Kaggle session time limit, elastic work, splitting into several notebooks.                      |
-| `kaggle-jupyter-notebooks/scripts/notebook_doctor.py`              | Notebook maintenance CLI ([Notebook Helper](#notebook-helper)).                                 |
-| `latex-research-papers/references/latex-fixes.md`                  | Overflow, float placement, bibliography, and link fixes, and the Tectonic install.              |
-| `latex-research-papers/scripts/check_paper.py`                     | Tectonic compile plus layout, reference, and citation checks ([Paper Checker](#paper-checker)). |
-| `production-architecture/references/local-launch.md`               | Rules for the one-command `npm run dev` launcher.                                               |
-| `project-docs/references/doc-templates.md`                         | One template per project doc.                                                                   |
-| `project-docs/references/notebook-walkthrough.md`                  | Cell-by-cell README rules for notebook repositories.                                            |
-| `resume-and-linkedin/assets/resume-template.tex`                   | Single-page LaTeX resume template, copied to `Resume.tex` in a new resume workspace.            |
-| `security-hardening/references/scanner-fixes.md`                   | checkov, gitleaks, and zizmor quirks in CI.                                                     |
-| `skill-improvement/references/environment-fixes.md`                | Tool and environment fixes that no other skill owns.                                            |
-| `subagent-delegation/assets/claude-code-agents/task-worker.md`     | Claude Code worker that makes one briefed change and reports its checks.                        |
-| `subagent-delegation/assets/claude-code-agents/research-worker.md` | Read-only Claude Code worker that answers one briefed question with evidence.                   |
-| `scripts/check_repo.py`                                            | This repository's own conventions ([Checks](#checks)).                                          |
-| `tests/`                                                           | pytest tests for `notebook_doctor.py`, `check_paper.py`, and `scripts/check_repo.py`.           |
-| `.github/workflows/ci.yml`                                         | Runs every check in [Checks](#checks) on each push to `main` and each pull request.             |
-| `.github/dependabot.yml`                                           | Monthly update pull requests for `requirements.txt` and the pinned GitHub Actions.              |
-| `requirements.txt`                                                 | Pinned Python packages for the helper scripts and the checks.                                   |
-| `pyproject.toml`                                                   | ruff and pytest settings only. This is not a Python package.                                    |
-| `.skillsaw.yaml`                                                   | skillsaw lint settings, with each disabled rule's reason.                                       |
-| `.gitattributes`                                                   | LF normalisation, and fonts, images, PDFs, and zips as binary.                                  |
-| `.prettierrc.json`, `.prettierignore`                              | Prettier settings (tabs, tab width 2) and the local folders it skips.                           |
+| Path                                                               | Purpose                                                                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `*/evals/evals.json`                                               | Test prompts with assertions for five high-risk skills, run by hand after a change to the skill.                                   |
+| `frontend-design/references/copy-and-review.md`                    | Title Case and UI copy rules, the hierarchy review loop tests, and screenshot saving.                                              |
+| `frontend-design/references/css-consistency.md`                    | Counting unique CSS values with Project Wallace, token budgets, and the lint rules that keep them.                                 |
+| `frontend-design/references/custom-controls.md`                    | Browser-native UI to replace with custom components.                                                                               |
+| `frontend-design/references/quality-bar.md`                        | What the finished interface must do, by area.                                                                                      |
+| `frontend-design/scripts/check_title_case.py`                      | Lists UI strings that are not in Title Case.                                                                                       |
+| `frontend-design/scripts/collect-page-facts.js`                    | Lists a rendered screen's strings, repeated actions, overflow, clipping, and small tap targets.                                    |
+| `git-commit-and-push/scripts/check_commit_message.py`              | Checks commit messages against the format.                                                                                         |
+| `kaggle-jupyter-notebooks/references/kaggle-authoring.md`          | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.                                       |
+| `kaggle-jupyter-notebooks/references/notebook-maintenance.md`      | Hidden state, output policy, and merge conflicts.                                                                                  |
+| `kaggle-jupyter-notebooks/references/runtime-budget.md`            | Kaggle session time limit, elastic work, splitting into several notebooks.                                                         |
+| `kaggle-jupyter-notebooks/scripts/notebook_doctor.py`              | Notebook maintenance CLI ([Notebook Helper](#notebook-helper)).                                                                    |
+| `latex-research-papers/references/latex-fixes.md`                  | Overflow, float placement, bibliography, and link fixes, and the Tectonic install.                                                 |
+| `latex-research-papers/references/submission-copies.md`            | The anonymised, title-page, and no-references copies.                                                                              |
+| `latex-research-papers/scripts/check_paper.py`                     | Tectonic compile plus layout, reference, and citation checks ([Paper Checker](#paper-checker)).                                    |
+| `naming-conventions/scripts/count_name_styles.py`                  | Counts the casing styles of files and folders.                                                                                     |
+| `production-architecture/references/end-to-end-testing.md`         | Complete, measured end-to-end coverage, gated in CI.                                                                               |
+| `production-architecture/references/local-launch.md`               | Choosing and building the one-command local launcher.                                                                              |
+| `production-architecture/references/playwright-suite.md`           | Guard fixture, UI coverage gate, explorer, and sharded CI job for web apps.                                                        |
+| `production-architecture/references/production-checklist.md`       | Configuration, errors, logs, data, and scaling requirements.                                                                       |
+| `project-docs/references/doc-templates.md`                         | One template per project doc.                                                                                                      |
+| `project-docs/references/notebook-walkthrough.md`                  | Cell-by-cell README rules for notebook repositories.                                                                               |
+| `project-docs/scripts/check_docs.py`                               | Checks a repository's docs for broken links, missing scripts, format, and stale dates.                                             |
+| `resume-and-linkedin/assets/resume-template.tex`                   | Single-page LaTeX resume template, copied to `Resume.tex` in a new resume workspace.                                               |
+| `resume-and-linkedin/scripts/check_career_text.py`                 | Checks page count, layout, bullets, length, and wording.                                                                           |
+| `security-hardening/references/scanner-fixes.md`                   | checkov, gitleaks, and zizmor quirks in CI.                                                                                        |
+| `skill-improvement/references/environment-fixes.md`                | Tool and environment fixes that no other skill owns.                                                                               |
+| `subagent-delegation/assets/claude-code-agents/task-worker.md`     | Claude Code worker that makes one briefed change and reports its checks.                                                           |
+| `subagent-delegation/assets/claude-code-agents/research-worker.md` | Read-only Claude Code worker that answers one briefed question with evidence.                                                      |
+| `scripts/check_all.py`                                             | Runs every check in [Checks](#checks), locally and in CI.                                                                          |
+| `scripts/check_repo.py`                                            | This repository's own conventions ([Checks](#checks)).                                                                             |
+| `tests/`                                                           | pytest tests for every script.                                                                                                     |
+| `.github/workflows/ci.yml`                                         | Runs `scripts/check_all.py` on Ubuntu and Windows for each push to `main`, each pull request, and weekly, plus a dependency audit. |
+| `.github/dependabot.yml`                                           | Monthly update pull requests for pip, npm, and the pinned GitHub Actions.                                                          |
+| `requirements.txt`                                                 | Pinned packages that the helper scripts need.                                                                                      |
+| `requirements-dev.txt`                                             | `requirements.txt` plus the pinned tools that the checks need.                                                                     |
+| `package.json`, `package-lock.json`                                | Pinned Prettier.                                                                                                                   |
+| `pyproject.toml`                                                   | ruff, mypy, pytest, and coverage settings only. This is not a Python package.                                                      |
+| `.skillsaw.yaml`                                                   | skillsaw lint settings, with each disabled rule's reason.                                                                          |
+| `.gitattributes`                                                   | LF normalisation, and fonts, images, PDFs, and zips as binary.                                                                     |
+| `.prettierrc.json`, `.prettierignore`                              | Prettier settings (tabs, tab width 2) and the local folders it skips.                                                              |
 
 ## Notebook Helper
 
@@ -239,15 +299,15 @@ python -m venv .venv
 
 On POSIX shells use `./.venv/bin/python` and forward slashes. The helper writes notebooks and exported code with LF line endings on every OS.
 
-| Subcommand     | Purpose                                                                                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inspect`      | Metadata, cell counts, output size (warns above 5 MiB), cell ID and execution count health, hidden-state warnings.                                                            |
-| `validate`     | `nbformat` validation plus duplicate cell ID check.                                                                                                                           |
-| `repair`       | Converts to format 4.5 or later, normalises, and fixes missing or duplicate cell IDs.                                                                                         |
-| `clean`        | Clears outputs and execution counts. `--drop-widgets` also removes widget state.                                                                                              |
-| `export-code`  | Writes code cells to a Python file with cell index and ID markers (`--output`).                                                                                               |
-| `check-kaggle` | Static checks: markdown overview first, markdown before every code cell, code syntax, tqdm used, `/kaggle/working` outputs, no machine paths, final zip cell with `FileLink`. |
-| `diff`         | Semantic diff of two notebooks by cell source, type, outputs, and execution counts.                                                                                           |
+| Subcommand     | Purpose                                                                                                                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inspect`      | Metadata, cell counts, output size (warns above 5 MiB), cell ID and execution count health, hidden-state warnings.                                                                                                |
+| `validate`     | `nbformat` validation plus duplicate cell ID check.                                                                                                                                                               |
+| `repair`       | Converts to format 4.5 or later, normalises, and fixes missing or duplicate cell IDs.                                                                                                                             |
+| `clean`        | Clears outputs and execution counts. `--drop-widgets` also removes widget state.                                                                                                                                  |
+| `export-code`  | Writes code cells to a Python file with cell index and ID markers (`--output`).                                                                                                                                   |
+| `check-kaggle` | Static checks: markdown overview first, markdown before every code cell, code syntax, flushed progress logging, no fork-based pools, `/kaggle/working` outputs, no machine paths, final zip cell with `FileLink`. |
+| `diff`         | Semantic diff of two notebooks by cell source, type, outputs, and execution counts.                                                                                                                               |
 
 `repair` and `clean` accept `--backup`. Inside a Git repository, backups go to `<repo>/.agent-local/backups/`, and outside one, next to the notebook. The helper never executes notebooks. Runtime behaviour is verified only by running on Kaggle.
 
@@ -261,15 +321,16 @@ python -m venv .venv
 .\.venv\Scripts\python .\latex-research-papers\scripts\check_paper.py <paper>\main.tex --render .agent-local\output\paper-pages
 ```
 
-| Option              | Purpose                                                                                              |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--tectonic <path>` | Tectonic binary to use.                                                                              |
-| `--outdir <dir>`    | Build directory, default `<repo>/.agent-local/tmp/latex-build/`.                                     |
-| `--allow <regex>`   | Accept a log or BibTeX line confirmed harmless in the PDF, such as a template-internal overfull box. |
-| `--render <dir>`    | Render every page to `page-NN.png` for visual inspection.                                            |
-| `--check-links`     | Request every external link in the PDF (HEAD, then GET if refused) and print its HTTP status.        |
+| Option              | Purpose                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--tectonic <path>` | Tectonic binary to use.                                                                                                    |
+| `--outdir <dir>`    | Build directory, default `<repo>/.agent-local/tmp/latex-build/`.                                                           |
+| `--allow <regex>`   | Accept a log or BibTeX line confirmed harmless in the PDF, such as a template-internal overfull box.                       |
+| `--allow-books`     | Accept scholarly books and chapters, for a thesis or a venue that allows them. Preprints still fail.                       |
+| `--render <dir>`    | Render every page to `page-NN.png` for visual inspection.                                                                  |
+| `--check-links`     | Request every external link in the PDF and print its HTTP status, and fail on cited DOIs that Crossref lists as retracted. |
 
-It compiles with `--keep-logs --keep-intermediates --reruns 3` (Tectonic 0.15 otherwise loops to six passes) and `TECTONIC_CACHE_DIR=<repo>/.cache/tectonic`. It exits 1 on TeX errors, overfull boxes, missing glyphs, undefined or duplicate labels, BibTeX warnings, broken references, missing or uncited bibliography entries, book or preprint entries (book types, arXiv, bioRxiv, medRxiv, SSRN, `eprint`), unreferenced or unlabelled figures and tables, numeric citations out of order of first appearance, or no `hyperref`, and, with `pypdf`, on `??` in the PDF, cited DOIs or URLs that are not links, and body figures or tables more than one page after their first mention. Labels of a document named by `\externaldocument` (`xr` or `xr-hyper`, such as a separate supplementary PDF) count as valid references, read from its `.aux` next to the main file, and entries cited only by that document are not reported as uncited. Underfull boxes, other warnings, bare URLs, and entries without a DOI or URL are listed without failing. Visual overflow still needs a look at the rendered pages.
+It compiles with `--keep-logs --keep-intermediates` and `TECTONIC_CACHE_DIR=<repo>/.cache/tectonic`. It exits 1 on TeX errors, overfull boxes, missing glyphs, undefined or duplicate labels, BibTeX warnings, broken references, missing or uncited bibliography entries, book entries (unless `--allow-books`) or preprint entries (arXiv, bioRxiv, medRxiv, SSRN, `eprint`), unreferenced or unlabelled figures and tables, numeric citations out of order of first appearance, or no `hyperref`, and, with `pypdf`, on `??` in the PDF, cited DOIs or URLs that are not links, and body figures or tables more than one page after their first mention. Labels of a document named by `\externaldocument` (`xr` or `xr-hyper`, such as a separate supplementary PDF) count as valid references, read from its `.aux` next to the main file, and entries cited only by that document are not reported as uncited. First-person words, semicolons, underfull boxes, other warnings, bare URLs, and entries without a DOI or URL are listed without failing. Visual overflow still needs a look at the rendered pages.
 
 ## Writing and Maintaining Skills
 
@@ -277,13 +338,13 @@ Skills are workflows the agent executes, not guidance it skims ([addyosmani/agen
 
 1. `name` and `description` of every skill: loaded in every session, so this is the most expensive text in the repository.
 2. `SKILL.md` body: loaded only when the skill triggers.
-3. `references/`, `scripts/`, `assets/`: read or run only when the body points to them for the current task.
+3. `references/`, `scripts/`, `assets/`, `evals/`: read or run only when the body points to them for the current task.
 
 `skill-improvement` defines the Skill Anatomy (`SKILL.md` sections, character budgets, `references/` split, and `scripts/`) and the authoring, merging, and upgrade workflow, enforced here by `scripts/check_repo.py` and `skillsaw`. Beyond that:
 
 - Never contradict `AGENTS.md`. Where a skill's hard constraint blocks a fix, the skill says to report the issue instead.
-- Update `SKILL.md`, `agents/openai.yaml`, the `AGENTS.md` intent map, and this README together when a skill is added, renamed, merged, or changes behaviour, and re-create the installed links.
-- Never commit `.venv/`, `.cache/`, or `.agent-local/`. Run every command in [Checks](#checks) before committing.
+- Update `SKILL.md`, `agents/openai.yaml`, `CHANGELOG.md`, and this README together when a skill is added, renamed, merged, or changes behaviour, and re-create the installed links.
+- Never commit `.venv/`, `.cache/`, or `.agent-local/`. Run `scripts/check_all.py` before committing.
 
 ## Naming Conventions
 
@@ -306,53 +367,66 @@ Existing skill names are kept unless a merge retires them, because renaming brea
 
 ## Checks
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs these on every push to `main` and every pull request. Run the same commands locally from the repository root after installing `requirements.txt` into `.venv` (see [Notebook Helper](#notebook-helper)). Prettier needs Node.js.
+One command runs everything, locally and in CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Set up once from the repository root, with Python 3.11 or later and Node.js:
 
 ```powershell
-$env:npm_config_cache = "$PWD\.cache\npm"
-$env:RUFF_CACHE_DIR = "$PWD\.cache\ruff"
-.\.venv\Scripts\ruff check .
-.\.venv\Scripts\ruff format --check .
-.\.venv\Scripts\python -m pytest
-.\.venv\Scripts\skillsaw
-.\.venv\Scripts\python scripts\check_repo.py
-npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt --cache-dir .cache\pip
+npm ci --cache .cache\npm
 ```
 
-| Check                   | What it verifies                                                                                                                                                                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ruff`                  | Lint, PEP 8 naming, and formatting of the Python helper scripts and tests.                                                                                                                                                             |
-| `pytest`                | Behaviour of `notebook_doctor.py`, `check_paper.py` (including PDF checks and stubbed `main()` runs), and `check_repo.py` (skill, README, worker, heading, intent map, and punctuation checks). Nothing calls Tectonic or the network. |
-| `skillsaw`              | [Agent Skills specification](https://agentskills.io/specification) front matter, broken internal references, and content rules. Fails on warnings. Disabled rules and their reasons are in `.skillsaw.yaml`.                           |
-| `scripts/check_repo.py` | Repository-specific conventions: skill metadata and sections, `agents/openai.yaml`, support file naming and links, heading case, `AGENTS.md` intent map, worker definitions, README sync, and banned punctuation.                      |
-| Prettier                | Formatting of Markdown, JSON, and YAML.                                                                                                                                                                                                |
+Then:
+
+```powershell
+.\.venv\Scripts\python scripts\check_all.py
+.\.venv\Scripts\python scripts\check_all.py --audit
+npm run format
+```
+
+`--audit` checks the pinned packages for known vulnerabilities and needs the network. `npm run format` fixes what Prettier reports.
+
+| Check                                | What it verifies                                                                                                                                                                                                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ruff`                               | Lint, PEP 8 naming, and formatting of the Python helper scripts and tests.                                                                                                                                                                                                                          |
+| `mypy`                               | Types of the Python scripts.                                                                                                                                                                                                                                                                        |
+| `pytest`                             | Behaviour of every script, with branch coverage of at least 88 percent. Nothing calls Tectonic or the network.                                                                                                                                                                                      |
+| `skillsaw`                           | [Agent Skills specification](https://agentskills.io/specification) front matter, broken internal references, and content rules. Fails on warnings. Disabled rules and their reasons are in `.skillsaw.yaml`.                                                                                        |
+| `scripts/check_repo.py`              | Repository-specific conventions: skill metadata and sections, file names, heading case, banned punctuation, links and anchors, the README tables and structure tree, the size of `AGENTS.md` and the skills it names, matching skillsaw versions, and facts not verified for a quarter (a warning). |
+| `project-docs/scripts/check_docs.py` | Links, anchors, npm scripts, and format of the root docs.                                                                                                                                                                                                                                           |
+| `zizmor`                             | Security of the GitHub Actions workflow, offline.                                                                                                                                                                                                                                                   |
+| Prettier                             | Formatting of Markdown, JSON, YAML, and JavaScript.                                                                                                                                                                                                                                                 |
 
 ## Troubleshooting
 
-| Problem                                                                                   | Likely cause                                                                                                             | Diagnostic command                                 | Resolution                                                                                                                  |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `python` is not recognised.                                                               | Python is not installed or not on `PATH`.                                                                                | `py --version`                                     | Install Python 3 or use the Python launcher on the machine.                                                                 |
-| `notebook_doctor.py` reports `nbformat` missing.                                          | The active environment lacks `nbformat`.                                                                                 | `.\.venv\Scripts\python -m pip show nbformat`      | Install it into `.venv` as shown above and run the script with that interpreter.                                            |
-| A notebook is reported as invalid.                                                        | Invalid JSON, schema, or duplicate cell IDs.                                                                             | `notebook_doctor.py validate <nb>`                 | Read the output. If structural, run `repair --backup`.                                                                      |
-| `check_paper.py` reports `Tectonic not found`.                                            | Tectonic is not on `PATH` or near the paper.                                                                             | `tectonic --version`                               | Pass `--tectonic <path>`, or install it into the project per `latex-research-papers/references/latex-fixes.md`.             |
-| Many files show as modified after formatting, or Git warns "LF will be replaced by CRLF". | Git for Windows checks out CRLF while formatters write LF.                                                               | `git diff --ignore-cr-at-eol --stat`               | Apply the line-ending entry in `skill-improvement/references/environment-fixes.md`.                                         |
-| `check_repo.py` reports a README, intent map, or `agents/openai.yaml` problem.            | A skill or worker was added, renamed, or given a support file without updating the README, `AGENTS.md`, or its metadata. | `.\.venv\Scripts\python scripts\check_repo.py`     | Update the Skills table, the folder count, the structure tree and table, the intent map, and `agents/openai.yaml` together. |
-| `check_repo.py` reports a semicolon or em dash.                                           | A rule of `AGENTS.md` (Writing) was broken in prose, a comment, or a string.                                             | `.\.venv\Scripts\python scripts\check_repo.py`     | Rewrite with a full stop, comma, colon, or parentheses. Markdown code blocks and inline code are exempt.                    |
-| `check_repo.py` reports heading case.                                                     | A minor word is capitalised, or a major word or tool name is lowercase.                                                  | `.\.venv\Scripts\python scripts\check_repo.py`     | Lowercase the minor word, capitalise the major one, or put the tool name in backticks.                                      |
-| `skillsaw` fails on a warning.                                                            | A skill breaks a spec or content rule.                                                                                   | `.\.venv\Scripts\skillsaw explain <rule-id>`       | Fix the skill, or disable a rule in `.skillsaw.yaml` only with its reason.                                                  |
-| Claude Code workers ignore the `effort` set in their brief or definition.                 | `CLAUDE_CODE_EFFORT_LEVEL` is set, or the worker definitions are not installed.                                          | `echo $env:CLAUDE_CODE_EFFORT_LEVEL` and `/agents` | Unset the variable, or link `subagent-delegation/assets/claude-code-agents` as shown in [Installation](#installation).      |
+| Problem                                                                                   | Likely cause                                                                                               | Diagnostic command                                 | Resolution                                                                                                             |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `python` is not recognised.                                                               | Python is not installed or not on `PATH`.                                                                  | `py --version`                                     | Install Python 3 or use the Python launcher on the machine.                                                            |
+| `notebook_doctor.py` reports `nbformat` missing.                                          | The active environment lacks `nbformat`.                                                                   | `.\.venv\Scripts\python -m pip show nbformat`      | Install it into `.venv` as shown above and run the script with that interpreter.                                       |
+| A notebook is reported as invalid.                                                        | Invalid JSON, schema, or duplicate cell IDs.                                                               | `notebook_doctor.py validate <nb>`                 | Read the output. If structural, run `repair --backup`.                                                                 |
+| `check_paper.py` reports `Tectonic Not Found`.                                            | Tectonic is not on `PATH` or near the paper.                                                               | `tectonic --version`                               | Pass `--tectonic <path>`, or install it into the project per `latex-research-papers/references/latex-fixes.md`.        |
+| Many files show as modified after formatting, or Git warns "LF will be replaced by CRLF". | Git for Windows checks out CRLF while formatters write LF.                                                 | `git diff --ignore-cr-at-eol --stat`               | Apply the line-ending entry in `skill-improvement/references/environment-fixes.md`.                                    |
+| `check_repo.py` reports a README or `agents/openai.yaml` problem.                         | A skill or worker was added, renamed, or given a support file without updating the README or its metadata. | `.\.venv\Scripts\python scripts\check_repo.py`     | Update the Skills table, the folder count, the structure tree and table, and `agents/openai.yaml` together.            |
+| `check_repo.py` reports a semicolon or em dash.                                           | A rule of `AGENTS.md` (Writing) was broken in prose, a comment, or a string.                               | `.\.venv\Scripts\python scripts\check_repo.py`     | Rewrite with a full stop, comma, colon, or parentheses. Markdown code blocks and inline code are exempt.               |
+| `check_repo.py` reports heading case.                                                     | A minor word is capitalised, or a major word or tool name is lowercase.                                    | `.\.venv\Scripts\python scripts\check_repo.py`     | Lowercase the minor word, capitalise the major one, or put the tool name in backticks.                                 |
+| `skillsaw` fails on a warning.                                                            | A skill breaks a spec or content rule.                                                                     | `.\.venv\Scripts\skillsaw explain <rule-id>`       | Fix the skill, or disable a rule in `.skillsaw.yaml` only with its reason.                                             |
+| Claude Code workers ignore the `effort` set in their brief or definition.                 | `CLAUDE_CODE_EFFORT_LEVEL` is set, or the worker definitions are not installed.                            | `echo $env:CLAUDE_CODE_EFFORT_LEVEL` and `/agents` | Unset the variable, or link `subagent-delegation/assets/claude-code-agents` as shown in [Installation](#installation). |
 
 ## Known Limitations
 
-- No licence file, so others have no stated right to reuse these skills.
 - `check_paper.py` tests cover its parsing, PDF checks, and `main()` flow with stubbed Tectonic output, not a real Tectonic compile. Run it on a paper after changing it.
 - `notebook_doctor.py` is not a secret scanner. Review notebooks manually before sharing them.
-- Skills are checked for structure, not behaviour: there is no evaluation suite that runs them with Haiku and Opus on sample tasks.
+- CI checks the skills' structure, not their behaviour. The prompts in `evals/` are graded by hand or by an agent, because a run needs a paid model and its result varies. One prompt per skill was tried on 2026-12-13 with Haiku 5.5: four replies met every assertion, and the security reply missed one, which led to a clearer rule. The full set has not been run.
 - The Codex install in [Installation](#installation) follows the Codex docs and is untested, because Codex is not installed on the machine that maintains this repository. OpenCode, Antigravity, and Codex sessions never spawn workers.
+
+## Licence
+
+[MIT](LICENSE). The resume template is adapted from [sb2nov/resume](https://github.com/sb2nov/resume) and [jakegut/resume](https://github.com/jakegut/resume), both under MIT.
 
 ## Documentation
 
-| File                       | Answers                                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)     | Rules every agent follows: priority, skills, research, judgement, delegation, writing, testing, CI, verification. |
-| [RESEARCH.md](RESEARCH.md) | What was evaluated before each design decision in this repository.                                                |
+| File                               | Answers                                                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)             | Rules every agent follows: priority, skills, research, judgement, delegation, writing, testing, CI, verification. |
+| [CHANGELOG.md](CHANGELOG.md)       | What changed, and what to do after pulling.                                                                       |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose a change.                                                                                          |
+| [RESEARCH.md](RESEARCH.md)         | What was evaluated before each design decision in this repository.                                                |
