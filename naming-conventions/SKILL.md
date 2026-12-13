@@ -1,6 +1,6 @@
 ---
 name: naming-conventions
-description: Sets, applies, and enforces one consistent, descriptive naming standard across a repository for directories, files, modules, types, functions, variables, constants, config keys, environment variables, database objects, branches, and tests, following each language's official style. Use when starting a project, adding a new kind of file or module, renaming anything, auditing or unifying names, or when the user mentions naming, casing, inconsistent or unclear names, or naming conventions.
+description: Sets, applies, and enforces one descriptive naming standard across a repository for files, folders, code, config, databases, branches, and tests, following each language's official style. Use when starting a project, adding a new kind of file or module, renaming anything, auditing or unifying names, or when the user mentions naming, casing, or inconsistent or unclear names.
 ---
 
 # Naming Conventions
@@ -27,23 +27,35 @@ Follow the first source that decides the name:
 
 ## Defaults
 
-| Kind                                   | Convention                                                                        | Example                                   |
-| -------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
-| Directories                            | kebab-case                                                                        | `payment-service/`                        |
-| Docs, assets, and other non-code files | kebab-case, root docs UPPERCASE                                                   | `deploy-guide.md`, `ARCHITECTURE.md`      |
-| Python modules, scripts, tests         | snake_case, single-purpose scripts start with a verb, tests `test_<module>.py`    | `parse_invoice.py`                        |
-| JavaScript and TypeScript files        | kebab-case, PascalCase component files only where the framework or repo does this | `date-format.ts`, `UserCard.tsx`          |
-| Go packages and files                  | short lowercase package, snake_case file                                          | `invoice/invoice_parser.go`               |
-| Classes, types, interfaces, enums      | PascalCase noun                                                                   | `InvoiceParser`                           |
-| Functions and methods                  | the language's case, verb phrase                                                  | `parse_invoice`, `fetchUser`              |
-| Variables and parameters               | the language's case, noun phrase                                                  | `retry_count`, `activeUsers`              |
-| Booleans                               | `is`, `has`, `can`, or `should` prefix, stated positively                         | `is_enabled`, `hasAccess`                 |
-| Constants and environment variables    | UPPER_SNAKE_CASE, environment variables carry an app prefix                       | `MAX_RETRIES`, `BILLING_API_URL`          |
-| JSON, YAML, and config keys            | the format's or API's existing convention, one per file                           | `camelCase` in a JSON API                 |
-| Database tables and columns            | snake_case, table plurality as the repository already uses                        | `order_items.created_at`                  |
-| CSS classes, CLI flags, URL paths      | kebab-case, or the repository's CSS methodology                                   | `card-header`, `--dry-run`, `/user-files` |
-| Git branches                           | `<type>/<kebab-summary>`                                                          | `fix/login-timeout`                       |
-| Test names                             | the behaviour under test                                                          | `test_rejects_expired_token`              |
+### Files and Folders
+
+| Kind                                   | Convention                                                                        | Example                              |
+| -------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------ |
+| Directories                            | kebab-case                                                                        | `payment-service/`                   |
+| Docs, assets, and other non-code files | kebab-case, root docs UPPERCASE                                                   | `deploy-guide.md`, `ARCHITECTURE.md` |
+| Python modules, scripts, tests         | snake_case, single-purpose scripts start with a verb, tests `test_<module>.py`    | `parse_invoice.py`                   |
+| JavaScript and TypeScript files        | kebab-case, PascalCase component files only where the framework or repo does this | `date-format.ts`, `UserCard.tsx`     |
+| Go packages and files                  | short lowercase package, snake_case file                                          | `invoice/invoice_parser.go`          |
+
+### Code
+
+| Kind                                | Convention                                                  | Example                          |
+| ----------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| Classes, types, interfaces, enums   | PascalCase noun                                             | `InvoiceParser`                  |
+| Functions and methods               | the language's case, verb phrase                            | `parse_invoice`, `fetchUser`     |
+| Variables and parameters            | the language's case, noun phrase                            | `retry_count`, `activeUsers`     |
+| Booleans                            | `is`, `has`, `can`, or `should` prefix, stated positively   | `is_enabled`, `hasAccess`        |
+| Constants and environment variables | UPPER_SNAKE_CASE, environment variables carry an app prefix | `MAX_RETRIES`, `BILLING_API_URL` |
+| Test names                          | the behaviour under test                                    | `test_rejects_expired_token`     |
+
+### Data and Interfaces
+
+| Kind                              | Convention                                                 | Example                                   |
+| --------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| JSON, YAML, and config keys       | the format's or API's existing convention, one per file    | `camelCase` in a JSON API                 |
+| Database tables and columns       | snake_case, table plurality as the repository already uses | `order_items.created_at`                  |
+| CSS classes, CLI flags, URL paths | kebab-case, or the repository's CSS methodology            | `card-header`, `--dry-run`, `/user-files` |
+| Git branches                      | `<type>/<kebab-summary>`                                   | `fix/login-timeout`                       |
 
 ## Semantic Rules
 
@@ -58,7 +70,7 @@ Follow the first source that decides the name:
 
 ## Process
 
-1. Detect: list each kind's current conventions with counts from `git ls-files`, linter config, and a sample of identifiers. The majority that agrees with the language style is the candidate.
+1. Detect with tools. `python <skill>/scripts/count_name_styles.py <repository>` ([scripts/count_name_styles.py](scripts/count_name_styles.py)) counts the styles of files and folders, and `--show <style>` lists the outliers. `ruff check --select N --statistics` (Python) or `@typescript-eslint/naming-convention` counts identifier breaks. `ast-grep` finds identifiers by syntax in other languages. The majority that agrees with the language style is the candidate.
 2. Decide each kind by Precedence. Record only the kinds that occur, as a compact table in the target repository's `AGENTS.md` `Conventions` section (format owned by `project-docs`), with every exception and its reason.
 3. Enforce what tools can: `ls-lint` for file and directory names, ruff `N`, `@typescript-eslint/naming-convention` or `eslint-plugin-check-file`, `golangci-lint`, `stylelint` `selector-class-pattern`. Add each to the repository's check command and CI.
 4. Rename only what breaks a convention or a semantic rule, with language-aware tooling (IDE or LSP rename, `git mv`, codemods), and update every reference in the same change: imports, config, scripts, CI, docs, links, tests. For a case-only rename on Windows or macOS, go through a temporary name (`git mv a.py tmp.py`, then `git mv tmp.py A.py`).
