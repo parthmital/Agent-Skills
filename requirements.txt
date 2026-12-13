@@ -2,6 +2,6 @@
 # notebook_doctor.py needs nbformat. check_paper.py PDF checks need pypdf, and its --render
 # option also needs pypdfium2 and pillow.
 nbformat==5.11.1
-pypdf==7.2.0
+pypdf==7.3.0
 pypdfium2==5.15.2
 pillow==13.0.0
