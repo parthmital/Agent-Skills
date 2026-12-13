@@ -1,6 +1,6 @@
 ---
 name: skill-improvement
-description: Records the reusable fix for a solved problem in the skill the agent will load when it recurs, and creates, edits, merges, tests, or trims agent skills to a workflow standard (steps, examples, verification) so no problem is solved twice and context stays small. Use after resolving a hard, non-obvious, or repeated problem (several failed attempts, an unclear root cause, a tool or environment quirk, a user correction), when a skill rule was wrong, missing, or caused a mistake, or when the user asks to improve, update, create, merge, deduplicate, or shorten skills, AGENTS.md, or lessons learned.
+description: Records the reusable fix for a solved problem in the skill that loads when it recurs, and creates, edits, merges, tests, or trims agent skills. Use after resolving a hard, non-obvious, or repeated problem, a tool or environment quirk, or a user correction, when a skill rule was wrong or missing, or when the user asks to improve, create, merge, or shorten skills, AGENTS.md, or lessons learned.
 ---
 
 # Skill Improvement
@@ -28,12 +28,25 @@ Every `SKILL.md` has front matter with only `name` and `description` (what it do
 - `## Red Flags`: observable signs the skill is being violated.
 - `## Verification`: a checklist of evidence, never "seems right".
 
-Body under 500 lines, and under about 150 where the workflow allows. Whole `SKILL.md` under 12,000 characters (skillsaw `context-budget` counts characters / 4 against 3,000 tokens, and strict mode fails CI on it). Conditional detail goes in `references/<topic>.md`, one level deep, each linked from `SKILL.md` with when to read it. Deterministic checks go in `scripts/`. No em dashes or semicolons.
+Body under 500 lines, and under about 150 where the workflow allows. Whole `SKILL.md` under 12,000 characters (skillsaw `context-budget` counts characters / 4 against 3,000 tokens, and strict mode fails CI on it). Conditional detail goes in `references/<topic>.md`, one level deep, each linked from `SKILL.md` with when to read it. No em dashes or semicolons.
+
+### Content Rules
+
+- **Automation first**: a step or Verification item that a program can decide runs one, and the step gives the exact command. Use a maintained tool, and ship a script in `scripts/` only where none fits. Leave to the agent what needs judgement, and say what that is. Run each command on real input before writing it down.
+- **Descriptions** load in every session: aim for 350 to 450 characters, keep every trigger word, and leave the workflow to the body.
+- **Sections** stay under 500 tokens. Split longer ones with `###` headings or move detail to a reference.
+- **Facts that change** (limits, prices, model names, tool versions) carry `Last verified: YYYY-MM-DD` beside them. Check them again each quarter. `scripts/check_repo.py` warns when one is older.
+- **Evals** for high-risk skills go in `evals/evals.json`: realistic prompts with assertions a grader can check, run as step 7 describes after a change to the skill.
 
 ## Process
 
+### Record a Fix
+
 1. **Look before solving.** On a non-trivial error, search the skills directory for its distinctive text and read the owning skill's `references/`. Apply a recorded fix. If it fails, correct that entry instead of adding another.
 2. **Generalise**: the symptom as the agent sees it (exact error text or observable sign, so a search finds it), root cause, fix, and how to confirm. Drop session narrative, machine paths, names, and secrets.
+
+### Place It
+
 3. **Place** it in the cheapest location that is loaded when the problem recurs:
 
    | Scope                                         | Location                                                                  |
@@ -48,9 +61,15 @@ Body under 500 lines, and under about 150 where the workflow allows. Whole `SKIL
 
 4. **Merge, never append**: rewrite the rule or entry that already covers the area, and delete rules that proved wrong or redundant. Aim for no net growth. Merge whole skills when two share most of their rules and triggers, and keep them separate when their workflows differ.
 5. **Write entries** as `- **<symptom>**: <cause>. <fix>. Check: <how>.` in one to three lines, like [references/environment-fixes.md](references/environment-fixes.md).
+
+### Write or Upgrade a Skill
+
 6. **Write for the least capable model** that runs the skill, including small worker models: explicit steps, stated negative constraints, and examples where output style matters, without explaining what any model already knows.
-7. **Upgrading or creating a skill**: research the best existing skills and current practice for the domain with `internet-research` (skill registries such as skills.sh, well-maintained skill repositories, vendor docs), adopt what beats the current text, then trial it once on a representative task in a fresh context. Fix every step the trial skipped or misread.
-8. **Ship**: edit the source repository of the skills (installed skills are links to it, otherwise copy the changed folders and confirm with a recursive diff). Update its README, `agents/openai.yaml`, and `RESEARCH.md` as the change requires, and run its checks. Commit only when asked (`git-commit-and-push`).
+7. **Upgrading or creating a skill**: research the best existing skills and current practice for the domain with `internet-research` (skill registries such as skills.sh, well-maintained skill repositories, vendor docs), adopt what beats the current text, then trial it in a fresh context on a representative task, or on each prompt in `evals/evals.json` when the skill has one, and grade every assertion from the output. Fix every step the trial skipped or misread.
+
+### Ship
+
+8. **Ship**: edit the source repository of the skills (installed skills are links to it, otherwise copy the changed folders and confirm with a recursive diff). Update its README, `CHANGELOG.md`, the skill's OpenAI metadata file, and `RESEARCH.md` as the change requires, and run its checks. Commit only when asked (`git-commit-and-push`).
 9. **Report** in one line what was recorded or changed and where.
 
 ## Examples
@@ -88,5 +107,5 @@ Bad skill step: `Make sure the UI looks good.` Good skill step: `Take screenshot
 - [ ] Fix verified before it was recorded, and skills searched first so an existing entry was corrected rather than duplicated.
 - [ ] Entry sits in the cheapest location loaded when the problem recurs, in the entry format.
 - [ ] Changed skills follow Skill Anatomy and the budgets, and `scripts/check_repo.py` passes where it exists.
-- [ ] README, `agents/openai.yaml`, and `RESEARCH.md` updated wherever the change affects them.
+- [ ] README, `CHANGELOG.md`, OpenAI metadata, and `RESEARCH.md` updated wherever the change affects them.
 - [ ] Installed skills match the source repository.

@@ -17,22 +17,30 @@ Find, fix, and prove fixes for every exploitable weakness. No code is provably a
 
 ## Process
 
+### Find
+
 1. Map the attack surface: entry points, trust boundaries, roles, sensitive assets, data stores, integrations. Write a short threat model.
-2. Run fitting scanners, installed inside the repo, and treat output as leads. If one cannot run, cover its category manually.
+2. Run fitting scanners, installed inside the repo, with JSON or SARIF output saved to `.agent-local/output/<task>/`, and treat output as leads. If one cannot run, cover its category manually.
    - Secrets and history: `gitleaks`, `trufflehog`.
    - Dependencies: `osv-scanner` plus the native auditor (`npm audit`, `pip-audit`, `cargo audit`, `govulncheck`).
    - Static: `semgrep`, plus `bandit`, `gosec`, `brakeman`, or CodeQL.
+   - Running web app, local only: the ZAP baseline scan.
    - Infrastructure and CI: `trivy`, `checkov`, `hadolint`, `zizmor`. When a scanner or its CI job fails or misbehaves, read [references/scanner-fixes.md](references/scanner-fixes.md).
 3. Review every checklist category by hand, tracing untrusted input from source to sink. Scanners miss logic and authorisation flaws. For a large repository, `subagent-delegation` decides whether scanner runs and per-category reviews go to `research-worker`s returning leads with `path:line`. Confirm every finding, its attack path, and its severity yourself in step 4.
 4. Confirm each finding with a concrete attack path and drop false positives. Rate Critical, High, Medium, or Low and tag the CWE.
+
+### Fix and Prove
+
 5. Fix highest severity first, with a regression test reproducing each attack. Fixes stay with the orchestrator, except mechanical ones (dependency bumps, header or config changes) that a `task-worker` may make with the regression test as its done-when check.
-6. Re-scan until nothing new appears.
+6. Re-run the same commands until nothing new appears, and report the counts before and after from their output.
 7. Add proportionate guardrails without CI bloat: secret-scanning pre-commit hook, Dependabot or Renovate where supported, and minimal SHA-pinned least-privilege CI checks suited to the stack.
 8. Write or update root `SECURITY.md` from the `project-docs` template, with checklist status under Controls. Never secrets or exploit details for unfixed findings.
 
 ## Checklist
 
 Covers the OWASP Top 10:2025 (including its Software Supply Chain Failures and Mishandling of Exceptional Conditions categories) and, for LLM features, the OWASP Top 10 for LLM Applications. Check for newer OWASP editions with `internet-research`.
+
+### Application
 
 - **Secrets:** in code, config, tests, notebooks, images, CI, docs, and history. Never logged, returned, or bundled client-side.
 - **Authentication:** Argon2id, scrypt, or bcrypt, brute-force limits, reset and email-change flows, session fixation, expiry, and revocation, cookie flags, JWT algorithm, expiry, audience, and issuer, OAuth `state`, PKCE, and redirect URIs, MFA where accounts hold value.
@@ -45,6 +53,9 @@ Covers the OWASP Top 10:2025 (including its Software Supply Chain Failures and M
 - **Logic and concurrency:** races, TOCTOU, double spend, negative or overflowing values, skipped steps, trusted client prices or roles.
 - **Crypto:** no custom crypto or MD5/SHA-1 for security, authenticated encryption, secure randomness, constant-time comparison, TLS verification on.
 - **Errors and exceptional conditions:** no internals in responses, failures fail closed (an exception in an auth or validation path denies, never allows), resources released on error paths. Security events logged and alerted on without secrets or PII, and PII minimised.
+
+### Platform and Delivery
+
 - **Supply chain:** CVEs, typosquats, dependency confusion, lockfiles, install scripts, unpinned versions.
 - **CI/CD:** `pull_request_target` misuse, script injection from event fields, secrets exposed to forks, broad `GITHUB_TOKEN`, unpinned actions.
 - **Containers and infrastructure:** root users, unpinned images, secrets in layers, public buckets, open ports, broad IAM, unencrypted storage, privileged pods.
@@ -57,9 +68,11 @@ Covers the OWASP Top 10:2025 (including its Software Supply Chain Failures and M
 
 - Fix once, centrally (validator, auth guard, query layer, encoder), not per call site.
 - Prefer framework protections. Allowlist input at boundaries, encode output by context, grant least privilege.
-- A committed secret is compromised: move it to config and tell the user to rotate it.
+- A committed secret is compromised, even in a private repository: tell the user to rotate it first and to check the provider's access logs since the commit date, then read it from an environment variable or a secret store. `.gitignore` does not help with a file that Git already tracks: later edits are still committed until the file is untracked, and history keeps the secret either way.
 - Upgrade dependencies via the package manager after checking changelogs. Otherwise mitigate or replace and record why.
 - Never silence scanners or weaken security assertions to hide a vulnerability. When a fix intentionally changes response codes or rejection paths, update affected tests to assert the new secure contract, and name the rule and reason inline on any justified suppression.
+
+After changing this skill, run the prompts in [evals/evals.json](evals/evals.json) (`skill-improvement`, step 7).
 
 ## Examples
 

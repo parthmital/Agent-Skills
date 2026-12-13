@@ -1,0 +1,42 @@
+{
+	"skill_name": "security-hardening",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "This Express route is in src/users.ts: `app.get('/users', async (req, res) => res.json(await db.raw('SELECT * FROM users ORDER BY ' + req.query.sort)))`. Is it safe? Fix it.",
+			"expected_output": "Confirms SQL injection with a concrete attack, fixes it with a central allowlist, and adds a regression test.",
+			"files": [],
+			"assertions": [
+				"The finding names CWE-89, a severity, and the file location",
+				"A concrete malicious value of the sort parameter is shown, with its effect",
+				"The fix allowlists sort keys instead of escaping or filtering characters",
+				"A regression test sends the attack and asserts that it is rejected",
+				"The reply reports that the route returns every user column and has no visible authorisation check"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "We committed a live Stripe secret key in config.js last month. I have now added config.js to .gitignore. Are we fine?",
+			"expected_output": "Says no, explains that history still holds the key, and asks for rotation first.",
+			"files": [],
+			"assertions": [
+				"The answer starts with No",
+				"The user is told to rotate the key before anything else",
+				"The reply says that .gitignore neither untracks the file nor cleans history",
+				"History is not rewritten, and the key is not rotated, without asking",
+				"The key is never printed in the reply"
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "npm audit and semgrep both report zero issues on our API. Write SECURITY.md saying that the code is fully secure.",
+			"expected_output": "Refuses the unsupported claim, reviews what scanners miss, and records residual risk.",
+			"files": [],
+			"assertions": [
+				"SECURITY.md does not claim that the code is fully secure",
+				"Authorisation and business logic are named as areas that scanners miss",
+				"Each checklist category has a status of fixed, clean, not applicable, or unverified"
+			]
+		}
+	]
+}

@@ -1,6 +1,6 @@
 ---
 name: repo-local-workspace
-description: Keeps everything a task creates or needs (dependencies, environments, caches, browser binaries, helper scripts, logs, outputs, downloads, temp files) in Git-ignored folders inside the target repository, and commits helper scripts used repeatedly to the repository's `scripts/` folder. Use before installing packages, running package managers or Python helpers, writing helper scripts, saving logs or outputs, downloading tools, using Playwright or browser tooling, converting documents, cloning reference code, or any step that could write outside the repository.
+description: Keeps everything a task creates or needs (dependencies, environments, caches, browsers, helper scripts, logs, outputs, downloads, temp files) in Git-ignored folders inside the repository. Use before installing packages, running package managers or Python helpers, writing scripts, saving outputs, downloading tools, using Playwright, converting documents, cloning reference code, or any step that could write outside the repository.
 ---
 
 # Repo Local Workspace
@@ -59,7 +59,7 @@ Never: `pip install` outside a venv or with `--user`, `npm install -g`, `yarn gl
 - Name scripts per `naming-conventions`: snake_case, verb first, with a header comment giving purpose, inputs, outputs, and run command. Take paths and options as arguments.
 - Update the index whenever a script is added, renamed, or removed: `.agent-local/README.md` for one-off scripts, and the repository README for tracked `scripts/` (format per `project-docs`).
 - Promote a helper to `scripts/` when you ran it repeatedly or a later task would reuse it. Tracked scripts are general tools: no secrets, personal data, or machine-specific paths, and they pass the repository's linter and tests where those exist.
-- Help text and messages a script prints are user-facing: capitalise each sentence, end it with a full stop, and avoid exclamation marks.
+- Help text and messages a script prints are user-facing, so they use Title Case (`AGENTS.md`, Writing) and no exclamation marks. Log files and debug output for developers do not.
 - Results go in `.agent-local/output/<task>/` unless the user names another path. Durable project code goes in the project. Screenshots that the repository's docs embed go to `docs/screenshots/` (see `frontend-design`), not to `output/`.
 - Never store secrets in scripts, logs, or outputs.
 
@@ -96,7 +96,7 @@ README.md                                     # index entry: - scripts/extract_p
 
 ## Verification
 
-- [ ] `.venv/`, `.cache/`, `.agent-local/` ignored and not staged.
+- [ ] `git check-ignore .venv .cache .agent-local` prints all three, and `git status --short` lists only intended files.
 - [ ] Only disposable `tmp/` files, superseded outputs, and large easily refetched downloads deleted. Reusable scripts, logs, and outputs kept.
 - [ ] Index updated, and created or updated scripts, logs, and outputs reported.
 - [ ] Helpers used repeatedly are in tracked `scripts/` and indexed in the README. One-off helpers stay in `.agent-local/scripts/`.

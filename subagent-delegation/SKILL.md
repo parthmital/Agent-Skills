@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: Decides whether a piece of work is cheaper inline or in a worker subagent, picks the worker model and lowest effort that will succeed (Haiku 5.5 in Claude Code, the only harness where workers are spawned), writes a short brief, and validates the result cheaply. Ships the Claude Code `task-worker` and `research-worker` definitions. Use before spawning any subagent, before reading many files, long logs, or many web pages in the main session, or when the user asks to delegate, parallelise, orchestrate, use subagents, or save usage limits.
+description: Decides whether work is cheaper inline or in a worker subagent, picks the worker model and lowest effort that will succeed, writes a short brief, and validates the result cheaply. Use before spawning any subagent, before reading many files, long logs, or many web pages in the main session, or when the user asks to delegate, parallelise, orchestrate, use subagents, or save usage limits.
 ---
 
 # Subagent Delegation
@@ -23,12 +23,17 @@ So delegation pays only when the worker absorbs much more reading than the brief
 
 ## Process
 
+### Choose
+
 1. **Decide.** Delegate only when all of these hold. Otherwise do the work inline.
    - The work would put a lot of material into the orchestrator's context: roughly 20 or more files, 1,500 or more lines, long logs or scanner output, or several web pages.
    - The result compresses to a short report (about 25 lines) that the orchestrator can check cheaply: a test or command, a quoted source, `path:line` evidence, or a short diff.
    - The brief is much shorter than the work: paths and decisions, not conversation history.
    - It is not a decision (architecture, technology, scope, severity, what to tell the user), not risky or hard to detect when wrong (security fixes, migrations, public API changes, irreversible actions), and needs no back-and-forth with the user.
 2. **Size.** One worker per independent chunk of reading. Batch related small tasks into one worker. Never split work so two workers read the same material. Parallel workers save wall time, not usage: run them in parallel only when each is needed anyway, they are independent, and no two edit the same file (otherwise in sequence, or in separate worktrees where the harness offers them).
+
+### Set the Effort
+
 3. **Pick the model and effort** from Harness Settings for the harness in use, at the lowest effort the table allows. Raise one level only after a failure caused by reasoning, not by a bad brief.
 
    | Effort   | Use for                                                                                                          |
@@ -38,6 +43,8 @@ So delegation pays only when the worker absorbs much more reading than the brief
    | `high`   | Multi-step code analysis, research synthesis across sources, fixing failing tests whose cause is not given       |
    | `xhigh`  | Ceiling. Hard debugging or analysis that failed at `high`. Never `max`: the gain over `xhigh` rarely pays for it |
 
+### Brief the Worker
+
 4. **Brief.** Seven parts, in this order, as short as possible:
    1. Goal: the outcome in one sentence.
    2. Context: exact paths, decisions already made, and the skills to load by name.
@@ -46,6 +53,9 @@ So delegation pays only when the worker absorbs much more reading than the brief
    5. Deliverable: the shortest return format that lets you validate. Never "return the file" or "paste the output".
    6. Done when: the check to run and its expected result.
    7. If blocked: stop and report what blocked and what was tried. Never guess or widen scope.
+
+### Check the Result
+
 5. **Validate** with the cheapest check that proves the claim, scaled to risk. Never redo the work.
    - Code: rerun the done-when command and read `git diff --stat`. Read hunks only for risky or surprising files.
    - Research: open the sources behind the claims a decision rests on. Accept the rest with their cited URL or `path:line`. Reject claims with neither.
@@ -62,7 +72,7 @@ Only Claude Code has verified worker settings. Its two workers are `task-worker`
 
 - Main session: Opus 5.5 at `medium` effort (`/model opus`, `/effort medium`).
 - Workers: Haiku 5.5, defined in [assets/claude-code-agents/task-worker.md](assets/claude-code-agents/task-worker.md) and [assets/claude-code-agents/research-worker.md](assets/claude-code-agents/research-worker.md) (`model: haiku`, `effort: medium`), linked as `~/.claude/agents`. Spawn with `subagent_type: "task-worker"` or `"research-worker"` and pass `effort` (`low` to `xhigh`) on each Agent call. Without the definitions, use a general agent with `model: "haiku"` and an explicit `effort`.
-- Cost: a Haiku 5.5 token costs about a fortieth of an Opus 5.5 token (API list prices per million tokens: Haiku 5.5 $0.10 input and $0.50 output, Opus 5.5 $4 and $20).
+- Cost: a Haiku 5.5 token costs about a fortieth of an Opus 5.5 token (API list prices per million tokens: Haiku 5.5 $0.10 input and $0.50 output, Opus 5.5 $4 and $20. Last verified: 2026-12-13).
 - Leave `CLAUDE_CODE_EFFORT_LEVEL` unset: it overrides every worker's `effort`.
 - Parallel editors on overlapping files: `isolation: "worktree"`.
 - Measure: `/usage` on a subscription plan shows the share of recent usage spent by subagents.
