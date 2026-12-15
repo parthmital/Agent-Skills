@@ -48,6 +48,12 @@ description: Verifies changed facts and gives each fact one home. Use for writin
 4. Add screenshots when requested, needed to explain the UI, or replacing stale images. Use supported configurations and current captures. For a requested notebook walkthrough, read [references/notebook-walkthrough.md](references/notebook-walkthrough.md).
 5. Update the README documentation index only when the docs it links to change.
 
+## Documentation Tools
+
+- **Inventory and trace.** Use `git ls-files`, `git grep`, and `git diff` to locate the source of a changed fact, duplicate commands, and inbound references to moved sections. Use the manifest, schema, help output, or matching test log as evidence for each claim. [Git command reference](https://git-scm.com/docs/git).
+- **Check links and text.** Use Lychee in offline mode for scoped local link checks, with anchor checking when applicable. Check external links against opened sources and record access failures. Use markdownlint for configured Markdown rules, Vale for configured prose rules, and the project's formatter such as Prettier for formatting. [Lychee](https://github.com/lycheeverse/lychee), [markdownlint](https://github.com/DavidAnson/markdownlint), [Vale](https://vale.sh/docs/), [Prettier CLI](https://prettier.io/docs/cli).
+- **Check runnable material.** Use the exact documented command in the intended environment when authorised. Use `frontend-design` for fresh UI captures and the notebook skill's `inspect` command to read saved notebook results. Review the explanation and figures against their source.
+
 ## Verification
 
 - [ ] Changed facts and commands checked against source or applicable run evidence.

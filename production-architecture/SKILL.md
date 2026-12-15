@@ -8,7 +8,7 @@ description: Improves repository structure, module boundaries, deduplication, CI
 ## Process
 
 1. Select the affected workstream: structure, deduplication, local launch, CI, tests, or scaling. Inspect shared boundaries it can affect.
-2. Use the repository's existing tools and reports. Run a clone, dead-code, or dependency scanner when it answers a gap in the evidence.
+2. Use the repository's existing tools and reports. For gaps in the requested workstream, choose a check from [references/workstream-tools.md](references/workstream-tools.md).
 3. Change only the relevant modules, operational paths, or checks. Keep the stack and public contracts unless the user approves a change.
 4. Validate affected boundaries and workflows. Reuse checks for unchanged inputs across phases.
 5. Update architecture notes or commands when the change makes them stale.
@@ -16,7 +16,7 @@ description: Improves repository structure, module boundaries, deduplication, CI
 ## Zero Redundancy
 
 - Give each rule, data shape, and config one home.
-- Use low scanner thresholds in step 3. Also check for:
+- Use `jscpd` for token-based copy/paste detection when the project has no suitable clone scanner. Set `--min-lines` and `--min-tokens` for the smallest useful clone and review the reported spans. See [the clone scan options](references/workstream-tools.md#clone-scans). Also check for:
   - Near clones and semantic duplicates (different code doing the same job)
   - Repeated schemas or types across layers (derive from one source of truth)
   - Repeated literals, limits, messages, regexes, config, Dockerfiles, and CI steps

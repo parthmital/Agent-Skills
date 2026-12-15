@@ -58,9 +58,9 @@ description: Sets, applies, and enforces one consistent, descriptive naming stan
    - The majority that agrees with the language style is the candidate.
 2. Decide in-scope kinds by Precedence.
    - Record only the kinds that occur, as a compact table in the target repository's `AGENTS.md` `Conventions` section (format owned by `project-docs`), with every exception and its reason.
-3. For requested enforcement, use existing lint where possible: `ls-lint` for file and directory names, ruff `N`, `@typescript-eslint/naming-convention` or `eslint-plugin-check-file`, `golangci-lint`, `stylelint` `selector-class-pattern`.
+3. For requested enforcement, use existing lint where possible. Use ls-lint for paths, Ruff `N` rules for Python identifiers, `@typescript-eslint/naming-convention` for TypeScript identifiers, `golangci-lint` with a configured naming rule for Go, or Stylelint `selector-class-pattern` for CSS classes. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html), [Ruff](https://docs.astral.sh/ruff/rules/#pep8-naming-n), [typescript-eslint](https://typescript-eslint.io/rules/naming-convention/), [golangci-lint linters](https://golangci-lint.run/docs/linters/), [Stylelint rule](https://stylelint.io/user-guide/rules/selector-class-pattern/).
    - Add each to the repository's check command and CI.
-4. Rename only what breaks a convention or a semantic rule, with language-aware tooling (IDE or LSP rename, `git mv`, codemods), and update every reference in the same change: imports, config, scripts, CI, docs, links, tests.
+4. Rename only what breaks a convention or a semantic rule. Use `git mv` for tracked files, the TypeScript language service or clangd for symbol renames, and jscodeshift for repeated JS/TS AST edits where appropriate. Use `git grep` to check imports, config, scripts, CI, docs, links, and tests. Review public names and responsibility manually. [Git command reference](https://git-scm.com/docs/git), [VS Code TypeScript refactoring](https://code.visualstudio.com/docs/languages/typescript#_refactoring), [clangd rename](https://clangd.llvm.org/features#rename), [jscodeshift](https://github.com/facebook/jscodeshift).
    - For a case-only rename on Windows or macOS, go through a temporary name (`git mv a.py tmp.py`, then `git mv tmp.py A.py`).
 
 ## Examples

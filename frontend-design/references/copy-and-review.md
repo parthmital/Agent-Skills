@@ -39,11 +39,13 @@ Export Report as PDF…
 ## Copy Pass
 
 - Review changed visible and assistive strings against the copy rules. Keep a separate inventory only if the audit requires it.
+- Use configured Vale rules for enforceable terminology and Playwright role or accessible-name assertions for changed controls. Review hierarchy, wording, and fit in context. [Vale](https://vale.sh/docs/), [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing).
 
 ## Review
 
 - Select supported viewport, theme, and input cases that can expose a defect. Reuse matching evidence.
-- Use Project Wallace, stylelint, axe, or browser checks where they add coverage. Verify shared controls once per materially different context.
+- Use Chrome DevTools to inspect computed styles and accessibility properties, Project Wallace for CSS inventory, and Stylelint for configured CSS rules. [DevTools](https://developer.chrome.com/docs/devtools/), [Project Wallace](https://www.projectwallace.com/), [Stylelint rules](https://stylelint.io/user-guide/rules/selector-class-pattern/).
+- Use axe with Playwright for automated accessibility checks and Playwright input and emulation for keyboard flows, viewports, and themes. Confirm focus order, restoration, and behaviour directly. [Accessibility testing](https://playwright.dev/docs/accessibility-testing), [Playwright configuration](https://playwright.dev/docs/test-use-options).
 - Check focus, tooltips, contrast, hierarchy, overflow, and motion as applicable. Use blur, grayscale, or a five-second review when judging visual hierarchy.
 - Stop on a clean pass. Recheck only invalidated cases.
 
@@ -51,5 +53,6 @@ Export Report as PDF…
 
 - When needed, replace stale captures or add requested ones in the existing docs screenshot folder.
 - Reuse the existing capture script. Create one only when captures need to be repeated.
+- For browser regressions, use Playwright screenshot assertions with the same browser, OS, fonts, and fixture data as the baseline. Review intentional visual changes before accepting a new baseline. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots).
 - Capture representative supported viewport and theme combinations. Use viewport-only images unless the deliverable requires a full page.
 - Wait for fonts and data before capture. Confirm image paths, viewport dimensions, and appearance.

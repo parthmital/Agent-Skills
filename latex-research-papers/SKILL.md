@@ -15,6 +15,13 @@ description: Writes, edits, checks, or compiles academic LaTeX. Use for papers, 
    - Retain the resulting PDF if it is the requested deliverable. Avoid a separate build for the same artefact.
    - Review changed pages and any pages whose layout, references, or float placement shifted. Fix blockers per [references/latex-fixes.md](references/latex-fixes.md). Use `--allow REGEX` only for confirmed harmless template output.
 
+## Paper Tools
+
+- **Scope and venue.** Use `git diff` to isolate changed sources and `rg` to locate the affected figures, labels, bibliography entries, and template settings. Check scope, submission limits, and class options in the venue's author instructions. [Git diff](https://git-scm.com/docs/git-diff), [ripgrep](https://github.com/BurntSushi/ripgrep).
+- **Evidence and citations.** Use Crossref DOI lookup for bibliographic metadata and Crossref's Retraction Watch data for a status check. Confirm metadata, publication status, and claim support against the publisher and the cited passage. [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Retraction Watch data](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/).
+- **Source, build, and layout.** Use ChkTeX for relevant LaTeX lint warnings and the existing build or `check_paper.py` for compiled output. Use PyMuPDF to inspect rendered pages, link targets, annotations, and the outline when needed. Review float placement, readability, and venue compliance on the affected pages. [ChkTeX](https://ctan.org/pkg/chktex), [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/tutorial.html).
+- **Variants.** Use `pdfinfo` and `pdftotext` to check changed page counts, metadata, and searchable text. For anonymisation, inspect identifying text, metadata, link targets, and rendered pages. [pdfinfo](https://manpages.debian.org/bookworm/poppler-utils/pdfinfo.1.en.html), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+
 ## Rules
 
 - Keep template fixes in the preamble.

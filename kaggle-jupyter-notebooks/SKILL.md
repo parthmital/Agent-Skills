@@ -49,6 +49,11 @@ description: Safely creates, edits, validates, repairs, diffs, or merges .ipynb 
 2. Clear stale or oversized outputs when needed. Preserve report outputs and widget state unless requested otherwise. Use `clean --backup` and add `--drop-widgets` only for widget cleanup.
 3. Verify changed notebooks with `validate`. Use `check-kaggle` for affected Kaggle runtime or authoring contracts. Use `diff` for cell identity and unchanged scope when needed.
 
+## Notebook Tools
+
+- Use `<doctor> inspect` to locate cells and review saved outputs. Use nbformat for structural edits and validation, and nbdime for a notebook-aware diff or a Git merge view when the existing workflow needs one. Review conflict resolution and cell identities with `<doctor> diff`. [nbformat API](https://nbformat.readthedocs.io/en/latest/api.html), [nbdime](https://nbdime.readthedocs.io/en/latest/).
+- For an authorised Kaggle run, use the Kaggle CLI's `kernels status` to check execution and `kernels output` to retrieve logs and deliverables from the relevant run. Review the settings, logs, saved metrics, and output paths against the intended notebook. [Kaggle CLI notebook commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
+
 ## Verification
 
 - [ ] Changed cells, IDs, metadata, and output policy verified.

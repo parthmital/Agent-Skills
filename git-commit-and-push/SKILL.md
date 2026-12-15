@@ -35,6 +35,13 @@ Imperative subject summarising the whole commit
 5. **Commit.** Use `git commit -F -` with a multiline message from stdin or pass a message file with `git commit -F <file>`. Verify the committed subject and body with `git log -1 --format=%B`.
 6. **Push.** Push unless the user requests a local commit. Check branch and upstream first. Use `git push -u <remote> <branch>` only when the destination is clear. Report divergence or ambiguity. Verify final status.
 
+## Workflow Tools
+
+- Use `git diff --cached` for the staged patch, `git add -p` for mixed files, and `git check-ignore -v` to identify the applicable ignore rule. Use `git status -sb` and `git branch -vv` to confirm the branch and upstream. [Git command reference](https://git-scm.com/docs/git), [git check-ignore](https://git-scm.com/docs/git-check-ignore).
+- Use `gitleaks git --staged` with the project's rules when available. Review hits against the staged diff without reproducing secret values in reports. [Gitleaks](https://github.com/gitleaks/gitleaks).
+- Use configured commitlint for message rules it expresses. Compare the draft against the staged diff for factual scope and apply this skill's format. [commitlint rules](https://commitlint.js.org/reference/rules.html).
+- For GitHub Actions evidence, use `gh run view <run-id>` to inspect jobs and match the tested commit before reusing the result. When isolation is needed, use a disposable Git worktree and verify its tree matches the proposed staged snapshot. [GitHub CLI run view](https://cli.github.com/manual/gh_run_view), [git worktree](https://git-scm.com/docs/git-worktree).
+
 ## Verification Gate
 
 - Map required repository, CI, and user checks to the proposed commit. Count checks already covered by a passing aggregate command.

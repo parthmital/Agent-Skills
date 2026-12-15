@@ -6,6 +6,7 @@
 
 - After imports, report GPU count, names, and VRAM per GPU, `os.cpu_count()`, total and available RAM, and free space in `/kaggle/working/`.
 - Detect hardware at runtime. Assert two GPUs only when T4 x2 is a requirement.
+- Use `nvidia-smi` on the Kaggle NVIDIA runtime to query device names, utilisation, and memory. Use the framework's device checks to verify which devices it can actually use. [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/index.html).
 
 ## Use Both GPUs When Beneficial
 
@@ -40,6 +41,7 @@
 
 - Show per-GPU utilisation and memory each epoch, in the progress bar postfix or a log line, using `torch.cuda` memory functions or `nvidia-smi`. Investigate idle GPUs when they limit the task's required throughput.
 - Report throughput in samples per second and time per epoch.
+- For PyTorch bottlenecks, use `torch.profiler` on a bounded sample of representative steps. Inspect operator time, device activity, and memory before altering batching or worker counts. [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
 - Persist intermediate stage artifacts (splits, preprocessed features, checkpoints in `weights/`, fold predictions in `predictions/`, metrics in `metrics/`) to `/kaggle/working/` between stages so every stage is inspectable and traceable without relying solely on RAM, and evaluate within the same session (never design a run to be resumed in a later session).
 - Plan and enforce the session time budget per [runtime-budget.md](runtime-budget.md).
 - Seed data splits for reproducibility.
@@ -184,6 +186,7 @@ def progress(iterable, desc, total=None, log_fraction=0.1):
 3. Diff the notebook against the last version that got past that point (`git log`/`git diff`).
    - Most hangs come from a recent change, such as models now built on the CPU or CUDA initialised earlier.
 4. Check the usual causes: fork after CUDA or threads (pools, DataLoaders, `notebook_launcher`), a collective not reached by every rank, a wait without a timeout on a dead subprocess, a polling loop that never checks the exit code, an out-of-memory-killed worker under `multiprocessing.Pool`, an `input()` or interactive prompt, a pip install waiting for a resolver.
+   - For a Python stall with no traceback, use `faulthandler.dump_traceback_later` when the target kernel supports it. Correlate stacks with stage logs and worker exits. [Python faulthandler](https://docs.python.org/3/library/faulthandler.html).
 5. Fix the root cause, and also add the logging above to every stage in the silent stretch, so the next run localises any remaining stall to one stage.
 6. Tell the user to stop the current session and rerun. Say whether the cause is proven by the log or inferred.
 

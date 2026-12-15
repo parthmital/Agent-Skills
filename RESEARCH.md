@@ -2,6 +2,13 @@
 
 - Dated evidence for decisions that may need revisiting. Current instructions live in [AGENTS.md](AGENTS.md) and the skills.
 
+## Deterministic Workflow Tools (2026-12-15)
+
+- Reviewed the 12 repository skills and their workflow references. Reused Git, native toolchains, configured linters, CI, and the repository's notebook and paper helpers wherever they already cover the task. Tool candidates and primary references live with the relevant workflows.
+- Selected jscpd for multi-language token-clone scans when the repository lacks a fitting scanner. Keep PMD CPD when it fits the existing stack or file formats. Check the pinned jscpd release before using near-miss flags or carrying across ignore configuration. [jscpd CLI](https://jscpd.dev/reference/cli), [v4 to v5 migration](https://jscpd.dev/project/migration), [PMD CPD](https://pmd.github.io/pmd/pmd_userdocs_cpd.html).
+- Tested the clone-scan example with jscpd 5.4.3 on Windows x64. The clean JavaScript fixture reported zero clones. Adding a copy produced exactly one clone at the expected file pair. [jscpd 5.4.3](https://github.com/kucherenko/jscpd/releases/tag/v5.4.3).
+- Reproducible checks depend on fixed inputs and settings. Browser snapshots also depend on browser, OS, and fonts. Vulnerability results depend on the advisory data, and load results depend on the runtime and workload. Use these checks as evidence for the relevant decisions. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots), [OSV-Scanner](https://google.github.io/osv-scanner/), [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
+
 ## Proportionate Workflows (2026-12-15)
 
 - Supersedes full-by-default skill runs, fixed device and theme matrices, minimum review rounds, and blanket local CI reruns.

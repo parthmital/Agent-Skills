@@ -63,6 +63,12 @@ description: Writes, updates, or tailors a single-page LaTeX resume from ground-
 4. Reply with only the description in one code block.
    - Add one short line after it only when something needs attention: a contradiction, an unsupported claim left out, or an item that could not fit.
 
+## Resume and LinkedIn Tools
+
+- **Source and scope.** Use `rg` for textual records and `pdftotext -layout` for text-based transcripts, certificates, or papers. Confirm exact figures, units, and dates on the source page when extraction shifts columns or text. Match requirements to documented evidence manually. [ripgrep](https://github.com/BurntSushi/ripgrep), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+- **Resume.** Use `git diff -- Resume.tex` to inspect the editable macro arguments. Compile with the existing command, confirm the page count with `pdfinfo`, and inspect `pdftotext` output for reading order and missing text. Compare metrics and claims to their sources, and inspect the rendered page for fit. [Git diff](https://git-scm.com/docs/git-diff), [pdfinfo](https://manpages.debian.org/bookworm/poppler-utils/pdfinfo.1.en.html), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+- **LinkedIn.** Use Python `len()` on the exact description to count Unicode code points, including bullet markers, spaces, and line breaks. Check the destination field's own counter when available. Review omissions and emphasis against the evidence list. [Python built-in functions](https://docs.python.org/3/library/functions.html#len).
+
 ## Verification
 
 - [ ] Every claim and metric traces to the source, and every listed item appears or the user agreed to cut it.

@@ -31,6 +31,7 @@
 
 - `RUN_START` must be the session start: if any cell, such as `pip install`, runs before the configuration cell, set `RUN_START = time.time()` in the first code cell and remove it from the logging helpers.
 - After the batch-size probe, time a short run (a few hundred steps or a small fraction of an epoch) and log seconds per step and per epoch.
+- Use `time.perf_counter()` for stage intervals. For asynchronous accelerator work, use framework timings or synchronise at the boundaries of the measured probe. Compare timings on the same runtime and workload. [Python time](https://docs.python.org/3/library/time.html), [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
 - Reserve time for everything after training (evaluation, inference, plots, zip), estimated from measured validation time times 1.5.
 - Compute the plan from the measurements: `units = min(max_useful, floor((BUDGET - elapsed - reserve) / unit_seconds))` for epochs, folds, seeds, or trials.
 - Log it, for example `Plan: 5 folds x 18 epochs, estimated 8.7 h, finishing at +10.9 h of 12 h`.

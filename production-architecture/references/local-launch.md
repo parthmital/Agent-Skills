@@ -2,6 +2,7 @@
 
 - Reuse the existing root command, runtime, and task runner. Support the platforms the project targets.
 - Consolidate launchers when it removes an actual maintenance burden. Avoid adding a runtime solely for orchestration.
+- For existing Compose projects, use `docker compose config --quiet` to check the resolved model and `docker compose up --wait` where the installed version supports it. Pair readiness with the project's health check. [Compose config](https://docs.docker.com/reference/cli/docker/compose/config/), [Compose up](https://docs.docker.com/reference/cli/docker/compose/up/).
 
 ## Choosing the Native Launcher Command
 

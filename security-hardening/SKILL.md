@@ -8,7 +8,7 @@ description: Audits and hardens the requested security surface. Use for security
 ## Process
 
 1. Scope the review to the requested components, risks, and trust boundaries. Include shared controls that influence them.
-2. Reuse applicable scanner results and threat models. For uncovered categories, use fitting tools: gitleaks for secrets, OSV or a native dependency audit, Semgrep for code, and Trivy, Checkov, or zizmor for infrastructure and CI. See [references/scanner-fixes.md](references/scanner-fixes.md).
+2. Reuse applicable scanner results and threat models. For uncovered categories, choose a defensive check from [references/defensive-tools.md](references/defensive-tools.md). See [references/scanner-fixes.md](references/scanner-fixes.md) for known scanner issues.
 3. Confirm findings against code and controls. Review relevant logic and authorisation manually. Record location, impact, severity, and CWE where useful.
 4. Fix authorised findings by severity. Test the defensive contract at the affected boundary and report behaviour changes.
 5. Recheck the finding and affected controls. Update security docs only when scope or an existing claim changes.

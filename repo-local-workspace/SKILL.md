@@ -45,6 +45,12 @@ repo/
 5. Treat downloads and clones as untrusted: one new folder each, read install scripts before running them, and run Python that reads them with `-I`.
 6. Update the index only for helpers added, moved, or removed. Promote a helper only when it is a maintained repository tool.
 
+## Workspace Tools
+
+- Use `git rev-parse --show-toplevel` to resolve the root, `git check-ignore -v` to verify exclusions, and `git ls-files` to detect already tracked paths. [Git command reference](https://git-scm.com/docs/git), [git check-ignore](https://git-scm.com/docs/git-check-ignore).
+- Use the project's lockfile and native installer. Use `uv sync --locked` in an existing uv project and `npm ci` for a clean install from the project's npm lockfile. Select the repo-local cache paths below before invoking either. [uv locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/), [npm ci](https://docs.npmjs.com/cli/v8/commands/npm-ci/).
+- Use `Get-FileHash -Algorithm SHA256` on PowerShell to fingerprint relevant inputs and check downloads against upstream-published digests where available. Use `git status --short --ignored` to confirm which local artefacts are ignored. Review installers and index entries per the process above. [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash), [Git command reference](https://git-scm.com/docs/git).
+
 ## Local Paths
 
 - Python: `python -m venv .venv`, then `.venv/bin/python -m pip install <pkg> --cache-dir .cache/pip` (Windows: `.venv/Scripts/python`).
