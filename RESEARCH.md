@@ -6,22 +6,37 @@ Last verified: 2026-12-15.
 ## Skill Authoring and Evaluation (2026-12-15)
 
 - **Brief.** Improve the repository's authoring workflow while preserving portable skills and scoped verification.
-- **Scope.** Reviewed Addy Osmani's authoring and contribution guidance, the Agent Skills specification and creator guides, and Anthropic and OpenAI guidance on skill design and evaluation.
-- **Findings.** Osmani's collection uses actionable workflows, targeted warnings about skipped steps, and evidence-backed exit criteria. Its contribution guide pairs positive and negative trigger cases with a behavioural case. [Skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md), [Contribution guide](https://github.com/addyosmani/agent-skills/blob/main/CONTRIBUTING.md).
-- **Findings.** The specification defines front matter and recommends loading supporting detail on demand. The creator guides and vendor examples use prompts to check routing and grade observed actions or artefacts against a baseline. [Agent Skills specification](https://agentskills.io/specification), [Creator practices](https://agentskills.io/skill-creation/best-practices), [Description optimisation](https://agentskills.io/skill-creation/optimizing-descriptions), [Output evaluation](https://agentskills.io/skill-creation/evaluating-skills), [Anthropic authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [OpenAI skill evaluations](https://developers.openai.com/blog/eval-skills).
-- **Decision.** Adapt these practices in [skill-improvement](skill-improvement/SKILL.md). Use targeted warnings and representative cases because the appropriate level of detail and evidence depends on the workflow. Reuse the existing structural validators and use live agent evaluations when routing or output quality needs measurement.
+- **Scope.** Reviewed Osmani's authoring and contribution guides, the Agent Skills specification and creator guides, and Anthropic and OpenAI guidance.
+- **Findings.** Osmani's collection uses actionable workflows, warnings about skipped steps, and evidence-backed exit criteria. [Skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md).
+- Osmani's contribution guide pairs positive and negative trigger cases with a behavioural case. [Contribution guide](https://github.com/addyosmani/agent-skills/blob/main/CONTRIBUTING.md).
+- The specification defines front matter. The creator guide recommends loading supporting detail on demand. [Agent Skills specification](https://agentskills.io/specification), [Creator practices](https://agentskills.io/skill-creation/best-practices).
+- Routing checks use representative prompts. [Description optimisation](https://agentskills.io/skill-creation/optimizing-descriptions).
+- Output evaluations grade observed actions or artefacts against a baseline. [Output evaluation](https://agentskills.io/skill-creation/evaluating-skills), [Anthropic authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [OpenAI skill evaluations](https://developers.openai.com/blog/eval-skills).
+- **Decision.** Adapt these practices in [skill-improvement](skill-improvement/SKILL.md).
+- Use targeted warnings and representative cases because the appropriate level of detail and evidence depends on the workflow.
+- Reuse the existing structural validators and use live agent evaluations when routing or output quality needs measurement.
 
 ## Mandatory Skill Compliance (2026-12-15)
 
-- Relying on skill descriptions alone and phrasing scope as "apply only the parts needed" caused agents to skip reading `SKILL.md` and skip mandatory rules such as commit formatting and verification gates.
-- [AGENTS.md](AGENTS.md) now separates target scoping from rule compliance: agents must read every applicable `SKILL.md` (and relevant references) before acting and follow all of its mandatory rules, formats, tool constraints, and verification checks for that scope.
+- Agents skipped full skill instructions, commit formatting, and verification gates when told to apply only the parts needed.
+- [AGENTS.md](AGENTS.md) requires agents to read each applicable `SKILL.md` and its relevant references before acting.
+- Agents must follow all mandatory rules, formats, tool constraints, and checks that apply to the scope.
 
 ## Deterministic Workflow Tools (2026-12-15)
 
-- Reviewed the 12 repository skills and their workflow references. Reused Git, native toolchains, configured linters, CI, and the repository's notebook and paper helpers wherever they already cover the task. Tool candidates and primary references live with the relevant workflows.
-- Selected jscpd for multi-language token-clone scans when the repository lacks a fitting scanner. Keep PMD CPD when it fits the existing stack or file formats. Check the pinned jscpd release before using near-miss flags or carrying across ignore configuration. [jscpd CLI](https://jscpd.dev/reference/cli), [v4 to v5 migration](https://jscpd.dev/project/migration), [PMD CPD](https://pmd.github.io/pmd/pmd_userdocs_cpd.html).
-- Tested the clone-scan example with jscpd 5.4.3 on Windows x64. The clean JavaScript fixture reported zero clones. Adding a copy produced exactly one clone at the expected file pair. [jscpd 5.4.3](https://github.com/kucherenko/jscpd/releases/tag/v5.4.3).
-- Reproducible checks depend on fixed inputs and settings. Browser snapshots also depend on browser, OS, and fonts. Vulnerability results depend on the advisory data, and load results depend on the runtime and workload. Use these checks as evidence for the relevant decisions. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots), [OSV-Scanner](https://google.github.io/osv-scanner/), [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
+- Reviewed the 12 repository skills and their workflow references.
+- Reused Git, native toolchains, configured linters, CI, and the repository's notebook and paper helpers wherever they already cover the task.
+- Tool candidates and primary references live with the relevant workflows.
+- Selected jscpd for multi-language token-clone scans when the repository lacks a fitting scanner.
+- Keep PMD CPD when it fits the existing stack or file formats.
+- Check the pinned jscpd release before using near-miss flags or carrying across ignore configuration. [jscpd CLI](https://jscpd.dev/reference/cli), [v4 to v5 migration](https://jscpd.dev/project/migration), [PMD CPD](https://pmd.github.io/pmd/pmd_userdocs_cpd.html).
+- Tested the clone-scan example with jscpd 5.4.3 on Windows x64.
+- The clean JavaScript fixture reported zero clones.
+- Adding a copy produced exactly one clone at the expected file pair. [jscpd 5.4.3](https://github.com/kucherenko/jscpd/releases/tag/v5.4.3).
+- Reproducible checks depend on fixed inputs and settings.
+- Browser snapshots also depend on browser, OS, and fonts.
+- Vulnerability results depend on the advisory data, and load results depend on the runtime and workload.
+- Use these checks as evidence for the relevant decisions. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots), [OSV-Scanner](https://google.github.io/osv-scanner/), [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
 
 ## Proportionate Workflows (2026-12-15)
 
@@ -30,13 +45,14 @@ Last verified: 2026-12-15.
 
 ## Global Harness Links (2026-11-27)
 
-- Windows tests with Antigravity App 2.35.2 and `agy` 1.4.7 found that folder discovery skipped skill junctions. A BOM-free `skills.json` pointing to the repository worked.
+- Antigravity App 2.35.2 and `agy` 1.4.7 skipped skill junctions on Windows. A BOM-free `skills.json` pointing to the repository worked.
 - Claude Code uses skill links and a global rules import. Codex and OpenCode use an `AGENTS.md` file link. Setup commands live in [Installation](README.md#installation).
 - Sources consulted: [Claude Code memory](https://code.claude.com/docs/en/memory), [Claude Code skills](https://code.claude.com/docs/en/skills), [OpenCode instructions](https://opencode.ai/docs/instructions/), [Antigravity skills](https://antigravity.google/docs/skills), and [Antigravity rules](https://antigravity.google/docs/rules).
 
 ## Kaggle Session Limits (2026-10-26)
 
-- Secondary evidence estimated 12 hours for CPU or GPU, 9 hours for TPU, and about 30 GPU hours weekly. Kaggle's primary documentation could not be opened in that review.
+- Secondary evidence estimated 12 hours for CPU or GPU, 9 hours for TPU, and about 30 GPU hours weekly.
+- Kaggle's primary documentation could not be opened in that review.
 - Treat the figures as dated. Use the current target limit when planning a run. [Clusy comparison](https://www.clusy.io/compare/colab-vs-kaggle), [kgz on PyPI](https://pypi.org/p/kgz).
 
 ## Testing and Tooling (2026-12-02)

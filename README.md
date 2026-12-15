@@ -5,7 +5,9 @@
 
 ## Use
 
-- Invoke a skill by name or let the harness select it. Read the applicable `SKILL.md` (and any relevant linked references) and follow all of its rules and checks for your scope, or ask for a full repository pass when needed.
+- Invoke a skill by name or let the harness select it.
+- Read the applicable `SKILL.md` and relevant linked references.
+- Follow all rules and checks for your scope. Ask for a full repository pass when needed.
 - Reuse passing checks when their relevant inputs still match. The [commit gate](git-commit-and-push/SKILL.md#verification-gate) applies this to staged changes.
 
 ## Installation
@@ -78,7 +80,9 @@ On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AG
 ### Verify the Links
 
 - List discovered skills in your harness. Confirm that the global rules resolve to this repository's `AGENTS.md`.
-- Remove stale links only after confirming they point to a removed skill in this repository. Use a link-only removal operation. Keep unrelated links and agent directories.
+- Remove stale links only after confirming they point to a removed skill in this repository.
+- Use a link-only removal operation.
+- Keep unrelated links and agent directories.
 
 ## Helpers
 

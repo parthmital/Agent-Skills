@@ -7,16 +7,20 @@ description: Creates, edits, validates, repairs, diffs, and merges notebooks. Us
 
 ## Runtime Selection
 
-- Identify the target from the request or the existing notebook. Apply Kaggle authoring, hardware, and budget rules to Kaggle targets. Default to Kaggle GPU T4 x2 only for new Kaggle GPU workloads without a specified accelerator.
+- Identify the target from the request or the existing notebook.
+- Apply Kaggle authoring, hardware, and budget rules to Kaggle targets.
+- Default to Kaggle GPU T4 x2 only for new Kaggle GPU workloads without a specified accelerator.
 
 ## Rules
 
-1. Keep local work to static inspection and editing. Skip local kernels, training, `nbconvert --execute`, and installs of notebook runtime dependencies. Claim successful execution, speed, or metrics only with evidence from the target runtime.
+1. Keep local work to static inspection and editing.
+   - Skip local kernels, training, `nbconvert --execute`, and installs of notebook runtime dependencies.
+   - Claim successful execution, speed, or metrics only with evidence from the target runtime.
 2. Never edit raw notebook JSON with text replacement. Use `nbformat` or `<doctor>`.
 3. Back up before mutating unless the file is clean in version control (`--backup` writes to `<repo>/.agent-local/backups/`).
 4. Preserve cell IDs, order, types, attachments, and unknown metadata unless the task or a fix requires a change.
    - Clear counts only when applying the output policy. Keep untouched outputs and metadata otherwise.
-   - A notebook downloaded from a Kaggle run has new cell IDs: when its sources match the committed copy, restore the committed IDs by position.
+   - Restore committed cell IDs by position when the downloaded Kaggle notebook has matching cell sources.
 5. For Kaggle runtime edits, verify affected cells in a fresh top-to-bottom Kaggle run with no state from earlier runs.
 6. Kaggle notebooks must be self-contained. Supply modules absent on Kaggle through a Kaggle utility script or dataset.
 7. For Kaggle, read from `/kaggle/input/` (read-only), and write every output to `/kaggle/working/`.
@@ -27,7 +31,11 @@ description: Creates, edits, validates, repairs, diffs, and merges notebooks. Us
 
 ## Kaggle Structure
 
-- First cell: markdown overview of goal, data sources, approach, model, hardware, estimated run time against the session limit, outputs and `/kaggle/working/` layout, and required Kaggle settings (accelerator, attached datasets, Internet if `pip install` is used).
+- Open with a Markdown overview.
+  - Summarise the goal, data sources, approach, and model.
+  - State hardware and estimated runtime against the session limit.
+  - Describe outputs and the `/kaggle/working/` layout.
+  - List the accelerator, attached datasets, and Internet requirement for `pip install`.
 - A markdown cell before every code cell: what it does, why, key choices, expected output. Update it when the code changes.
 - Numbered sections (setup, configuration, data, exploration, preprocessing, model, training, evaluation, visualisation, inference, export).
 - One configuration cell near the top for paths, seeds, hyperparameters, batch sizes, epochs.
@@ -41,16 +49,28 @@ description: Creates, edits, validates, repairs, diffs, and merges notebooks. Us
 
 1. Choose the path for the task:
    - **Small edit.** Locate the cell by ID or unique source. Preserve unrelated cells, outputs, settings, and metadata.
-   - **Repair or merge.** Inspect the defect. Keep each input version, merge by cell identity and meaning, and rebuild with `nbformat`. Use `repair --backup` when needed.
+   - **Repair or merge.** Inspect the defect.
+   - Keep each input version, merge by cell identity and meaning, and rebuild with `nbformat`.
+   - Use `repair --backup` when needed.
    - **New or runtime refactor.** Follow the target's established notebook conventions and apply [Kaggle Structure](#kaggle-structure) for Kaggle. Use `export-code` only when it improves cross-cell review.
-   - **Stuck run.** Use logs from the target runtime to locate the last stage that made progress. For Kaggle, follow [the diagnosis workflow](references/kaggle-authoring.md#diagnosing-a-run-that-looks-stuck). Fix the affected stage and shared causes.
-2. Clear stale or oversized outputs when needed. Preserve report outputs and widget state unless requested otherwise. Use `clean --backup` and add `--drop-widgets` only for widget cleanup.
-3. Verify changed notebooks with `validate`. Use `check-kaggle` for affected Kaggle runtime or authoring contracts. Use `diff` for cell identity and unchanged scope when needed.
+   - **Stuck run.** Use logs from the target runtime to locate the last stage that made progress. For Kaggle, follow [the diagnosis workflow](references/kaggle-authoring.md#diagnosing-a-run-that-looks-stuck).
+   - Fix the affected stage and shared causes.
+2. Clear stale or oversized outputs when needed.
+   - Preserve report outputs and widget state unless requested otherwise.
+   - Use `clean --backup` and add `--drop-widgets` only for widget cleanup.
+3. Verify changed notebooks with `validate`.
+   - Use `check-kaggle` for affected Kaggle runtime or authoring contracts.
+   - Use `diff` for cell identity and unchanged scope when needed.
 
 ## Notebook Tools
 
-- Use `<doctor> inspect` to locate cells and review saved outputs. Use nbformat for structural edits and validation, and nbdime for a notebook-aware diff or a Git merge view when the existing workflow needs one. Review conflict resolution and cell identities with `<doctor> diff`. [nbformat API](https://nbformat.readthedocs.io/en/latest/api.html), [nbdime](https://nbdime.readthedocs.io/en/latest/).
-- For an authorised Kaggle run, use the Kaggle CLI's `kernels status` to check execution and `kernels output` to retrieve logs and deliverables from the relevant run. Review the settings, logs, saved metrics, and output paths against the intended notebook. [Kaggle CLI notebook commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
+- Use `<doctor> inspect` to locate cells and review saved outputs.
+- Use nbformat for structural edits and validation.
+- Use nbdime for notebook diffs or Git merges when the workflow needs them.
+- Review conflict resolution and cell identities with `<doctor> diff`. [nbformat API](https://nbformat.readthedocs.io/en/latest/api.html), [nbdime](https://nbdime.readthedocs.io/en/latest/).
+- Check an authorised Kaggle run with `kernels status`.
+- Retrieve that run's logs and deliverables with `kernels output`.
+- Review the settings, logs, saved metrics, and output paths against the intended notebook. [Kaggle CLI notebook commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
 
 ## Verification
 

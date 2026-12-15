@@ -7,7 +7,8 @@ description: Writes and verifies repository documentation. Use to create, update
 
 ## When to Use
 
-- Creating, updating, or auditing `README.md` or any file in the map below, or the whole set. For an audit, report the findings, then fix them.
+- Creating, updating, or auditing `README.md` or any file in the map below, or the whole set.
+- For an audit, report the findings, then fix them.
 - Other skills that write a file in the map follow its template here. Their own steps decide the content.
 
 ## Documentation Map
@@ -28,11 +29,13 @@ description: Writes and verifies repository documentation. Use to create, update
 
 - After the H1, use `Purpose: <question>. Read when: <tasks>.` and `Last verified: YYYY-MM-DD.` Start the README with a one-paragraph overview instead.
 - Section names from [references/doc-templates.md](references/doc-templates.md), so agents can jump to an anchor. Omit sections with nothing to say.
-- Write what the code cannot tell quickly: rules, invariants, reasons, boundaries, gotchas, and exact commands. Never list what `ls`, a manifest, or a quick read of the code shows.
+- Write what the code cannot tell quickly: rules, invariants, reasons, boundaries, gotchas, and exact commands.
+- Never list what `ls`, a manifest, or a quick read of the code shows.
 - Use short bullets or tables with one fact per item. Repo-relative paths and commands in backticks, exactly as run.
 - One home per fact. Elsewhere, link to it (`ARCHITECTURE.md#module-map`). `README.md` ends with the index of the other docs.
 - Decisions inline as `<decision>: <reason>`. A researched decision links its `RESEARCH.md` section.
-- Keep each file under about 200 lines (README excepted when its depth needs more). Split a detailed topic into `docs/<topic>.md` and link it with a `Read when` line.
+- Keep each file under about 200 lines (README excepted when its depth needs more).
+- Split a detailed topic into `docs/<topic>.md` and link it with a `Read when` line.
 - Simple, formal Indian English.
 - ASCII only, including Mermaid: no em or en dashes, semicolons, smart quotes, emojis, or icons.
 - No marketing words (fast, scalable, secure, seamless, production-ready) unless a verified metric supports them.
@@ -43,16 +46,28 @@ description: Writes and verifies repository documentation. Use to create, update
 ## Process
 
 1. Identify the requested docs and affected sections. Reuse current facts and inspect the shortest authoritative source for each changed or unverified claim.
-2. Keep one home per fact using the [Documentation Map](#documentation-map). For moved or renamed sections, search for inbound paths and anchors before editing. Update the callers and remove obsolete content.
-3. Check changed commands, paths, and claims. Reuse run logs or CI for equivalent commands. Verify destructive or credential-dependent commands from source unless execution is authorised.
-4. Add screenshots when requested, needed to explain the UI, or replacing stale images. Use supported configurations and current captures. For a requested notebook walkthrough, read [references/notebook-walkthrough.md](references/notebook-walkthrough.md).
+2. Keep one home per fact using the [Documentation Map](#documentation-map).
+   - For moved or renamed sections, search for inbound paths and anchors before editing.
+   - Update the callers and remove obsolete content.
+3. Check changed commands, paths, and claims.
+   - Reuse run logs or CI for equivalent commands.
+   - Verify destructive or credential-dependent commands from source unless execution is authorised.
+4. Add screenshots when requested, needed to explain the UI, or replacing stale images.
+   - Use supported configurations and current captures.
+   - For a requested notebook walkthrough, read [references/notebook-walkthrough.md](references/notebook-walkthrough.md).
 5. Update the README documentation index only when the docs it links to change.
 
 ## Documentation Tools
 
-- **Inventory and trace.** Use `git ls-files`, `git grep`, and `git diff` to locate the source of a changed fact, duplicate commands, and inbound references to moved sections. Use the manifest, schema, help output, or matching test log as evidence for each claim. [Git command reference](https://git-scm.com/docs/git).
-- **Check links and text.** Use Lychee in offline mode for scoped local link checks, with anchor checking when applicable. Check external links against opened sources and record access failures. Use markdownlint for configured Markdown rules, Vale for configured prose rules, and the project's formatter such as Prettier for formatting. [Lychee](https://github.com/lycheeverse/lychee), [markdownlint](https://github.com/DavidAnson/markdownlint), [Vale](https://vale.sh/docs/), [Prettier CLI](https://prettier.io/docs/cli).
-- **Check runnable material.** Use the exact documented command in the intended environment when authorised. Use `frontend-design` for fresh UI captures and the notebook skill's `inspect` command to read saved notebook results. Review the explanation and figures against their source.
+- Use `git ls-files`, `git grep`, and `git diff` to trace facts, find duplicate commands, and locate inbound links. [Git command reference](https://git-scm.com/docs/git).
+- Use the manifest, schema, help output, or matching test log as evidence for each claim.
+- Check scoped local links and anchors in Lychee offline mode. [Lychee](https://github.com/lycheeverse/lychee).
+- Check external links against opened sources and record access failures.
+- Run configured Markdown rules with markdownlint and prose rules with Vale. [markdownlint](https://github.com/DavidAnson/markdownlint), [Vale](https://vale.sh/docs/).
+- Check formatting with the project's formatter. [Prettier CLI](https://prettier.io/docs/cli).
+- **Check runnable material.** Use the exact documented command in the intended environment when authorised.
+- Use `frontend-design` for fresh UI captures and the notebook skill's `inspect` command to read saved notebook results.
+- Review the explanation and figures against their source.
 
 ## Verification
 

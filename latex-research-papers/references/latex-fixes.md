@@ -5,8 +5,13 @@
 ## Submission Variants
 
 - Derive each requested or required variant from `main.tex`. Define `\Anonymised`, `\TitlePage`, or `\NoReferences` in its wrapper, then `\input{main}`. Guard variant content using `\ifdefined`.
-- In `main-anonymised.tex`, strip names, emails, affiliations, ORCIDs, PDF author metadata, and identifying links. Use "Anonymous" in the running head. Build `supplementary-anonymised.tex` when a separate supplement is required.
-- In `main-title-page.tex`, include the full title, authors in order, affiliations, abstract, and 3 to 5 keywords. Ask for any missing corresponding author name, institutional email, phone, or postal address. End the copy after the corresponding author with `\expandafter\endinput\fi`. End its wrapper with `\end{document}`.
+- In `main-anonymised.tex`, strip names, emails, affiliations, ORCIDs, PDF author metadata, and identifying links.
+- Use "Anonymous" in the running head.
+- Build `supplementary-anonymised.tex` when a separate supplement is required.
+- In `main-title-page.tex`, include the full title, authors in order, affiliations, abstract, and 3 to 5 keywords.
+- Ask for any missing corresponding author name, institutional email, phone, or postal address.
+- End the copy after the corresponding author with `\expandafter\endinput\fi`.
+- End its wrapper with `\end{document}`.
 - In `main-no-references.tex`, omit the reference list and keep citations resolved using the [bibliography recipe](#bibliography).
 - Link variants with `\externaldocument{main\Variant}` per the [links recipe](#links).
 
@@ -39,8 +44,9 @@
 - Floats: `[htbp]` right after the first-mentioning paragraph. Use `figure*` just before it.
 - `\usepackage[section]{placeins}` and `\FloatBarrier`, with `\topfraction` 0.9, `\textfraction` 0.07, `\floatpagefraction` 0.8.
 - If floats still drift: non-floating `minipage` environments that set `\@captype` and keep the class caption style, plus `\raggedbottom`.
-- **Two-column paper: several `table*` cited on one page land two pages later**: full-width floats queue first in, first out, so a later one cannot pass earlier ones, and one float page holds only two or three.
-  - Move a table whose numbers the body already states to the appendix, or shrink the others (`\scriptsize`, narrower columns), until the queue fits the next page.
+- **Two-column `table*` floats land two pages after citation.** Full-width floats queue in order, and only two or three fit per float page.
+  - Move tables whose numbers already appear in the text to the appendix.
+  - Or use `\scriptsize` or narrower columns until the floats fit the next page.
   - Moving a float's source earlier only shifts the drift to the floats before it.
   - Check: `check_paper.py` reports no float more than one page after its first mention.
 
@@ -67,11 +73,18 @@
   - Tectonic notes "Not writing `main.out`: it would be empty"**: the Elsevier sample line `\let\WriteBookmarks\relax` makes hyperref's XeTeX driver skip every outline entry.
   - Delete it.
   - Add `\hypersetup{bookmarksnumbered=true}`, `\pdfbookmark[1]{...}{...}` before `\maketitle` (title) and after each `\section*`, and `\apptocmd{\bibsection}{\pdfbookmark[1]{References}{references}}{}{}`.
-  - The CAS abstract is written verbatim to `\jobname.abs`, which drops a leading command (it prints `[1]Abstractabstract`), so put `\pdfbookmark[1]{Abstract}{abstract}` on the line just before `\begin{abstract}`, not inside it.
+  - CAS writes the abstract verbatim to `\jobname.abs` and drops a leading command, producing `[1]Abstractabstract`.
+  - Put `\pdfbookmark[1]{Abstract}{abstract}` immediately before `\begin{abstract}`.
   - Check: pypdf `reader.outline` titles and `get_destination_page_number`.
 - Harmless stderr: Fontconfig errors, invalid UTF-8 notes from upstream packages.
-- **Separate supplement (page limit)**: shared packages and macros in one `paper-preamble.tex` that both files `\input`, `\usepackage{xr-hyper}` before `hyperref`, `\externaldocument[S-]{supplementary\Variant}` in the manuscript and `[M-]{main\Variant}` in the supplement, and S-numbering there (`\renewcommand{\thetable}{S\arabic{table}}`, likewise section, figure, equation, algorithm).
+- **Separate supplement for a page limit.**
+  - Share packages and macros via `\input` of `paper-preamble.tex` in both files.
+  - Load `\usepackage{xr-hyper}` before `hyperref`.
+  - Use `\externaldocument[S-]{supplementary\Variant}` in the manuscript and `[M-]{main\Variant}` in the supplement.
+  - Number supplement sections, figures, tables, equations, and algorithms with S prefixes, e.g. `\renewcommand{\thetable}{S\arabic{table}}`.
   - `\cref{S-label}` works across files.
-  - Tectonic deletes `.aux` unless run with `--keep-intermediates`, and each pair must build manuscript, supplement, manuscript. hyperref's `Invalid page number (0)`, once per cross-file link, is harmless: the GoToR links use named destinations.
+  - Retain Tectonic `.aux` files with `--keep-intermediates`.
+  - Build each pair in manuscript, supplement, manuscript order.
+  - hyperref may print `Invalid page number (0)` once per cross-file link. GoToR links still use named destinations.
   - In a `onecolumn` supplement, `[!tp]` floats land above `\maketitle`, so place early algorithms and tables with `[H]`.
   - Check: `check_paper.py` on both files, and the page count of the manuscript and its anonymised copy (a shorter author footnote moves floats).

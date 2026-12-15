@@ -7,7 +7,11 @@
 - **`checkov: error: Invalid frameworks specified: docker_compose`**: checkov 3.3.30 has no Compose framework.
   - Drop it from `--framework`, and validate the Compose file with `docker compose config --quiet`.
   - Check: `checkov --framework dockerfile,github_actions --directory .` exits 0.
-- **checkov fails a Dockerfile on CKV_DOCKER_2 (HEALTHCHECK), CKV_DOCKER_3 (user created), or CKV_DOCKER_8 (last USER is root)**: the file does not state these itself, and a base image's default user does not count.
+- **Checkov flags missing or root defaults in a Dockerfile.**
+  - `CKV_DOCKER_2` checks `HEALTHCHECK`.
+  - `CKV_DOCKER_3` checks user creation.
+  - `CKV_DOCKER_8` checks whether the last `USER` is root.
+  - Declare the required settings explicitly. A base image's default user does not count.
   - Add `USER <non-root user>` in the final stage and a `HEALTHCHECK` instruction.
   - Check: the dockerfile summary shows `Failed checks: 0`.
 - **`ModuleNotFoundError: No module named 'checkov'` from `checkov.cmd` in a venv**: the `.cmd` launcher runs whichever `python` is first on PATH.
@@ -15,7 +19,9 @@
 
 ## `gitleaks`
 
-- **gitleaks-action on a pull request fails with `Resource not accessible by integration` (HTTP 403) on `/repos/<owner>/<repo>/pulls/<n>/commits`**: the job's `GITHUB_TOKEN` lacks `pull-requests: read`, and a top-level `contents: read` does not grant it.
+- **gitleaks-action on a pull request returns HTTP 403 on `/repos/<owner>/<repo>/pulls/<n>/commits`.**
+  - The response is `Resource not accessible by integration`.
+  - The job's `GITHUB_TOKEN` needs `pull-requests: read`. Top-level `contents: read` does not grant it.
   - Add `pull-requests: read` to that job's `permissions`. Push runs do not need it.
   - Check: the gitleaks step passes on a `pull_request` run.
 

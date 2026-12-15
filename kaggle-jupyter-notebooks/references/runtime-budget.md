@@ -7,10 +7,13 @@
 
 ## Plan Before Writing
 
-1. List the required scope: every stage, model, fold, and output the task needs. It all completes. Never cut, shorten, or skip any of it to fit the time.
+1. List the required scope: every stage, model, fold, and output the task needs. It all completes.
+   - Never cut, shorten, or skip any of it to fit the time.
 2. Estimate each stage: from stage durations in earlier runs' `logs/notebook.log`, otherwise from data size and known throughput for the model and hardware.
    - Multiply by 1.3 for uncertainty.
-3. Budget: `BUDGET = LIMIT - margin`, where `LIMIT` is 12 hours (9 on TPU) and the margin is the larger of 45 minutes and 10 percent of the limit.
+3. Set `BUDGET = LIMIT - margin`.
+   - Use `LIMIT` of 12 hours or 9 hours on TPU.
+   - Use a margin of 45 minutes or 10 percent of the limit, whichever is larger.
    - The margin absorbs installs, data loading variance, and slow sessions.
 4. The required scope's estimate exceeds the budget: split the work (below) before writing code.
 5. Add elastic work only if the task calls for it and evidence supports an improvement.
@@ -29,9 +32,14 @@
 
 ## Size It at Runtime
 
-- `RUN_START` must be the session start: if any cell, such as `pip install`, runs before the configuration cell, set `RUN_START = time.time()` in the first code cell and remove it from the logging helpers.
-- After the batch-size probe, time a short run (a few hundred steps or a small fraction of an epoch) and log seconds per step and per epoch.
-- Use `time.perf_counter()` for stage intervals. For asynchronous accelerator work, use framework timings or synchronise at the boundaries of the measured probe. Compare timings on the same runtime and workload. [Python time](https://docs.python.org/3/library/time.html), [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
+- Set `RUN_START` at session start.
+- If a cell runs before configuration, such as `pip install`, set `RUN_START = time.time()` in the first code cell.
+- Remove the duplicate assignment from logging helpers.
+- After the batch-size probe, time a few hundred steps or a small fraction of an epoch.
+- Log seconds per step and per epoch.
+- Use `time.perf_counter()` for stage intervals.
+- For asynchronous accelerator work, use framework timings or synchronise at the boundaries of the measured probe.
+- Compare timings on the same runtime and workload. [Python time](https://docs.python.org/3/library/time.html), [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
 - Reserve time for everything after training (evaluation, inference, plots, zip), estimated from measured validation time times 1.5.
 - Compute the plan from the measurements: `units = min(max_useful, floor((BUDGET - elapsed - reserve) / unit_seconds))` for epochs, folds, seeds, or trials.
 - Log it, for example `Plan: 5 folds x 18 epochs, estimated 8.7 h, finishing at +10.9 h of 12 h`.
@@ -44,9 +52,12 @@
 ## Splitting into Several Notebooks
 
 - Split along independent units: models, folds, seeds, experiments, or data shards.
-- Each notebook is complete on its own: it loads its inputs, does its work, evaluates it, saves metrics and plots, and ends with the zip cell, all within its own budget.
+- Keep each notebook within its own budget.
+- Load inputs, run and evaluate the workload, and save metrics and plots.
+- End with the zip cell.
 - Each notebook starts from original inputs.
-- A later notebook that combines results (an ensemble or final inference) reads earlier notebooks' final outputs only by attaching their saved versions as inputs in Kaggle (Add Input, Notebook Output), set up before the run, never by manual upload during it.
+- For ensembles or final inference, attach earlier final outputs via Kaggle's Add Input > Notebook Output.
+- Attach saved versions before the run. Avoid manual uploads during execution.
 - Never resume: no notebook continues another session's unfinished work or reloads checkpoints written to continue a run later.
 - Checkpoints within a session, such as the best weights for evaluation, are fine.
 - Name them in run order (`<project>-01-<part>.ipynb`, `<project>-02-<part>.ipynb`).

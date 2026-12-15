@@ -6,32 +6,41 @@
 
 - After imports, report GPU count, names, and VRAM per GPU, `os.cpu_count()`, total and available RAM, and free space in `/kaggle/working/`.
 - Detect hardware at runtime. Assert two GPUs only when T4 x2 is a requirement.
-- Use `nvidia-smi` on the Kaggle NVIDIA runtime to query device names, utilisation, and memory. Use the framework's device checks to verify which devices it can actually use. [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/index.html).
+- Use `nvidia-smi` on the Kaggle NVIDIA runtime to query device names, utilisation, and memory.
+- Use the framework's device checks to verify which devices it can actually use. [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/index.html).
 
 ## Use Both GPUs When Beneficial
 
-- PyTorch: DistributedDataParallel with one process per GPU, launched with `accelerate.notebook_launcher(train_fn, num_processes=2)` (only if the notebook has not touched CUDA yet, see "Prevent Deadlocks") or a `%%writefile` script run with `!torchrun --nproc_per_node=2 train.py`.
+- Use PyTorch DistributedDataParallel with one process per GPU.
+  - Use `accelerate.notebook_launcher(train_fn, num_processes=2)` only before the notebook touches CUDA. See [Prevent Deadlocks](#prevent-deadlocks).
+  - Alternatively, save a script with `%%writefile` and run `!torchrun --nproc_per_node=2 train.py`.
 - Use `nn.DataParallel` only as a fallback, because it is slower.
 - Hugging Face `Trainer` or `accelerate`: the same launchers.
 - TensorFlow or Keras: `tf.distribute.MirroredStrategy()`.
-- XGBoost, LightGBM, CatBoost, and cuML: GPU modes. When a model trains on one GPU, run two folds, seeds, or models at once, one per GPU.
+- XGBoost, LightGBM, CatBoost, and cuML: GPU modes.
+- When a model trains on one GPU, run two folds, seeds, or models at once, one per GPU.
 - Inference and embedding extraction: split the data across both GPUs.
 
 ## Batch and Memory Sizing
 
 - Find the largest batch size per GPU with a probe that catches out-of-memory errors, leaving about 10 percent headroom for fragmentation and evaluation.
 - Use gradient accumulation to reach the target effective batch size.
-- Use fp16 mixed precision with `torch.amp.autocast("cuda", dtype=torch.float16)` and a gradient scaler. T4 has fp16 tensor cores but no fast bf16, so never use bf16.
+- Use fp16 mixed precision with `torch.amp.autocast("cuda", dtype=torch.float16)` and a gradient scaler.
+- T4 has fp16 tensor cores but no fast bf16, so never use bf16.
 - Log peak memory per GPU with `torch.cuda.max_memory_allocated(device)` after the first steps and at the end of each epoch.
-- **`OutOfMemoryError` in a post-training cell (Grad-CAM, inference) with GBs "reserved but unallocated"**: the notebook process fragments memory and stacks every model on one GPU.
-  - Set `os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"` in the first cell before importing torch (workers too), spread models over both GPUs, and per item retry once after `gc.collect()` and `empty_cache()` outside the `except`, then skip with a warning.
-  - Grad-CAM: freeze weights, return `output.detach().requires_grad_()` from the forward hook and take `torch.autograd.grad(target, leaf)`, which gives identical maps without the encoder graph or weight gradients.
+- **Post-training `OutOfMemoryError` with GBs "reserved but unallocated".** The notebook can fragment memory and stack models on one GPU during Grad-CAM or inference.
+  - Set `os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"` in the first cell before importing torch, including in workers.
+  - Spread models across both GPUs.
+  - For each item, call `gc.collect()` and `empty_cache()` outside `except`, then retry once. Skip with a warning if it still fails.
+  - For Grad-CAM, freeze weights and return `output.detach().requires_grad_()` from the forward hook.
+  - Use `torch.autograd.grad(target, leaf)` to get identical maps without encoder graphs or weight gradients.
   - Check: compare maps with the full-backward version on CPU.
 
 ## Keep the GPUs Fed
 
 - `DataLoader`: `num_workers` from `os.cpu_count()` (divided between DDP processes), `pin_memory=True`, `persistent_workers=True`, and a suitable `prefetch_factor`, created once per run, not per epoch.
-- Cache decoded or preprocessed data in RAM only as a logged read-through cache backed by `/kaggle/input/` or saved files in `/kaggle/working/`, never as the sole copy.
+- Use RAM only as a logged read-through cache for decoded or preprocessed data.
+- Back it with `/kaggle/input/` or saved files in `/kaggle/working/`.
 - Move heavy augmentation to the GPU when the CPU is the bottleneck.
 - Set `torch.backends.cudnn.benchmark = True` for fixed input shapes, unless the user needs bitwise reproducibility. Use `channels_last` for CNNs.
 - Use `torch.compile` only when it saves more time than it takes to compile within the session.
@@ -39,10 +48,16 @@
 
 ## Monitor and Protect
 
-- Show per-GPU utilisation and memory each epoch, in the progress bar postfix or a log line, using `torch.cuda` memory functions or `nvidia-smi`. Investigate idle GPUs when they limit the task's required throughput.
+- Show per-GPU utilisation and memory each epoch, in the progress bar postfix or a log line, using `torch.cuda` memory functions or `nvidia-smi`.
+- Investigate idle GPUs when they limit the task's required throughput.
 - Report throughput in samples per second and time per epoch.
-- For PyTorch bottlenecks, use `torch.profiler` on a bounded sample of representative steps. Inspect operator time, device activity, and memory before altering batching or worker counts. [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
-- Persist intermediate stage artifacts (splits, preprocessed features, checkpoints in `weights/`, fold predictions in `predictions/`, metrics in `metrics/`) to `/kaggle/working/` between stages so every stage is inspectable and traceable without relying solely on RAM, and evaluate within the same session (never design a run to be resumed in a later session).
+- For PyTorch bottlenecks, use `torch.profiler` on a bounded sample of representative steps.
+- Inspect operator time, device activity, and memory before altering batching or worker counts. [PyTorch Profiler](https://docs.pytorch.org/docs/stable/profiler.html).
+- Save intermediates to `/kaggle/working/` between stages for inspection and traceability.
+  - Save splits and preprocessed features.
+  - Save checkpoints under `weights/`.
+  - Save fold predictions under `predictions/` and metrics under `metrics/`.
+- Complete evaluation in the same session. Avoid designs that rely on resuming in a later session.
 - Plan and enforce the session time budget per [runtime-budget.md](runtime-budget.md).
 - Seed data splits for reproducibility.
 
@@ -50,16 +65,22 @@
 
 - Saved runs show stdout and stderr. Widget progress bars and rich `display()` output need accompanying log lines.
 
-- **Never more than about 2 minutes without a log line** while the notebook works, and a line at the start and end of every stage that takes more than a few seconds, with its duration and key counts (cases found, rows, files, batch size chosen).
+- Log at least every two minutes while the notebook runs.
+- Log start and end times for stages lasting more than a few seconds.
+- Include duration and key counts such as cases, rows, files, and batch size.
 - Define `log`, `heartbeat` and `progress` (below) in the configuration cell and use them everywhere.
 - `progress` replaces bare `tqdm` for every loop that takes noticeable time: epochs, folds, file loading, preprocessing, inference, scoring and zipping.
 - Its bar still updates in an interactive session, and it adds log lines every tenth of the items, with elapsed time and ETA.
-- Wrap long calls that have no loop (model download or build, `torch.compile`, a big file read, `pip install`, a library `fit` with no callback) in `with heartbeat("..."):`.
-- Training logs one line per epoch (loss, main metric, learning rate, throughput, peak GPU memory, epoch time) and an intra-epoch status line at least every few minutes.
+- Wrap long calls without a loop in `with heartbeat("..."):`.
+- Examples include model download or build, `torch.compile`, large reads, `pip install`, and library `fit` calls without callbacks.
+- Log loss, main metric, learning rate, throughput, peak GPU memory, and duration each epoch.
+- Log progress at least every few minutes within an epoch.
 - Keras: `verbose=2` (one line per epoch, not a bar).
 - Hugging Face `Trainer`: `disable_tqdm=True` with `logging_steps`, so its `PrinterCallback` prints plain lines.
-- Under DDP, log only from rank 0. Rank 0 also includes every rank's status where it can, so a single stuck rank is visible.
-- Worker scripts (`torchrun`, one process per GPU, background jobs) log plain timestamped lines with `flush=True`, not tqdm bars, because bars in a redirected log turn into carriage-return noise.
+- Under DDP, log only from rank 0.
+- Rank 0 also includes every rank's status where it can, so a single stuck rank is visible.
+- Use plain timestamped lines with `flush=True` for `torchrun`, per-GPU processes, and background jobs.
+- Keep tqdm bars out of redirected logs to avoid carriage-return noise.
 - The notebook relays their lines and watches them (see "Watch Worker Processes").
 - Refresh training curves live each epoch, for example with an `IPython.display` display handle.
 - Everything logged also goes to `/kaggle/working/logs/`.
@@ -145,19 +166,25 @@ def progress(iterable, desc, total=None, log_fraction=0.1):
 
 ## Prevent Deadlocks
 
-- Fork can copy locks held by kernel, tqdm, CUDA, or OpenMP threads. A child can then hang on a lock it can never acquire.
+- Fork can copy locks held by kernel, tqdm, CUDA, or OpenMP threads.
+- A child can hang on a copied lock it cannot acquire.
 - Use the explicit start methods below. Python 3.14 changed its Linux default, but Kaggle can still default to fork.
 
 - **Process pools** (`ProcessPoolExecutor`, `multiprocessing.Pool`): pass `mp_context=multiprocessing.get_context("spawn")` (or use `get_context("spawn").Pool`).
-  - Spawned children are fresh interpreters, so the worker function must live in an importable module written with `%%writefile` (for example `src/lib.py`, with `src/` on `sys.path`), not in the notebook.
+  - Place spawn workers in an importable module written with `%%writefile`.
+  - For example, use `src/lib.py` with `src/` on `sys.path`.
   - Spawn children inherit the parent's `sys.path`.
   - Prefer `ProcessPoolExecutor`: if a worker is killed (for example out of memory), it raises `BrokenProcessPool`, while `multiprocessing.Pool` can wait forever.
-- Pool workers that only do CPU work should not call PyTorch, CUDA or thread-pool APIs (`torch.set_num_threads`, `torch.cuda.*`). joblib's default `loky` backend already starts fresh processes.
+- Keep PyTorch, CUDA, and thread-pool APIs out of CPU-only pool workers, including `torch.set_num_threads` and `torch.cuda.*`.
+- joblib's default `loky` backend already starts fresh processes.
 - **DataLoader**: create it once per run, with `persistent_workers=True` or one iterator spanning all epochs (for example `itertools.islice` per epoch).
   - Do not create it each epoch: every new iterator forks the workers again from a process with live CUDA and threads.
 - **`accelerate.notebook_launcher`** forks the kernel and refuses to start once CUDA has been initialised.
   - Do no CUDA work in the notebook before it, or launch a `%%writefile` script with `torchrun` instead.
-- **Timeouts on every wait**: `future.result(timeout=...)`, `process.wait(timeout=...)`, polling loops that also check `process.poll()`, and `dist.init_process_group(..., timeout=timedelta(minutes=30))`, so that a hung collective raises instead of blocking forever.
+- **Set a timeout on every wait.**
+  - Use `future.result(timeout=...)` and `process.wait(timeout=...)`.
+  - Set a polling deadline and check `process.poll()`.
+  - Use `dist.init_process_group(..., timeout=timedelta(minutes=30))` so hung collectives raise.
   - No bare `.join()` or `.wait()` on something that might never finish.
 - Collectives must be reached by every rank: no rank-dependent early `return`/`break` or rank-0-only evaluation that calls `all_reduce`/`barrier`.
 
@@ -165,10 +192,13 @@ def progress(iterable, desc, total=None, log_fraction=0.1):
 
 - When training runs in subprocesses (one per GPU or `torchrun` in the background), the notebook cell that waits for them must:
 
-- Relay new complete lines from each worker's log file as they arrive. Read in binary mode from a saved offset and keep a partial last line for the next poll.
+- Relay new complete lines from each worker's log file as they arrive.
+- Read in binary mode from a saved offset and keep a partial last line for the next poll.
 - Log one status line per worker every 5 minutes (job, step/total, loss, memory), even when the workers print nothing.
-- Warn with the tail of the worker's log when a worker's log or status file has not changed for a stall window (for example 30 minutes).
-- Check `process.poll()` on every loop. When a worker exits non-zero, stop the others and raise with the last 40 lines of its log, rather than waiting for the rest.
+- Warn if a worker log or status file stops updating for the stall window, such as 30 minutes.
+- Include the tail of its log in the warning.
+- Check `process.poll()` on every loop.
+- On a non-zero worker exit, stop the other workers and raise with the last 40 lines of its log.
 
 - Enable `faulthandler` at each worker's startup.
 - Re-arm `faulthandler.dump_traceback_later(STALL_SECONDS, repeat=True)` after each logged step and cancel it on exit.
@@ -181,13 +211,21 @@ def progress(iterable, desc, total=None, log_fraction=0.1):
 1. Find the last line in the log and the cell that printed it.
    - List the cells after it that write nothing to stdout (only bars, `display()` or files).
    - The run is somewhere in that stretch.
-2. Compare the time since that line with earlier runs (`logs/notebook.log` in downloaded outputs, or stage timings in the README) or with an estimate from data size.
+2. Compare the idle time with past runs or a data-size estimate.
+   - Use `logs/notebook.log` from downloaded outputs or stage timings in the README.
    - If it is far beyond, treat it as a hang, not as slowness.
 3. Diff the notebook against the last version that got past that point (`git log`/`git diff`).
    - Most hangs come from a recent change, such as models now built on the CPU or CUDA initialised earlier.
-4. Check the usual causes: fork after CUDA or threads (pools, DataLoaders, `notebook_launcher`), a collective not reached by every rank, a wait without a timeout on a dead subprocess, a polling loop that never checks the exit code, an out-of-memory-killed worker under `multiprocessing.Pool`, an `input()` or interactive prompt, a pip install waiting for a resolver.
-   - For a Python stall with no traceback, use `faulthandler.dump_traceback_later` when the target kernel supports it. Correlate stacks with stage logs and worker exits. [Python faulthandler](https://docs.python.org/3/library/faulthandler.html).
-5. Fix the root cause, and also add the logging above to every stage in the silent stretch, so the next run localises any remaining stall to one stage.
+4. Check common causes of stalls.
+   - Fork after CUDA or threads in pools, DataLoaders, or `notebook_launcher`.
+   - A collective that some ranks never reach.
+   - A dead subprocess with no wait timeout or polling without an exit-code check.
+   - An out-of-memory-killed worker under `multiprocessing.Pool`.
+   - `input()`, another interactive prompt, or a stalled pip resolver.
+   - For a Python stall with no traceback, use `faulthandler.dump_traceback_later` when the target kernel supports it.
+   - Correlate stacks with stage logs and worker exits. [Python faulthandler](https://docs.python.org/3/library/faulthandler.html).
+5. Fix the root cause.
+   - Add logging to each silent stage so the next run can pinpoint any remaining stall.
 6. Tell the user to stop the current session and rerun. Say whether the cause is proven by the log or inferred.
 
 ## Metrics and Plots
@@ -216,7 +254,9 @@ def progress(iterable, desc, total=None, log_fraction=0.1):
 
 ## Final Zip Cell
 
-- Run every stage after the expensive training or GPU work, and every metric, plot and export cell, inside a `guard(name)` context manager that logs the traceback, appends it to a `FAILURES` list written to the manifest, and continues: an uncaught exception in a late analysis cell otherwise ends the saved run before this cell, and its outputs are never zipped.
+- Wrap each stage after expensive training or GPU work in `guard(name)`.
+- Guard every metric, plot, and export cell.
+- Log the traceback, append it to `FAILURES` for the manifest, and continue to the output zip.
 
 - End with the zip cell below. Archive `/kaggle/working/` except caches and show a download link.
 - Tell the user in the preceding Markdown cell that saved runs expose the zip in the Output tab.

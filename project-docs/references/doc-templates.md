@@ -7,11 +7,16 @@
 
 - Follow the `project-docs` Process for depth.
 - Open with a paragraph on what the project is and whom it serves. Add a table of contents above four sections.
-- Use supported sections in this order: Screenshots, Quick Start, Features, Tech Stack, Structure, Prerequisites, Installation, Configuration, Environment Variables, Running, Scripts, API, Testing, Build, Deployment, Troubleshooting, Known Limitations, Contributing, Licence, Documentation.
+- Use applicable sections in this order.
+  1. Screenshots, Quick Start, Features, Tech Stack, Structure, Prerequisites.
+  2. Installation, Configuration, Environment Variables, Running, Scripts, API.
+  3. Testing, Build, Deployment, Troubleshooting, Known Limitations.
+  4. Contributing, Licence, Documentation.
 
 - Add screenshots where they explain the UI or replace stale documentation. Use supported viewport and theme combinations, relative paths, and descriptive alt text.
 - Reuse matching captures. Follow `frontend-design` when recording new ones.
-- Quick Start, near the top: the minimum verified steps. For each command, what it does, where to run it, the expected result, and common errors with fixes.
+- Quick Start, near the top: the minimum verified steps.
+- For each command, what it does, where to run it, the expected result, and common errors with fixes.
 - Tech Stack: name, version, purpose, and where it is used.
 - Environment Variables table: name, required or optional, purpose, format, safe example, default, security notes. Never real secrets.
 - API, only when endpoints exist, verified from code: method, route, purpose, auth, parameters, body, responses, status codes, one example request and response.
@@ -38,7 +43,8 @@ Last verified: YYYY-MM-DD.
 
 ## Conventions
 
-- Naming table from `naming-conventions` (kind, convention, example, exceptions), then rules the code follows that a linter does not enforce: error handling, file placement, test style.
+- Use the `naming-conventions` table for kind, convention, example, and exceptions.
+- Document rules linters cannot enforce, such as error handling, file placement, and test style.
 
 ## Gotchas
 

@@ -16,9 +16,13 @@ description: Defines and applies descriptive repository names using language and
 
 - Use the first applicable source below.
 
-1. External contracts: names a framework or tool requires (`page.tsx`, `Dockerfile`, `SKILL.md`, `__init__.py`, `pyproject.toml`), published APIs, URLs, database objects in production, and environment variables other systems read.
+1. Follow external contracts.
+   - Required framework and tool names include `page.tsx`, `Dockerfile`, `SKILL.md`, `__init__.py`, and `pyproject.toml`.
+   - External contracts also include published APIs, URLs, production database objects, and environment variables other systems read.
    - Keep them. Get approval and retain a compatibility path if requested.
-2. The language's official style and its linter: PEP 8 (ruff `N` rules), Effective Go, Rust RFC 430, the Java and Kotlin conventions, and the established TypeScript style (`@typescript-eslint/naming-convention`).
+2. Follow the language's official style and linter.
+   - Use Python PEP 8 and Ruff `N` rules, Effective Go, and Rust RFC 430 as applicable.
+   - Use Java and Kotlin conventions or the established TypeScript `@typescript-eslint/naming-convention` rule.
 3. The repository's recorded conventions in the `Conventions` section of its `AGENTS.md`.
 4. The defaults below.
 
@@ -54,11 +58,24 @@ description: Defines and applies descriptive repository names using language and
 
 ## Process
 
-1. Find conventions for the affected kinds in linter config, tracked paths, and nearby identifiers. Count patterns when an audit needs to resolve inconsistent usage.
-2. Choose names by [Precedence](#precedence). When establishing or changing a standard, record only affected kinds in the target repository's `AGENTS.md` `Conventions` section (format owned by `project-docs`), with every exception and its reason.
-3. For requested enforcement, use the repository's existing linter when one supports the language. Use ls-lint for paths, Ruff `N` rules for Python identifiers, `@typescript-eslint/naming-convention` for TypeScript identifiers, `golangci-lint` with a configured naming rule for Go, or Stylelint `selector-class-pattern` for CSS classes. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html), [Ruff](https://docs.astral.sh/ruff/rules/#pep8-naming-n), [typescript-eslint](https://typescript-eslint.io/rules/naming-convention/), [golangci-lint linters](https://golangci-lint.run/docs/linters/), [Stylelint rule](https://stylelint.io/user-guide/rules/selector-class-pattern/).
+1. Find conventions for the affected kinds in linter config, tracked paths, and nearby identifiers.
+   - Count patterns when an audit needs to resolve inconsistent usage.
+2. Choose names by [Precedence](#precedence).
+   - Record only affected name kinds in the target `AGENTS.md` `Conventions` section.
+   - Give reasons for exceptions. Follow the `project-docs` format.
+3. For requested enforcement, use the repository's existing linter when one supports the language.
+   - Use ls-lint for paths. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html).
+   - Use Ruff `N` rules for Python. [Ruff](https://docs.astral.sh/ruff/rules/#pep8-naming-n).
+   - Use `@typescript-eslint/naming-convention` for TypeScript. [typescript-eslint](https://typescript-eslint.io/rules/naming-convention/).
+   - Use a configured naming rule in `golangci-lint` for Go. [golangci-lint linters](https://golangci-lint.run/docs/linters/).
+   - Use Stylelint `selector-class-pattern` for CSS. [Stylelint rule](https://stylelint.io/user-guide/rules/selector-class-pattern/).
    - Add each to the repository's check command and CI.
-4. Rename only what breaks a convention or a semantic rule. Use `git mv` for tracked files, the TypeScript language service or clangd for symbol renames, and jscodeshift for repeated JS/TS AST edits where appropriate. Use `git grep` to check imports, config, scripts, CI, docs, links, and tests. Review public names and responsibility manually. [Git command reference](https://git-scm.com/docs/git), [VS Code TypeScript refactoring](https://code.visualstudio.com/docs/languages/typescript#_refactoring), [clangd rename](https://clangd.llvm.org/features#rename), [jscodeshift](https://github.com/facebook/jscodeshift).
+4. Rename only what breaks a convention or a semantic rule.
+   - Use `git mv` for tracked files.
+   - Use TypeScript language service or clangd for symbol renames.
+   - Use jscodeshift for repeated JS or TS AST edits where appropriate.
+   - Use `git grep` to check imports, config, scripts, CI, docs, links, and tests.
+   - Review public names and responsibility manually. [Git command reference](https://git-scm.com/docs/git), [VS Code TypeScript refactoring](https://code.visualstudio.com/docs/languages/typescript#_refactoring), [clangd rename](https://clangd.llvm.org/features#rename), [jscodeshift](https://github.com/facebook/jscodeshift).
    - For a case-only rename on Windows or macOS, go through a temporary name (`git mv a.py tmp.py`, then `git mv tmp.py A.py`).
 
 ## Examples

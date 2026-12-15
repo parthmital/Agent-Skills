@@ -18,7 +18,8 @@ description: Writes evidence-backed LaTeX resumes and LinkedIn copy. Use to crea
    - A bullet that needs an undocumented metric is written without it, and the reply says so.
 2. Before writing, list in-scope roles, projects, achievements, exact metrics, and technologies. Keep them all unless the user approves a cut.
 3. Bullet shape: what was built and the problem, how (engineering, analysis, architecture), documented result, then impact.
-   - Lead with a strong, specific verb (`Architected`, `Engineered`, `Implemented`, `Migrated`, `Trained`, `Benchmarked`, `Deployed`, `Quantised`, `Orchestrated`, `Consolidated`, `Automated`), no opener more than twice per document.
+   - Lead with a specific verb. Use each opener at most twice per document.
+   - Examples include `Architected`, `Engineered`, `Implemented`, `Migrated`, `Trained`, `Benchmarked`, `Deployed`, `Quantised`, `Orchestrated`, `Consolidated`, and `Automated`.
 4. No buzzwords (innovative, cutting-edge, seamless, revolutionary, passionate, scalable without a number), no bare technology lists, no em dashes or semicolons.
 5. A job description only guides which documented content and keywords to choose and order.
    - Never add a skill because it asks for it. List unsupported important keywords for the user instead.
@@ -40,34 +41,55 @@ description: Writes evidence-backed LaTeX resumes and LinkedIn copy. Use to crea
    - Never change the preamble, packages, geometry, margins, fonts, spacing, section order, macro definitions, or any ground-truth file.
    - About 200 characters (two printed lines) per bullet as a guide. Bullet counts follow depth and impact, most relevant first.
    - Each bullet bolds its single most impactful element with `\textbf{...}` (metric, outcome, or scale), never a bare technology name. `\&` instead of "and".
-   - No redundancy: Experience and Projects show depth, Coursework uses formal curriculum titles from `Education/`, and Technical Skills holds only keywords not shown elsewhere, job description matches first.
+   - Use Experience and Projects to show depth.
+   - Use formal curriculum titles from `Education/` for Coursework.
+   - Keep only keywords missing elsewhere in Technical Skills. Put job description matches first.
    - ATS-parseable: standard headings (`Education \& Certifications`, `Experience`, `Projects \& Research`, `Technical Skills`), `Month Year -- Month Year` dates, single column.
    - Escape `\%`, `\&`, `\_`, `\$`, `\#`, official tool spellings.
-3. For layout-affecting changes, fit to one page. Batch wording edits before compiling: cut filler and articles, shorten phrasing (`using` to `with`), merge related bullets of one role, trim bullets that spill a few words onto a new line, move secondary tools to Technical Skills and merge its categories.
+3. For layout-affecting changes, fit to one page.
+   - Batch wording edits before compiling.
+     - Cut fillers and articles. Shorten phrases, such as `using` to `with`.
+     - Merge related bullets within a role and trim bullets with short overflow lines.
+     - Move secondary tools to Technical Skills and merge its categories.
    - If it still does not fit, stop and ask what to cut, listing candidates.
-4. Compile: with `pdflatex` available, run `pdflatex -interaction=nonstopmode -output-directory .agent-local/tmp/resume-build Resume.tex` in the workspace, read `Output written on ... (N page` from the log, then delete the build folder.
+4. Compile with `pdflatex` if available.
+   - Run `pdflatex -interaction=nonstopmode -output-directory .agent-local/tmp/resume-build Resume.tex` in the workspace.
+   - Read `Output written on ... (N page` in the log.
+   - Delete the build folder after checking the log.
 
 ### LinkedIn
 
 1. Get the source, asking if none is given.
    - Read the README and relevant primary evidence for outcomes, methods, and limits. Stop when the requested claims are supported.
 2. Never copy resume bullets.
-   - Write one plain sentence on the problem and who it serves, then 3 to 6 bullets starting with `•`, each pairing what was achieved with how (method, architecture, key tools) and the exact documented evidence (metrics with their units and test set, papers with venue and status, adoption or feedback).
+   - Open with one plain sentence on the problem and who it serves.
+   - Write three to six `•` bullets that pair achievements with the method, architecture, or key tools.
+   - Include exact evidence such as metrics with units and test set, papers with venue and status, or adoption and feedback.
    - Cover every major piece of work in the source.
    - Do not simplify away technical detail or metrics: engineers read LinkedIn too.
    - A bullet may carry several related items.
-3. Count characters including spaces. Apply 500 characters for a project or 1,000 for an experience entry. For other formats, use the requested or verified field limit when applicable.
+3. Count characters including spaces.
+   - Apply 500 characters for a project or 1,000 for an experience entry.
+   - For other formats, use the requested or verified field limit when applicable.
    - Over the limit: compress, never drop a listed item.
-   - In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations.
+   - Cut filler and adjectives, then shorten phrases and merge related bullets.
+   - Fold technologies into the clauses they serve.
+   - Finally, use `&`, `~`, `→`, `+`, and common abbreviations.
    - Count the final text after each batch of edits.
 4. Reply with only the description in one code block.
-   - Add one short line after it only when something needs attention: a contradiction, an unsupported claim left out, or an item that could not fit.
+   - Add one short line only for a contradiction, an omitted unsupported claim, or an item that did not fit.
 
 ## Resume and LinkedIn Tools
 
-- **Source and scope.** Use `rg` for textual records and `pdftotext -layout` for text-based transcripts, certificates, or papers. Confirm exact figures, units, and dates on the source page when extraction shifts columns or text. Match requirements to documented evidence manually. [ripgrep](https://github.com/BurntSushi/ripgrep), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
-- **Resume.** Use `git diff -- Resume.tex` to inspect the editable macro arguments. Compile with the existing command, confirm the page count with `pdfinfo`, and inspect `pdftotext` output for reading order and missing text. Compare metrics and claims to their sources, and inspect the rendered page for fit. [Git diff](https://git-scm.com/docs/git-diff), [pdfinfo](https://manpages.debian.org/bookworm/poppler-utils/pdfinfo.1.en.html), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
-- **LinkedIn.** Use Python `len()` on the exact description to count Unicode code points, including bullet markers, spaces, and line breaks. Check the destination field's own counter when available. Review omissions and emphasis against the evidence list. [Python built-in functions](https://docs.python.org/3/library/functions.html#len).
+- **Source and scope.** Use `rg` for textual records and `pdftotext -layout` for text-based transcripts, certificates, or papers.
+- Confirm exact figures, units, and dates on the source page when extraction shifts columns or text.
+- Match requirements to documented evidence manually. [ripgrep](https://github.com/BurntSushi/ripgrep), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+- **Resume.** Use `git diff -- Resume.tex` to inspect the editable macro arguments.
+- Compile with the existing command, confirm the page count with `pdfinfo`, and inspect `pdftotext` output for reading order and missing text.
+- Compare metrics and claims to their sources, and inspect the rendered page for fit. [Git diff](https://git-scm.com/docs/git-diff), [pdfinfo](https://manpages.debian.org/bookworm/poppler-utils/pdfinfo.1.en.html), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+- **LinkedIn.** Use Python `len()` on the exact description to count Unicode code points, including bullet markers, spaces, and line breaks.
+- Check the destination field's own counter when available.
+- Review omissions and emphasis against the evidence list. [Python built-in functions](https://docs.python.org/3/library/functions.html#len).
 
 ## Verification
 
@@ -77,5 +99,7 @@ description: Writes evidence-backed LaTeX resumes and LinkedIn copy. Use to crea
   - Projects only from `Projects/Present/`.
   - Verb limit, one `\textbf{...}` per bullet, escaping, headings, and single column intact.
 - [ ] LinkedIn: trace claims to sources and check the final count against the applicable field limit.
-  - One opening sentence plus 3 to 6 `•` bullets that lead with outcomes, not a technology list or a copy of the resume bullets.
-- [ ] For a resume, report claims left without metrics, unsupported job description keywords, and issues outside the editable content. For LinkedIn, follow the delivery rule in its workflow.
+  - Use one opening sentence and three to six `•` bullets.
+  - Lead with outcomes. Avoid repeating resume bullets or listing technologies.
+- [ ] For a resume, report claims left without metrics, unsupported job description keywords, and issues outside the editable content.
+  - For LinkedIn, follow the delivery rule in its workflow.
