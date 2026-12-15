@@ -1,6 +1,6 @@
 ---
 name: project-docs
-description: Verifies changed facts and gives each fact one home. Use for writing, updating, or auditing README, AGENTS.md, architecture, database, design, security, research, contributing, changelog, screenshots, or notebook walkthroughs.
+description: Verifies changed facts and gives each fact one home. Use for writing, updating, or auditing documentation, README, AGENTS.md, architecture, database, design, security, research, contributing, changelog, screenshots, or notebook walkthroughs.
 ---
 
 # Project Docs

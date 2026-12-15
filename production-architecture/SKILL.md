@@ -1,6 +1,6 @@
 ---
 name: production-architecture
-description: Improves repository structure, module boundaries, deduplication, CI, E2E coverage, or native local launch. Use for re-architecture, modularisation, monorepos, god files, cycles, dead code, scaling, production readiness, and startup tooling. Apply only the requested workstream.
+description: Improves repository structure, module boundaries, deduplication, CI, E2E coverage, or native local launch. Use for re-architecture, modularisation, monorepos, god files, cycles, dead code, scaling, production readiness, and startup tooling. Apply the relevant rules only to the requested workstream.
 ---
 
 # Production Architecture

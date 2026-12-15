@@ -1,6 +1,6 @@
 interface:
   display_name: "Frontend Design"
   short_description: "Scoped UI design, subject-first references, and focused verification"
-  default_prompt: "Use $frontend-design for the requested UI. Start visual references with the subject, preserve supported platforms, and verify the affected states."
+  default_prompt: "Use $frontend-design for the requested UI task. Read the affected control and copy references, preserve supported platforms, and verify the changed states."
 policy:
   allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Designs and verifies scoped user-facing UI for its supported platforms. Use for websites, apps, launchers, games, dashboards, components, visual design, layout, navigation, keyboard access, tooltips, copy, motion, accessibility, and screenshots. Researches the product, subject, or brand first when visual direction is in scope.
+description: Designs, edits, and verifies user-facing UI for its supported platforms. Use for any UI change, styling, websites, apps, launchers, games, dashboards, components, visual design, layout, navigation, keyboard access, tooltips, copy, motion, accessibility, and screenshots. Researches the product, subject, or brand first when visual direction is in scope.
 ---
 
 # Frontend Design

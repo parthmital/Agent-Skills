@@ -50,7 +50,7 @@
   - Add `-X utf8`, or call `sys.stdout.reconfigure(encoding="utf-8")` in the script.
   - Check: the script prints non-ASCII text.
 - **A bash heredoc fails with `unexpected EOF while looking for matching`, or text sent through it loses backslashes: `re.error: bad escape \c`, `unicodeescape ... truncated \uXXXX`, a LaTeX `\fi` arriving as a form feed (`\x0c`), a regex matching nothing, or a JSON payload failing with `Invalid \escape`**: some Bash-based agent shell tools on Windows turn `\\` into `\` even inside `<<'EOF'`.
-  - The rule lives in `AGENTS.md` (Implementation), which loads every session: write payloads to a file with the harness's file-writing tool and edit with its file-editing tool.
+  - The rule lives in `AGENTS.md` (Work), which loads every session: write payloads to a file with the harness's file-writing tool and edit with its file-editing tool.
   - Check: a heredoc of `a\\b` prints `a\b`.
   - Likewise some agent edit tools decode a `\uXXXX` escape in their strings, so inserting one reports "old_string and new_string are exactly the same": replace the character from a script file instead.
   - Check: `grep -n 'u2013' <file>` shows the escape.

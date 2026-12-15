@@ -2,6 +2,11 @@
 
 - Dated evidence for decisions that may need revisiting. Current instructions live in [AGENTS.md](AGENTS.md) and the skills.
 
+## Mandatory Skill Compliance (2026-12-15)
+
+- Relying on skill descriptions alone and phrasing scope as "apply only the parts needed" caused agents to skip reading `SKILL.md` and skip mandatory rules such as commit formatting and verification gates.
+- [AGENTS.md](AGENTS.md) now separates target scoping from rule compliance: agents must read every applicable `SKILL.md` (and relevant references) before acting and follow all of its mandatory rules, formats, tool constraints, and verification checks for that scope.
+
 ## Deterministic Workflow Tools (2026-12-15)
 
 - Reviewed the 12 repository skills and their workflow references. Reused Git, native toolchains, configured linters, CI, and the repository's notebook and paper helpers wherever they already cover the task. Tool candidates and primary references live with the relevant workflows.

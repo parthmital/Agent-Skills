@@ -3,10 +3,15 @@
 ## Scope
 
 - Follow safety and approval requirements, the user's constraints, then repository rules and applicable skills.
-- Use skill descriptions to select relevant instructions. Apply only the parts needed for the requested outcome.
-- Run the full applicable workflow only when asked. Even then, respect the target surface, supported platforms, and existing constraints.
+- Limit work to the requested targets or workstreams and reuse matching checks, rather than auditing unrelated surfaces.
 - Fix blockers in scope and protect affected contracts. Report material issues outside scope.
 - Ask when missing information affects correctness or before unrequested irreversible or outward-facing actions.
+
+## Skills
+
+- Before acting on any task or sub-task, check the available skill descriptions, read `SKILL.md` (plus any relevant linked `references/`) for every skill that plausibly applies, and follow all of its mandatory rules, formats, tool constraints, and verification checks for the task's scope.
+- Treat small edits, routine tasks, and follow-up actions like committing or updating docs as full triggers for their matching skills. When several skills apply, follow all of them.
+- Scoping means limiting which targets or workstreams you change, never skipping an applicable skill's rules, formats, safety checks, or verification gate. Run an end-to-end pass across the wider repository only when asked.
 
 ## Reuse
 
@@ -29,7 +34,7 @@
 
 - Verify affected behaviour, contracts, and failure paths with the least costly sufficient evidence.
 - Make new or changed tests falsifiable. Prefer real boundaries and strong assertions.
-- Run the applicable gate in `git-commit-and-push` before a commit. Verify notebooks on their target runtime.
+- Follow `git-commit-and-push` for every commit or push (scope, message format, secret scan, and verification gate). Verify notebooks on their target runtime.
 - Read `git diff --ignore-cr-at-eol --stat` before reviewing changes. Ignore line-ending-only diffs.
 
 ## Communication

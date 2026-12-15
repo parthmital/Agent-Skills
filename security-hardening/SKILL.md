@@ -1,6 +1,6 @@
 ---
 name: security-hardening
-description: Audits and hardens the requested security surface. Use for security reviews, vulnerability or secret scans, dependency audits, threat models, OWASP checks, and defensive fixes across code, infrastructure, CI, history, or LLM features.
+description: Audits, reviews, and hardens the requested security surface. Use for security reviews, vulnerability or secret scans, dependency audits, threat models, OWASP checks, and defensive fixes across code, auth, infrastructure, CI, history, or LLM features.
 ---
 
 # Security Hardening

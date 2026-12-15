@@ -5,7 +5,7 @@
 
 ## Use
 
-- Invoke a skill by name or let the harness select it. Use the portions needed for the task. Ask for a full pass when you want the whole applicable workflow.
+- Invoke a skill by name or let the harness select it. Read the applicable `SKILL.md` (and any relevant linked references) and follow all of its rules and checks for your scope, or ask for a full repository pass when needed.
 - Reuse passing checks when their relevant inputs still match. The [commit gate](git-commit-and-push/SKILL.md#verification-gate) applies this to staged changes.
 
 ## Installation
