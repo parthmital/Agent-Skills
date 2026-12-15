@@ -1,6 +1,6 @@
 interface:
   display_name: "Git Commit and Push"
   short_description: "Reuse valid checks, verify the staged scope, and commit"
-  default_prompt: "Use $git-commit-and-push to stage scoped changes, run the verification gate and secret scan, commit in the required format, and push when requested."
+  default_prompt: "Use $git-commit-and-push to carry out the requested Git operation and report its verification."
 policy:
   allow_implicit_invocation: true

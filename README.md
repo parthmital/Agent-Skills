@@ -103,6 +103,4 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 
 ## Maintain Skills
 
-- Keep the skill name equal to its folder name. Keep triggers in front matter and task instructions in the body.
-- Link support files only where they are needed. Use `agents/openai.yaml` for harness metadata.
-- Follow [skill-improvement](skill-improvement/SKILL.md) for corrections and [repo-local-workspace](repo-local-workspace/SKILL.md) for tools and artefacts.
+- Follow [skill-improvement](skill-improvement/SKILL.md) to write, revise, or evaluate a skill and [repo-local-workspace](repo-local-workspace/SKILL.md) for tools and artefacts.

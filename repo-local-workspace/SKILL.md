@@ -1,6 +1,6 @@
 ---
 name: repo-local-workspace
-description: Keeps everything a task creates or needs (dependencies, environments, caches, browser binaries, helper scripts, logs, outputs, downloads, temp files) in Git-ignored folders inside the target repository, and commits helper scripts used repeatedly to the repository's `scripts/` folder. Use before installing packages, running package managers or Python helpers, writing helper scripts, saving logs or outputs, downloading tools, using Playwright or browser tooling, converting documents, cloning reference code, or any step that could write outside the repository.
+description: Keeps tooling and task artefacts inside the target repository. Use before installing or running dependency tools, running Python or browser tooling, writing helper scripts, saving logs or outputs, downloading or cloning references, converting documents, or taking another step that may write outside the repository.
 ---
 
 # Repo Local Workspace
@@ -34,13 +34,13 @@ repo/
 
 ## Process
 
-1. Find the repository root. Check ignore rules only for paths needed by this task. Add missing exclusions for generated files when needed.
+1. Find the target repository root. Identify which dependencies, caches, temp files, logs, and outputs the task will create. Check ignore rules for those paths before tool execution and add missing exclusions for generated files when needed.
 2. Reuse a healthy repo-local environment (`.venv`, `venv`, or project-managed).
    - Create one only if none exists, with the repository's declared toolchain (`pyproject.toml`, `requirements.txt`, `uv.lock`, `Pipfile`, `poetry.lock`, `package.json` and its lockfile).
 3. Before writing a helper script, check `.agent-local/README.md` and `scripts/`.
    - Extend an existing script rather than adding a near-duplicate.
    - Write script logic, data transforms, and multi-stage intermediate outputs to inspectable files in `.agent-local/scripts/` (or `scripts/`) and `.agent-local/output/<task>/` instead of running inline `-c`, `-e`, or REPL code or holding task state only in conversation memory, and save run logs to `.agent-local/logs/`.
-4. Run every tool with repo-local cache, install, and temp paths (Local Paths below).
+4. Run each tool with the repo-local cache, install, and temp paths it uses. See [Local Paths](#local-paths) for tool-specific settings.
    - Set `TMPDIR`, `TMP`, and `TEMP` to the absolute path of `.agent-local/tmp` for tools that spawn temp files.
 5. Treat downloads and clones as untrusted: one new folder each, read install scripts before running them, and run Python that reads them with `-I`.
 6. Update the index only for helpers added, moved, or removed. Promote a helper only when it is a maintained repository tool.
@@ -89,7 +89,7 @@ repo/
 
 ## Verification
 
-- [ ] `.venv/`, `.cache/`, `.agent-local/` ignored and not staged.
+- [ ] Confirm task paths under `.venv/`, `.cache/`, or `.agent-local/` are ignored and absent from the index. Check where the tool actually wrote new files.
 - [ ] Only disposable `tmp/` files, superseded outputs, and large easily refetched downloads deleted. Reusable scripts, logs, and outputs kept.
 - [ ] Index updated, and created or updated scripts, logs, and outputs reported.
 - [ ] Helpers used repeatedly are in tracked `scripts/` and indexed in the README. One-off helpers stay in `.agent-local/scripts/`.

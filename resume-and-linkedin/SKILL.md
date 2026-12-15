@@ -1,6 +1,6 @@
 ---
 name: resume-and-linkedin
-description: Writes, updates, or tailors a single-page LaTeX resume from ground-truth documentation with ATS keyword coverage, and turns project or role write-ups into human-first LinkedIn descriptions (projects at most 500 characters, experience at most 1,000) that lead with impact, both with no invented claims. Use when the user asks to write, update, rewrite, tighten, or tailor a resume or CV, rewrite resume bullets, fit a resume on one page, tailor it to a job description, set up a resume workspace, or write a LinkedIn project or experience description, summary, or post. Not for cover letters.
+description: Writes evidence-backed LaTeX resumes and LinkedIn copy. Use to create or tailor a resume or CV, improve bullets, fit a resume on one page, set up a resume workspace, or adapt a source write-up into a LinkedIn project, experience entry, summary, or post.
 ---
 
 # Resume and LinkedIn
@@ -8,7 +8,7 @@ description: Writes, updates, or tailors a single-page LaTeX resume from ground-
 ## When to Use
 
 - Output **Resume**: writing, tailoring, or tightening a resume or its bullets.
-- Output **LinkedIn**: converting a README or project write-up into a LinkedIn project description.
+- Output **LinkedIn**: adapting a source write-up to the requested LinkedIn format. Use the project and experience limits only for those fields.
 - Not for cover letters, or for READMEs (`project-docs`).
 
 ## Shared Rules
@@ -56,7 +56,7 @@ description: Writes, updates, or tailors a single-page LaTeX resume from ground-
    - Cover every major piece of work in the source.
    - Do not simplify away technical detail or metrics: engineers read LinkedIn too.
    - A bullet may carry several related items.
-3. Count characters including spaces. Limits: 500 for a project, 1,000 for an experience entry.
+3. Count characters including spaces. Apply 500 characters for a project or 1,000 for an experience entry. For other formats, use the requested or verified field limit when applicable.
    - Over the limit: compress, never drop a listed item.
    - In order: cut filler and adjectives, shorten phrasing, merge related bullets, fold technologies into the clause they serve, use `&`, `~`, `→`, `+`, and common abbreviations.
    - Count the final text after each batch of edits.
@@ -76,6 +76,6 @@ description: Writes, updates, or tailors a single-page LaTeX resume from ground-
   - One page verified by compiling, or reported unverified with the sections that grew.
   - Projects only from `Projects/Present/`.
   - Verb limit, one `\textbf{...}` per bullet, escaping, headings, and single column intact.
-- [ ] LinkedIn: claims traced to relevant sources, at most 500 (project) or 1,000 (experience) characters, counted.
+- [ ] LinkedIn: trace claims to sources and check the final count against the applicable field limit.
   - One opening sentence plus 3 to 6 `•` bullets that lead with outcomes, not a technology list or a copy of the resume bullets.
-- [ ] Final reply lists claims left without metrics, unsupported job description keywords, and anything outside editable content (reported, not fixed).
+- [ ] For a resume, report claims left without metrics, unsupported job description keywords, and issues outside the editable content. For LinkedIn, follow the delivery rule in its workflow.

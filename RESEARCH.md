@@ -1,6 +1,15 @@
 # Research
 
-- Dated evidence for decisions that may need revisiting. Current instructions live in [AGENTS.md](AGENTS.md) and the skills.
+Purpose: Record evidence behind decisions that may need revisiting. Read when: Revisiting a repository convention or tool choice.
+Last verified: 2026-12-15.
+
+## Skill Authoring and Evaluation (2026-12-15)
+
+- **Brief.** Improve the repository's authoring workflow while preserving portable skills and scoped verification.
+- **Scope.** Reviewed Addy Osmani's authoring and contribution guidance, the Agent Skills specification and creator guides, and Anthropic and OpenAI guidance on skill design and evaluation.
+- **Findings.** Osmani's collection uses actionable workflows, targeted warnings about skipped steps, and evidence-backed exit criteria. Its contribution guide pairs positive and negative trigger cases with a behavioural case. [Skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md), [Contribution guide](https://github.com/addyosmani/agent-skills/blob/main/CONTRIBUTING.md).
+- **Findings.** The specification defines front matter and recommends loading supporting detail on demand. The creator guides and vendor examples use prompts to check routing and grade observed actions or artefacts against a baseline. [Agent Skills specification](https://agentskills.io/specification), [Creator practices](https://agentskills.io/skill-creation/best-practices), [Description optimisation](https://agentskills.io/skill-creation/optimizing-descriptions), [Output evaluation](https://agentskills.io/skill-creation/evaluating-skills), [Anthropic authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [OpenAI skill evaluations](https://developers.openai.com/blog/eval-skills).
+- **Decision.** Adapt these practices in [skill-improvement](skill-improvement/SKILL.md). Use targeted warnings and representative cases because the appropriate level of detail and evidence depends on the workflow. Reuse the existing structural validators and use live agent evaluations when routing or output quality needs measurement.
 
 ## Mandatory Skill Compliance (2026-12-15)
 

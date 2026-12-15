@@ -1,6 +1,6 @@
 ---
 name: production-architecture
-description: Improves repository structure, module boundaries, deduplication, CI, E2E coverage, or native local launch. Use for re-architecture, modularisation, monorepos, god files, cycles, dead code, scaling, production readiness, and startup tooling. Apply the relevant rules only to the requested workstream.
+description: Improves software structure and operational workflows. Use for modularisation, dependency cycles, dead code, deduplication, monorepo structure, startup tooling, CI, end-to-end tests, production readiness, or measured scaling work.
 ---
 
 # Production Architecture
@@ -8,7 +8,7 @@ description: Improves repository structure, module boundaries, deduplication, CI
 ## Process
 
 1. Select the affected workstream: structure, deduplication, local launch, CI, tests, or scaling. Inspect shared boundaries it can affect.
-2. Use the repository's existing tools and reports. For gaps in the requested workstream, choose a check from [references/workstream-tools.md](references/workstream-tools.md).
+2. Identify the boundary or behaviour the change must preserve and the evidence that would show success. Reuse existing tools and reports. For evidence gaps, choose a check from [references/workstream-tools.md](references/workstream-tools.md).
 3. Change only the relevant modules, operational paths, or checks. Keep the stack and public contracts unless the user approves a change.
 4. Validate affected boundaries and workflows. Reuse checks for unchanged inputs across phases.
 5. Update architecture notes or commands when the change makes them stale.
@@ -33,7 +33,7 @@ description: Improves repository structure, module boundaries, deduplication, CI
 - Thin entry points with side effects (IO, network, time, env, globals) behind interfaces at the edges.
 - Name per `naming-conventions`: no `utils`, `helpers`, `common`, or `misc` drawers, naming shared code by responsibility.
 - Organise feature-first, domain-first, layer-first, or as packages, matching how changes flow.
-- Split into services only on evidence (independent scaling, ownership, fault isolation) while keeping modules extractable.
+- Keep modules extractable so services can be split when justified by the scale criteria below.
 
 ## Production Readiness, E2E Testing, and Scale
 
@@ -52,6 +52,6 @@ description: Improves repository structure, module boundaries, deduplication, CI
 
 ## Verification
 
-- [ ] Requested workstream verified. Relevant contracts and shared boundaries still hold.
-- [ ] Changed startup paths work in the supported environments. Check fresh and repeat runs if provisioning or teardown changed.
-- [ ] CI and architecture docs reflect changes where affected.
+- [ ] Record the focused check for the affected boundary, such as passing import rules, contract tests, clone comparisons, or measurements on the same workload.
+- [ ] For startup changes, verify readiness and the affected lifecycle paths. Check fresh and repeat runs if provisioning or teardown changed.
+- [ ] Check affected CI configuration and architecture notes against the resulting workflow.

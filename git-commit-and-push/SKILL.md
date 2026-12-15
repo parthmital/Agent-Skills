@@ -1,6 +1,6 @@
 ---
 name: git-commit-and-push
-description: Creates scoped Git commits, verifies messages and staged changes, checks ignore hygiene, and pushes. Reuses passing checks for unchanged inputs. Use for any commit, stage, amend, push, .gitignore update, or commit message task.
+description: Prepares scoped Git changes and verifies commits and pushes. Use when asked to stage, commit, amend, push, draft or check a commit message, or change .gitignore.
 ---
 
 # Git Commit and Push
@@ -29,11 +29,10 @@ Imperative subject summarising the whole commit
 ## Process
 
 1. **Message-only requests.** Read the relevant diff or log and apply [Message Format](#message-format). Stop after the requested draft or review.
-2. **Inspect and stage.** Read `git status --short` and the relevant diff. Keep one logical change per commit and stage only authorised paths. Apply [Ignore Hygiene](#ignore-hygiene) if needed.
-3. **Apply [Verification Gate](#verification-gate)** to the staged content. Cover `git diff --cached --check` and a staged secret scan (`gitleaks git --staged` or a focused review). Unstage any secret.
-4. If verification requires a fix, update the staged content and rerun only affected checks.
-5. **Commit.** Write the message in [Message Format](#message-format) using `git commit -F <file>` or stdin (`git commit -F -`), never a single-line `-m` summary. Verify the committed subject and body with `git log -1 --format=%B`.
-6. **Push.** Push unless the user requests a local commit. Check branch and upstream first. Use `git push -u <remote> <branch>` only when the destination is clear. Report divergence or ambiguity. Verify final status.
+2. **Ignore rules or staging.** Read `git status --short` and the relevant diff. Apply [Ignore Hygiene](#ignore-hygiene) when needed. Stage only authorised paths and inspect `git diff --cached`. For an ignore-only or stage-only request, stop after verifying that change.
+3. **New commits or amends.** Apply the [Verification Gate](#verification-gate) to the proposed commit. Check whitespace with `git diff --cached --check` and scan the staged diff for secrets (`gitleaks git --staged` or a focused review). For an amend, include changes already in the commit being replaced. Unstage any secret and rerun checks affected by corrections.
+4. **Commit.** Keep one logical change per commit. Write the message in [Message Format](#message-format) using `git commit -F <file>` or stdin (`git commit -F -`). Verify the committed subject and body with `git log -1 --format=%B`.
+5. **Push.** For a push-only request, start here and inspect the outgoing commits. Push after a commit unless the user requests a local commit. Check branch and upstream first. Use `git push -u <remote> <branch>` only when the destination is clear. Report divergence or ambiguity. Verify branch status and the destination after pushing.
 
 ## Workflow Tools
 
@@ -83,6 +82,6 @@ Reject expired tokens in session middleware
 
 ## Verification
 
-- [ ] Staged scope matches one logical change with ignore hygiene applied.
-- [ ] Staged diff passed `git diff --cached --check`, staged secret scan, and applicable Verification Gate checks (fresh and reused evidence reported).
-- [ ] Committed message matches [Message Format](#message-format) via `git log -1 --format=%B` with no AI attribution, and final branch status verified after any push.
+- [ ] For staging or ignore edits, the staged paths or ignore matches reflect the requested scope.
+- [ ] For a commit or amend, record the proposed snapshot, whitespace and secret checks, and fresh or reused gate evidence. Verify the committed message against [Message Format](#message-format).
+- [ ] For a push, confirm the remote, branch, and outgoing commit IDs, then verify the branch status after the push.

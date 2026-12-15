@@ -1,6 +1,6 @@
 ---
 name: project-docs
-description: Verifies changed facts and gives each fact one home. Use for writing, updating, or auditing documentation, README, AGENTS.md, architecture, database, design, security, research, contributing, changelog, screenshots, or notebook walkthroughs.
+description: Writes and verifies repository documentation. Use to create, update, or audit a README, AGENTS.md, architecture, database, design, security, research, contributing or release docs, or a notebook walkthrough.
 ---
 
 # Project Docs
@@ -43,7 +43,7 @@ description: Verifies changed facts and gives each fact one home. Use for writin
 ## Process
 
 1. Identify the requested docs and affected sections. Reuse current facts and inspect the shortest authoritative source for each changed or unverified claim.
-2. Keep one home per fact using the [Documentation Map](#documentation-map). Remove obsolete content and update inbound links when moving sections.
+2. Keep one home per fact using the [Documentation Map](#documentation-map). For moved or renamed sections, search for inbound paths and anchors before editing. Update the callers and remove obsolete content.
 3. Check changed commands, paths, and claims. Reuse run logs or CI for equivalent commands. Verify destructive or credential-dependent commands from source unless execution is authorised.
 4. Add screenshots when requested, needed to explain the UI, or replacing stale images. Use supported configurations and current captures. For a requested notebook walkthrough, read [references/notebook-walkthrough.md](references/notebook-walkthrough.md).
 5. Update the README documentation index only when the docs it links to change.
@@ -56,6 +56,6 @@ description: Verifies changed facts and gives each fact one home. Use for writin
 
 ## Verification
 
-- [ ] Changed facts and commands checked against source or applicable run evidence.
-- [ ] Changed links resolve. No duplicated facts, secrets, or obsolete instructions.
-- [ ] Requested screenshots or notebook outputs verified where applicable.
+- [ ] Trace changed facts to source and commands to run evidence or source inspection. Identify commands whose execution remains unverified.
+- [ ] Verify changed links and affected inbound paths and anchors. Review the diff for obsolete guidance, duplication, and secrets.
+- [ ] Match requested screenshots or notebook outputs to the supported state or saved run they document.

@@ -1,6 +1,6 @@
 ---
 name: naming-conventions
-description: Sets, applies, and enforces one consistent, descriptive naming standard across a repository for directories, files, modules, types, functions, variables, constants, config keys, environment variables, database objects, branches, and tests, following each language's official style. Use when starting a project, adding a new kind of file or module, renaming anything, auditing or unifying names, or when the user mentions naming, casing, inconsistent or unclear names, or naming conventions.
+description: Defines and applies descriptive repository names using language and project conventions. Use when establishing or enforcing a naming standard, adding a kind of identifier without precedent, or renaming files, modules, symbols, config keys, database objects, branches, or tests.
 ---
 
 # Naming Conventions
@@ -54,10 +54,8 @@ description: Sets, applies, and enforces one consistent, descriptive naming stan
 
 ## Process
 
-1. Detect: list each kind's current conventions with counts from `git ls-files`, linter config, and a sample of identifiers.
-   - The majority that agrees with the language style is the candidate.
-2. Decide in-scope kinds by Precedence.
-   - Record only the kinds that occur, as a compact table in the target repository's `AGENTS.md` `Conventions` section (format owned by `project-docs`), with every exception and its reason.
+1. Find conventions for the affected kinds in linter config, tracked paths, and nearby identifiers. Count patterns when an audit needs to resolve inconsistent usage.
+2. Choose names by [Precedence](#precedence). When establishing or changing a standard, record only affected kinds in the target repository's `AGENTS.md` `Conventions` section (format owned by `project-docs`), with every exception and its reason.
 3. For requested enforcement, use the repository's existing linter when one supports the language. Use ls-lint for paths, Ruff `N` rules for Python identifiers, `@typescript-eslint/naming-convention` for TypeScript identifiers, `golangci-lint` with a configured naming rule for Go, or Stylelint `selector-class-pattern` for CSS classes. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html), [Ruff](https://docs.astral.sh/ruff/rules/#pep8-naming-n), [typescript-eslint](https://typescript-eslint.io/rules/naming-convention/), [golangci-lint linters](https://golangci-lint.run/docs/linters/), [Stylelint rule](https://stylelint.io/user-guide/rules/selector-class-pattern/).
    - Add each to the repository's check command and CI.
 4. Rename only what breaks a convention or a semantic rule. Use `git mv` for tracked files, the TypeScript language service or clangd for symbol renames, and jscodeshift for repeated JS/TS AST edits where appropriate. Use `git grep` to check imports, config, scripts, CI, docs, links, and tests. Review public names and responsibility manually. [Git command reference](https://git-scm.com/docs/git), [VS Code TypeScript refactoring](https://code.visualstudio.com/docs/languages/typescript#_refactoring), [clangd rename](https://clangd.llvm.org/features#rename), [jscodeshift](https://github.com/facebook/jscodeshift).
@@ -76,7 +74,6 @@ description: Sets, applies, and enforces one consistent, descriptive naming stan
 
 ## Verification
 
-- [ ] Conventions recorded once in the target repository's `AGENTS.md` and matching the code.
-- [ ] Every enforceable convention has a configured linter, and it passes.
-- [ ] `git grep -n <old-name>` shows no stale reference for any renamed item, and tests and build pass.
-- [ ] Contract names unchanged unless approved, and each exception recorded with its reason.
+- [ ] For a new or revised standard, verify the documented rules against representative names and any configured enforcement.
+- [ ] For a rename, search for the old names, account for intentional compatibility references, and run the affected build or tests.
+- [ ] Record every approved contract change and naming exception with its reason.

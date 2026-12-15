@@ -1,6 +1,14 @@
 # Fixes
 
-- Read the section for the problem `check_paper.py` or the rendered pages show.
+- Read the section for the requested variant or the problem `check_paper.py` or the rendered pages show.
+
+## Submission Variants
+
+- Derive each requested or required variant from `main.tex`. Define `\Anonymised`, `\TitlePage`, or `\NoReferences` in its wrapper, then `\input{main}`. Guard variant content using `\ifdefined`.
+- In `main-anonymised.tex`, strip names, emails, affiliations, ORCIDs, PDF author metadata, and identifying links. Use "Anonymous" in the running head. Build `supplementary-anonymised.tex` when a separate supplement is required.
+- In `main-title-page.tex`, include the full title, authors in order, affiliations, abstract, and 3 to 5 keywords. Ask for any missing corresponding author name, institutional email, phone, or postal address. End the copy after the corresponding author with `\expandafter\endinput\fi`. End its wrapper with `\end{document}`.
+- In `main-no-references.tex`, omit the reference list and keep citations resolved using the [bibliography recipe](#bibliography).
+- Link variants with `\externaldocument{main\Variant}` per the [links recipe](#links).
 
 ## Install Tectonic
 
@@ -41,7 +49,7 @@
 - Metadata: Crossref `https://api.crossref.org/works?query.bibliographic=<title>&rows=2` (space out to avoid 429), arXiv batch `https://export.arxiv.org/api/query?id_list=ID1,ID2` (to trace preprints to their peer-reviewed venue), and publisher pages.
 - DBLP, IEEE Xplore, and JSTOR block automation. Full author lists and DOI-version pages.
 - DOI returning 403 or 202: fine if `https://doi.org/<doi>` redirects (302) to the right publisher.
-- Brace acronyms in bibliography titles (`{BERT}`). Follow the [citation rules](../SKILL.md#rules) for preprints.
+- Brace acronyms in bibliography titles (`{BERT}`). Follow the [citation rules](../SKILL.md#evidence-and-citations) for preprints.
 - `volume and number` (plainnat): drop `number` from `@inproceedings`. `empty pages` for venues without pages: `--allow`, never invent pages.
 - Order: `\usepackage[numbers,sort&compress]{natbib}` with `unsrtnat`, while `plain` and `plainnat` sort alphabetically.
 - **No-references copy**: keep `\bibliography` and, under `\ifdefined\NoReferences` inside `\makeatletter`, redefine `thebibliography` as `{\setbox0=\vbox\bgroup\list{}{\usecounter{enumiv}}}{\endlist\egroup}` so citations keep their numbers.
