@@ -1,7 +1,6 @@
 # Agent Skills
 
-- Reusable skills discovered from each folder's `SKILL.md` description.
-- [AGENTS.md](AGENTS.md) defines scope and evidence reuse for every task. [RESEARCH.md](RESEARCH.md) records decisions with lasting context.
+Agent Skills bundles a shared agent guide with reusable skills. Each skill's `SKILL.md` description tells the harness when to use it.
 
 ## Use
 
@@ -12,7 +11,8 @@
 
 ## Installation
 
-- Run the commands from the repository root. Install only the harnesses you use.
+- Install the global [agent guide](AGENTS.md) and the skill folders together for each harness you use.
+- Run the installation commands from the repository root.
 
 ### Claude Code
 
@@ -46,7 +46,9 @@ A file symlink needs Windows Developer Mode or an elevated shell, unlike the jun
 
 ### Google Antigravity
 
-Skills and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans and fails to parse JSON manifests that start with a UTF-8 byte order mark, so register the repository skills via a BOM-free `skills.json` manifest, and symlink `AGENTS.md` (run in PowerShell from the repository root):
+Skills and global rules live under `~/.gemini/config/`. Antigravity skips Windows directory junctions during folder scans. It also rejects JSON manifests that start with a UTF-8 byte order mark.
+
+Register the repository skills via a BOM-free `skills.json` manifest and symlink `AGENTS.md`. Run these PowerShell commands from the repository root.
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.gemini\config" | Out-Null
@@ -73,7 +75,8 @@ cmd.exe /c "mklink `"$HOME\.codex\AGENTS.md`" `"$PWD\AGENTS.md`""
 
 On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AGENTS.md" ~/.codex/AGENTS.md`.
 
-- For harnesses without link support, copy each complete skill folder and refresh the copies after edits.
+- For harnesses without link support, copy the guide to the global instructions path and copy each complete skill folder.
+- Refresh those copies when the bundle changes.
 
 - `agents/openai.yaml` supplies metadata for harnesses that read it.
 
@@ -92,6 +95,7 @@ On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AG
 
 ## Checks
 
+- In this repository, limit Markdown prose sentences to 23 words. The repository checker reports longer sentences.
 - [CI](.github/workflows/ci.yml) defines the required checks. Run these with the repo-local tools when a current result is needed.
 
 ```powershell
@@ -108,3 +112,8 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 ## Maintain Skills
 
 - Follow [skill-improvement](skill-improvement/SKILL.md) to write, revise, or evaluate a skill and [repo-local-workspace](repo-local-workspace/SKILL.md) for tools and artefacts.
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md) contains the global rules for the installed skill bundle.
+- [RESEARCH.md](RESEARCH.md) records this repository's tool and workflow decisions.

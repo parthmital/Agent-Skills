@@ -8,6 +8,7 @@ Exits 1 and lists every problem when:
 - `agents/openai.yaml` is missing a field or its default prompt does not name `$<skill>`,
 - a support file is unreferenced or breaks the file naming convention,
 - a Markdown heading breaks the heading case convention,
+- a Markdown prose sentence exceeds the repository's word limit,
 - any text file has an em dash or a semicolon outside Markdown code.
 Spec checks (name format, description length, links) are left to skillsaw.
 """
@@ -16,13 +17,16 @@ from __future__ import annotations
 
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 import yaml
+from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = ("Process", "Verification")
 OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
+MAX_SENTENCE_WORDS = 23
 SUPPORT_DIRS = ("references", "scripts", "assets")
 SKIPPED_DIRS = {".git", ".venv", ".cache", ".agent-local", "node_modules"}
 TEXT_SUFFIXES = {".md", ".py", ".tex", ".yaml", ".yml", ".toml", ".txt", ".json"}
@@ -31,6 +35,11 @@ TEXT_NAMES = {".gitignore", ".gitattributes", ".prettierignore"}
 SEMICOLON, EM_DASH = chr(0x3B), chr(0x2014)
 KEBAB_FILE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$")
 PYTHON_FILE = re.compile(r"^[a-z][a-z0-9_]*\.py$")
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+SENTENCE_END = re.compile(r"""[.!?]+["'”’)\]]*(?=\s|$)""")
+ABBREVIATION = re.compile(r"\b(?:e\.g\.|i\.e\.|vs\.|[A-Z](?:\.[A-Z])+\.)(?=\W|$)")
+TASK_MARKER = re.compile(r"\A\[[ xX]\](?=\s)")
+MARKDOWN = MarkdownIt().enable("table")
 # Title case: these words stay lowercase unless they open the heading or follow a colon.
 MINOR_WORDS = {
     *("a", "an", "the", "and", "but", "or", "nor", "as", "at", "by", "for"),
@@ -39,7 +48,7 @@ MINOR_WORDS = {
 
 
 def front_matter(text: str) -> dict | None:
-    match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
+    match = FRONT_MATTER.match(text)
     data = yaml.safe_load(match.group(1)) if match else None
     return data if isinstance(data, dict) else None
 
@@ -145,6 +154,54 @@ def check_headings() -> list[str]:
     return problems
 
 
+def sentence_length_problems(text: str) -> list[tuple[int, int]]:
+    """Report start lines and word counts for overlong Markdown prose sentences."""
+    front = FRONT_MATTER.match(text)
+    offset = text.count("\n", 0, front.end()) if front else 0
+    body = text[front.end() :] if front else text
+    tokens = MARKDOWN.parse(body)
+    problems = []
+    block_start = 0
+    for parent, token in pairwise(tokens):
+        if parent.map:
+            block_start = parent.map[0]
+        if parent.type not in {"paragraph_open", "td_open"} or token.type != "inline":
+            continue
+        pieces = []
+        for part in token.children or []:
+            if part.type == "text":
+                pieces.append(part.content)
+            elif part.type in {"softbreak", "hardbreak"}:
+                pieces.append("\n")
+            elif part.type in {"code_inline", "image"}:
+                pieces.append(" ")
+        prose = TASK_MARKER.sub("", "".join(pieces))
+        # Mask abbreviation periods without shifting sentence or line positions.
+        prose = ABBREVIATION.sub(lambda match: match[0].replace(".", "_"), prose)
+        start = 0
+        ends = [match.end() for match in SENTENCE_END.finditer(prose)]
+        for end in [*ends, len(prose)]:
+            sentence = prose[start:end]
+            words = sum(
+                any(char.isalnum() for char in word) for word in sentence.split()
+            )
+            if words > MAX_SENTENCE_WORDS:
+                first_word = start + len(sentence) - len(sentence.lstrip())
+                line = offset + block_start + prose.count("\n", 0, first_word) + 1
+                problems.append((line, words))
+            start = end
+    return problems
+
+
+def check_sentence_lengths() -> list[str]:
+    return [
+        f"{path.relative_to(ROOT).as_posix()}:{line}: "
+        f"sentence has {words} words (maximum {MAX_SENTENCE_WORDS})."
+        for path in markdown_files()
+        for line, words in sentence_length_problems(path.read_text(encoding="utf-8"))
+    ]
+
+
 def punctuation_problems(text: str, is_markdown: bool) -> list[tuple[int, str]]:
     """Return (line number, character name) for each banned character outside Markdown code."""
     found, in_fence = [], False
@@ -179,6 +236,7 @@ def check_punctuation() -> list[str]:
 def main() -> int:
     skills = skill_dirs()
     problems = check_headings()
+    problems += check_sentence_lengths()
     problems += check_punctuation()
     for skill in skills:
         problems += check_skill(skill)

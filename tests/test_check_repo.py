@@ -139,3 +139,63 @@ def test_check_headings_skips_fenced_code_blocks_and_flags_bad_prose_headings(
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     problems = check_repo.check_headings()
     assert problems == ["doc.md:5: heading case of Of"]
+
+
+def test_main_rejects_sentence_over_limit_and_reports_its_start(
+    check_repo, tmp_path, monkeypatch, capsys
+):
+    doc = tmp_path / "guide.md"
+    first_line = " ".join(["word"] * 10)
+    second_line = " ".join(["word"] * 13)
+    doc.write_text(
+        f"# Guide\n\n- {first_line} {second_line}.\n  Another {first_line}\n  {second_line}!\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+
+    assert check_repo.main() == 1
+    assert capsys.readouterr().out.splitlines() == [
+        "- guide.md:4: sentence has 24 words (maximum 23).",
+        "0 skills checked, 1 problem(s).",
+    ]
+
+
+def test_sentence_length_checks_visible_prose_across_markdown_formatting(check_repo):
+    words = "word " * 23
+    text = (
+        f"---\ndescription: {words}extra.\n---\n\n"
+        f"# {words}extra\n\n"
+        f"> 1. {words}extra. A short follow-up.\n"
+        f"> 2. {words}`{words}extra.`.\n\n"
+        f"{words}[guide](https://example.com/long-destination).\n\n"
+        f"~~~markdown\n{words}extra.\n~~~\n\n"
+        f"{words}extra.\n    {words}extra.\n"
+    )
+
+    assert check_repo.sentence_length_problems(text) == [
+        (7, 24),
+        (10, 24),
+        (16, 24),
+        (17, 24),
+    ]
+
+
+def test_sentence_length_keeps_abbreviations_and_versions_inside_sentences(check_repo):
+    start = "word " * 12
+    end = "word " * 11
+    text = f'{start}e.g. {end}v3.9.10." Next sentence? Final sentence!'
+
+    assert check_repo.sentence_length_problems(text) == [(1, 25)]
+
+
+def test_sentence_length_checks_table_cells_and_ignores_task_markers(check_repo):
+    at_limit = " ".join(["word"] * 23)
+    text = (
+        f"- [x] {at_limit}.\n\n"
+        "| Column | Other |\n"
+        "| --- | --- |\n"
+        f"| {at_limit} | Also short. |\n"
+        f"| {at_limit} extra | Short. |\n"
+    )
+
+    assert check_repo.sentence_length_problems(text) == [(6, 24)]

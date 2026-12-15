@@ -1,6 +1,6 @@
 # Agent Rules
 
-Purpose: What rules apply to agent tasks? Read when: Starting any task.
+Purpose: What shared rules apply across projects when this skill bundle is installed? Read when: Starting any task.
 
 Last verified: 2026-12-15.
 
@@ -84,8 +84,3 @@ Last verified: 2026-12-15.
 - Correct factual mistakes directly and report only supported results.
 - Keep em dashes and semicolons out of prose, including docs, comments, commit messages, UI copy, and log messages.
 - Use punctuation required by code and tool syntax where necessary.
-
-## Docs
-
-- Read [README.md](README.md) for skill installation, helpers, and repository checks.
-- Read [RESEARCH.md](RESEARCH.md) for recorded tool and workflow decisions.
