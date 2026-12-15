@@ -1,111 +1,117 @@
 ---
 name: frontend-design
-description: Builds distinctive, minimal, intuitive, fully responsive frontend UI and UX by studying several real reference products first and designing to beat them, with a planned visual hierarchy, polished copy, custom accessible components, light and dark modes, and a screenshot review loop that never ships a first draft or a generic look. Use when the user asks to build, redesign, restyle, polish, or simplify any user-facing website, web app, page, component, dashboard, landing page, game, or design system, fix its visual hierarchy, navigation clarity, or UI copy, or update its screenshots.
+description: Builds distinctive, focused, keyboard-first, responsive UI and UX by auditing existing UIs exhaustively with deterministic tools (Project Wallace, axe-core), studying real references, enforcing Title Case copy, consistent icons, descriptive shortcut tooltips, smooth transitions, light and dark modes, and screenshot loops. Use when building, redesigning, restyling, polishing, auditing, or simplifying any user-facing website, app, page, component, dashboard, landing page, game, or design system, fixing hierarchy, navigation, keyboard support, tooltips, or UI copy, or updating screenshots.
 ---
 
 # Frontend Design
 
 ## Overview
 
-Generic AI frontends come from designing without references, flat hierarchy, and shipping the first draft. This skill grounds every design in real products from its domain, plans what the eye sees first, and reviews screenshots until nothing fails. Usability beats novelty, and every element must earn its place.
+Generic AI frontends fail from ungrounded layouts, flat hierarchy, plain-text walls, missing keyboard and tooltip affordances, CSS variable sprawl, and shipping first drafts. This skill pairs deterministic CSS and accessibility tools with reference study, exhaustive end-user and senior-designer critiques before large edits, and iterative screenshot review.
 
 ## When to Use
 
-- Any new or changed user-facing UI. Full run (every step) for new UI, redesign, restyle, or polish, and whenever the skill is invoked by name. On an existing UI the design is evidence, not a constraint (step 1 audits it).
-- Only a narrow request inside a sound UI (one button, field, or string) may skip steps 2 and 3 and follow the existing design system. It still runs steps 6 and 7.
-- A change to a screen with saved screenshots re-captures them (step 8), however small the change.
-- Not for backend-only work or whole-repo restructuring (`production-architecture`).
+- Any new or changed user-facing UI.
+- Full run (all steps) for new UIs, any **large edit** (redesign, restyle, polish, multi-screen/component rework, layout or nav overhaul), and whenever invoked by name.
+- Existing UI design is evidence to critique exhaustively, never a baseline to keep blindly.
+- Only an isolated tweak inside an already sound UI (one button, field, or string) may skip steps 2 to 4 and follow existing tokens, still running steps 6 to 8.
+- Changes to screens with saved screenshots re-capture them in step 8.
+- Not for backend-only work or repo restructuring (`production-architecture`).
 
 ## Process
 
-1. **Brief.** Subject, user, primary task, screens, constraints, success criteria. Infer and state any that are vague. Read `DESIGN.md` and the existing design system, component library, tokens, and patterns. On a full run, screenshot the current UI and list every failure against Quality Priorities and Generic Tells, hierarchy included. Reuse only what passes and redesign the rest.
-2. **References.** Find 3 to 5 real, current references with `internet-research`: the leading products in the domain, strong direct competitors, and one adjacent product known for excellent UX. Prefer shipping products over concept shots (Dribbble and award galleries never alone). Open each one (with a browser tool when available) and record what it does best (layout, hierarchy, a control, density, onboarding, empty states), what it does poorly, and one idea worth taking. Also find maintained component libraries or templates for the stack.
+1. **Brief and Exhaustive Critique.**
+   - Define subject, users, primary task, screens, constraints, and success criteria. Read `DESIGN.md`, tokens, styles, and components.
+   - Before any large edit or full run on an existing UI, run deterministic tools first:
+     - Project Wallace (`npx wallace <css> --json` or `@projectwallace/css-analyzer`) to list all CSS properties, custom properties/variables, unique colours, font sizes, font families, and specificity.
+     - `stylelint`, `axe-core` / `@axe-core/playwright`, and screenshots at 375px, 768px, and 1440px in light and dark modes.
+   - Write an **exhaustive critique** across every screen, tab, state, and control from two viewpoints before editing:
+     - **End-user:** unclear actions, missing labels/descriptions, unlabelled icons, missing tooltips or keyboard shortcuts, keyboard dead ends, error-prone flows, clutter.
+     - **Senior-designer:** flat hierarchy, CSS variable bloat, contrast gaps, inconsistent icons, missing transitions, layout shift, overflow, Quality Priorities failures, Generic Tells.
+   - Reuse only what passes and redesign everything that fails.
+2. **References.**
+   - Find 3 to 5 real shipping products with `internet-research` (domain leaders, direct competitors, one UX-leading adjacent product), never concept galleries alone.
+   - Open each and note strengths, flaws, one idea to beat, plus stack component, icon, and accessible-primitive libraries.
 3. **Plan** before coding, in the reply or `DESIGN.md`:
-   - Direction: one sentence on the look and feel, drawn from the subject's world (materials, vernacular, users), naming which reference ideas it combines and how it beats each.
-   - Tokens: 4 to 6 named colours with roles and light and dark values, a small type scale with one or two clearly distinct families, a spacing scale.
-   - Layout: the first screen as an ASCII wireframe, responsive behaviour, and what is left out.
-   - Hierarchy, per screen: rank every element as level 1 (what the user must see first, plus the primary action), level 2 (headings, key data, secondary actions), or level 3 (metadata, help, tertiary actions), each differing from the next in at least two of size, weight, contrast, position, and space. Name the wayfinding cues: active navigation item, a page title matching its navigation label, breadcrumbs or a back link below two levels.
-   - Components: the primitives this UI needs, with states.
-   - Signature: at most one memorable visual or interaction idea tied to the subject. Everything else stays disciplined.
-4. **Critique the plan.** Revise anything that could fit an unrelated brief, appears in Generic Tells below, or gives two different levels the same treatment. If the brief names a visual direction, follow it exactly, even when it is one of those looks.
-5. **Build** the plan in repo conventions, naming per `naming-conventions`. Before building any control, form, overlay, tooltip, or scrollable panel, read [references/custom-controls.md](references/custom-controls.md). Before writing any user-facing string, read [references/copy-and-review.md](references/copy-and-review.md) and follow its Copy rules. Workers build independent screens only when `subagent-delegation` shows it is cheaper, and the orchestrator keeps the plan, critique, and review.
-6. **Copy pass** per the same reference. Check: every user-facing string in the diff is listed and passes.
-7. **Review loop.** The first build is a draft. Never present it. Each round, screenshot every screen at 375px, 768px, and 1440px in light and dark modes (full-page allowed), run the reference's tests (blur, five-second, grayscale), and fix every failure. Stop only after a clean round, at least two rounds, then remove one element that does not earn its place.
-8. **Save screenshots** per the reference: viewport-only `docs/screenshots/<screen>-<width>px-<theme>.png` from the tracked capture script. Check: six files per screen, each one viewport tall.
-9. **Record** tokens, components, patterns, the references used, and decisions in `DESIGN.md` per the `project-docs` template. Run Verification.
+   - **Direction:** one domain-rooted sentence naming combined reference ideas and how this beats each.
+   - **Lean tokens:** fewest possible CSS variables (4 to 6 named colours with light/dark values, 1 or 2 type families, compact spacing/radius/motion scale).
+   - **Icons and layout:** one cohesive vector icon set across controls, first-screen wireframe, responsive rules, active nav state, matching page titles, and breadcrumbs below two levels.
+   - **Hierarchy per screen:** Level 1 (dominant focus and single primary action), Level 2 (headings, key data, secondary actions), Level 3 (metadata, help, tertiary actions), differing by at least two of size, weight, contrast, position, and space.
+   - **Keyboard, tooltips, motion, and signature:** tab order, composite-widget arrows, conflict-free shortcuts (`aria-keyshortcuts`), hover/focus tooltips (Title Case name, action description, shortcut), transition timings, and at most one signature idea.
+4. **Critique the Plan:** reject generic patterns, flat levels, variable bloat, missing icons/transitions, or incomplete keyboard/tooltip plans. Honour explicit brief directions.
+5. **Build** per `naming-conventions`, driven by steps 1 and 3:
+   - Read [references/custom-controls.md](references/custom-controls.md) for controls, keyboard nav, tooltips, icons, and transitions.
+   - Read [references/copy-and-review.md](references/copy-and-review.md) before writing user-facing copy.
+   - Delegate independent screens only when `subagent-delegation` shows it is cheaper, keeping planning, critique, and review inline.
+6. **Copy Pass** per [references/copy-and-review.md](references/copy-and-review.md): list every user-facing string in the diff and verify **Title Case** and wording rules.
+7. **Deterministic Audit and Review Loop:** treat the first build as a draft. Each round run Project Wallace (`wallace`), `stylelint`, `axe-core`, keyboard/tooltip walkthroughs, and 375px/768px/1440px light/dark screenshots (blur, five-second, grayscale tests). Repeat until a clean round (at least two rounds), then remove one unneeded element.
+8. **Save Screenshots** per [references/copy-and-review.md](references/copy-and-review.md): viewport-only `docs/screenshots/<screen>-<width>px-<theme>.png` via a tracked script (six per screen).
+9. **Record** tokens, icon set, shortcuts, patterns, references, and decisions in `DESIGN.md` per `project-docs`, then run Verification.
 
 ## Quality Priorities
 
-Check in this order. A higher item never trades away for a lower one.
+Check in order, as higher items never trade for lower ones:
 
-1. Accessibility: 4.5:1 text contrast (3:1 large text and UI) in both themes, accessible names, visible focus, full keyboard reach, reduced-motion support, no meaning carried by colour alone.
-2. Touch and interaction: 44px targets with 8px spacing, instant press feedback, no hover-only actions, loading and disabled states.
-3. Layout: responsive from 320px to wide desktop and 200% zoom, no horizontal scroll, no clipped or overflowing text, reserved space for media (no layout shift).
-4. Task flow: the first screen is the actual tool, app, or game unless a landing page was asked for. One primary action per view, fewest steps, progressive disclosure for advanced controls.
-5. Hierarchy: one dominant element per view, at most two large. At most three text sizes plus one display size, each step at least 1.25 times the last, headings also heavier or higher contrast. Space inside a group is at most half the space between groups, and headings sit closer to their content than to the section above. Space before borders or backgrounds. One accent colour for the primary action and current location, red only for errors and destructive actions, secondary actions visibly quieter.
-6. Content: real domain objects and labels, meaningful empty, error, and loading states, visible form labels (never placeholder-only) with errors beside the field.
-7. Visual system: theme tokens only (no raw hex in components), one icon set, a type scale (body at least 16px on mobile, 14px minimum in dense tools, never sized by viewport width), line length under about 80 characters, every state styled.
-8. Motion: 150 to 250ms eased transitions that clarify state or direct manipulation, one orchestrated moment at most.
+1. **Accessibility and Full Keyboard Navigation:** 4.5:1 text contrast (3:1 large/UI) in both themes, unobscured `:focus-visible` rings, complete `Tab`/arrow/`Enter`/`Space`/`Escape` support, modal focus traps/restoration, skip links, `aria-keyshortcuts`, and `prefers-reduced-motion`.
+2. **Tooltips, Labels, and Touch:** 44px targets with 8px spacing, instant press feedback, no hover-only actions, and custom hover/focus tooltips (`role="tooltip"`, `aria-describedby`, never `title=`) showing Title Case name, action description, and shortcut (WCAG 1.4.13). Pair icons with visible labels where space allows.
+3. **Layout:** responsive 320px to desktop and 200% zoom, zero horizontal scroll, clipped text, or layout shift.
+4. **Task Flow:** open directly on the real app/tool/game (unless landing page asked), one primary action per view, fewest steps, progressive disclosure.
+5. **Hierarchy:** one dominant Level 1 element (at most two large), up to three text sizes plus one display size (1.25x+ ratio), tight inner spacing, space before borders, one accent colour, red for errors/destructive actions.
+6. **Icons and Title Case Content:** one consistent vector icon set across nav, buttons, tabs, menus, inputs, badges, empty states, and alerts. All user-facing text in **Title Case**, meaningful empty/error/loading states, visible labels with inline errors.
+7. **Lean Visual System:** theme tokens only (no raw hex), fewest CSS variables verified by Project Wallace, 16px+ mobile body (14px+ dense tools), ~80-char line cap, all states styled.
+8. **Smooth Motion:** every interactive control and state change uses 150 to 250ms eased transitions, animating `transform` and `opacity` without layout thrash.
 
 ## Generic Tells
 
-Never use these by default, because they mark a frontend as AI-generated. Derive palette, layout, type, and motion from the subject and the references instead:
+Derive palette, layout, type, icons, and motion from references, never these defaults:
 
-- Palettes: purple-blue gradients, warm cream with a serif and terracotta accent, near-black with acid green or neon, glassmorphism, glowing orbs and blobs.
-- Layout: SaaS grids of identical rounded cards with the same soft shadow, nested cards, a card per section, oversized empty heroes, fake dashboards.
-- Type and copy: a big hero number with a small label and gradient accent, one highlighted word in a headline, decorative eyebrow labels, all-caps labels everywhere, "powerful insights" copy, arrows appended to every button, lorem ipsum.
-- Content: fake metrics, testimonials, logos, or social proof, repeated icon tiles, emoji as icons.
-- Motion: fade-and-slide-up on every section, hover lift on every card.
+- Purple-blue gradients, cream/serif/terracotta, dark/neon-green, glassmorphism, glowing orbs.
+- Uniform SaaS card grids, nested cards, oversized empty heroes, fake dashboards or metrics.
+- Gradient hero numbers, highlighted headline words, decorative eyebrows, all-caps or sentence-case UI copy, button arrows, lorem ipsum.
+- Repeated icon tiles, emoji as icons, text-only interfaces lacking consistent icons.
+- Section-wide fade-slide-ups, card hover-lifts, abrupt un-transitioned state snaps.
 
 ## Examples
 
-Bad plan: `Modern, clean dashboard with a dark theme, gradient accents, and cards for each metric.` (fits any product, no references, no task)
+Bad plan: `Modern, clean dashboard with dark theme, gradient accents, and metric cards.` (generic, no critique, references, hierarchy, or keyboard plan)
 
 Good plan (illustrative):
 
 ```text
-Brief: clinic receptionists rebook missed appointments, 40 to 80 a day, mostly on a desktop beside a phone.
-References: Linear (keyboard-first list, instant filters), Calendly (clear slot picker), Superhuman (triage flow, one action per row), NHS app (plain-language states). Taking: Linear's list density and shortcuts, Calendly's slot grid, Superhuman's one-key triage. Avoiding: Calendly's multi-page flow, Linear's low-contrast metadata.
-Direction: a calm clinical worklist, white and warm grey with one teal action colour, dense rows, nothing decorative.
-First screen: missed-appointment queue (left, 60%), slot picker for the selected patient (right), "Rebook" as the single primary action.
-Signature: pressing R on a row opens the next three free slots inline, so most rebookings take two keystrokes.
+Critique: 14 unlabelled icon buttons cause errors, 42 redundant CSS colour variables in wallace output, flat card grid, no shortcuts, abrupt tab snaps.
+References: Linear (shortcuts, density), Calendly (slot picker), Superhuman (triage flow), NHS App (clear states).
+Direction: Calm clinical worklist in white and warm grey, one teal action token, Lucide icons with labels, 180ms transitions.
+Hierarchy: Level 1 "Missed Appointments (23)" + "Rebook"; Level 2 patient rows + "Call Patient"; Level 3 metadata + "Archive".
+Tooltips: Custom hover/focus tooltips with Title Case name, description, and shortcut (e.g. "Rebook Appointment: Open Next Three Free Slots [R]").
 ```
-
-Bad and Good hierarchy: see [references/copy-and-review.md](references/copy-and-review.md).
 
 ## Common Rationalisations
 
-| Rationalisation                            | Reality                                                 |
-| ------------------------------------------ | ------------------------------------------------------- |
-| "I know good design, skip references"      | Without references the output regresses to the average. |
-| "Copy the best reference closely"          | Take ideas, not layouts or branding. Beat each one.     |
-| "A native `<select>` is accessible enough" | It differs per browser and breaks the system.           |
-| "Sample metrics make it feel complete"     | Fake data is the clearest AI tell and misleads users.   |
-| "It looks right at desktop width"          | Most breakage is at 375px, tablet, and 200% zoom.       |
-| "Dark mode can come later"                 | Retrofits mean hunting hard-coded colours. Token both.  |
-| "The first build is good enough to show"   | First builds fail hierarchy and copy. Loop until clean. |
-| "Consistent means styling it all alike"    | Consistency is per level. Sameness erases hierarchy.    |
-| "It is an existing UI, so keep its design" | A full run fixes what fails. Keeping it keeps flaws.    |
-| "A full-page capture shows everything"     | Users see one viewport. Full-page is for review only.   |
+| Rationalisation                      | Reality                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| "Skip references and critique"       | Without both, UIs regress to generic templates and rework.                  |
+| "Inspect CSS variables manually"     | Project Wallace audits CSS variables and values deterministically for free. |
+| "Icons alone look cleaner"           | Unlabelled icons cause errors. Pair labels and descriptive tooltips.        |
+| "Mouse hover tooltips are enough"    | Keyboard users need focus-triggered, Escape-dismissible tooltips too.       |
+| "Sentence case reads more naturally" | This skill mandates Title Case for all user-facing text.                    |
+| "Transitions are optional polish"    | Smooth transitions clarify state changes on every interaction.              |
+| "First build is good enough"         | First builds fail hierarchy, copy, and edge states. Loop until clean.       |
 
 ## Red Flags
 
-- No references named for a full run, or references that were never opened.
-- A full run that keeps an existing UI's hierarchy, tokens, or layout with no audit showing they pass.
-- `alert(`, `<select`, `title=`, or native picker types in the diff.
-- Raw hex, `rgb(`, or named colours outside the theme tokens.
-- A saved screenshot older than its screen's last change or taller than its viewport, or a missing width or theme.
-- UI copy in lowercase, Title Case, or all caps, or with exclamation marks.
-- Sections or buttons that look alike regardless of importance, more than one filled primary button in a view, or no active navigation state.
-- Presenting a UI without reading its screenshots, after one round, or without a blur test.
+- Starting a large edit without an exhaustive end-user and senior-designer critique first.
+- Skipping deterministic tools (`wallace`, `stylelint`, `axe-core`, browser checks) to audit CSS or a11y by hand.
+- Any user-facing UI string in sentence case, lowercase, all caps, or with exclamation marks.
+- Unreachable keyboard controls, missing `:focus-visible`, or missing tooltips with name, description, and shortcut.
+- Emoji as icons, mixed icon packs, text-heavy UI lacking icons, or abrupt state changes without transitions.
+- `alert(`, `<select`, `title=`, or raw hex outside tokens, or shipping before two clean multi-viewport review rounds.
 
 ## Verification
 
-- [ ] Full runs: 3 to 5 opened references recorded per step 2, the plan saying how it beats each, and every step 1 audit failure fixed.
-- [ ] Plan ranks each screen into three distinct levels and names its wayfinding cues.
-- [ ] Review loop ran at least two rounds, the last clean on every screen. Without browser tools, the visual result is reported unverified.
-- [ ] Step 8 screenshots match the current UI, with none left for removed screens.
-- [ ] Copy pass listed every user-facing string, each passing.
-- [ ] Quality Priorities checked in order, and the diff searched for the native UI patterns in [references/custom-controls.md](references/custom-controls.md).
-- [ ] No Generic Tells the brief did not ask for, nothing placeholder or fake, and one element removed after review.
-- [ ] `DESIGN.md` matches the code. Console, build, lint, and tests pass where available, and anything unverified is stated.
+- [ ] Large edits and full runs: exhaustive end-user and senior-designer critique recorded first, plus 3 to 5 opened references.
+- [ ] Deterministic audit: Project Wallace confirms lean CSS variables/tokens, and `stylelint` plus `axe-core` pass.
+- [ ] Copy pass: every user-facing string listed and verified in **Title Case**.
+- [ ] Keyboard and tooltips: full keyboard navigation, unobscured focus, shortcuts, and hover/focus tooltips showing Title Case name, description, and shortcut.
+- [ ] Icons and motion: one consistent icon set across controls, and smooth transitions everywhere respecting `prefers-reduced-motion`.
+- [ ] Review loop ran at least two rounds (blur, five-second, grayscale), one element removed, and step 8 screenshots saved.
+- [ ] `DESIGN.md` matches code, Quality Priorities pass, and build, lint, console, and E2E tests pass.

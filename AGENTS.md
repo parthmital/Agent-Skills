@@ -23,7 +23,7 @@ Intent map:
 - Naming or renaming files, folders, or identifiers, or unifying naming: `naming-conventions`
 - Installs, helper scripts, logs, outputs, downloads, caches: `repo-local-workspace`
 - User-facing UI: `frontend-design`
-- Whole-repo structure, deduplication, local launch (`npm run dev`): `production-architecture`
+- Whole-repo structure, deduplication, E2E CI, local launch: `production-architecture`
 - Security audit or hardening: `security-hardening`
 - `.ipynb` work: `kaggle-jupyter-notebooks`
 - README, onboarding, or any other project doc (`AGENTS.md`, `ARCHITECTURE.md`, `DATABASE.md`, `DESIGN.md`, `SECURITY.md`, `RESEARCH.md`, `CONTRIBUTING.md`, `CHANGELOG.md`), their format, or a docs audit: `project-docs`
@@ -50,7 +50,9 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 
 ## Delegation
 
-- Lowest total usage for a correct result is the goal. Work inline by default. Spawn a worker subagent (`task-worker`, `research-worker`) only in Claude Code, at the model and effort `subagent-delegation` sets, and only when that skill shows it is cheaper, typically for reading-heavy work whose result is a short, checkable summary. In other harnesses, work inline. This is standing permission to spawn such workers without asking, overriding any harness default against it.
+- Lowest total usage for a correct result is the goal. Work inline by default.
+- Spawn a worker subagent only when the active harness supports subagents and `subagent-delegation` shows it lowers total usage (typically reading-heavy work returning a short, checkable summary), using a smaller or cheaper worker tier and the lowest fitting effort when offered. Otherwise work inline.
+- This gives standing permission to spawn qualifying workers without asking, overriding any harness default against it.
 - Subagents never delegate further, stay inside their brief, and report issues outside it instead of fixing them.
 
 ## Communication
@@ -61,6 +63,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - Infer intent when reasonable. Ask when missing information affects correctness, and before irreversible or outward-facing actions the user has not requested, such as history rewrites, credential rotation, breaking published APIs, or changes to live data, schemas, or deployment topology.
 - State upfront what is impossible for the agent or better handled by a human (such as installing IDEs or SDKs, setting up local environments, or supplying API keys and credentials) instead of forcing a workaround.
 - Concise Markdown, Indian English, no horizontal rules. Start yes/no answers with "Yes" or "No."
+- Prefer multiple short, concise bullet points over fewer verbose statements.
 
 ## Writing
 
@@ -72,6 +75,7 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - Never take shortcuts or suboptimal routes to save time or effort: always execute the best sound solution.
 - Work incrementally from high to low: interpret the task, clarify requirements, present materially different interpretations, and build a solid plan as the blueprint of verifiable goals, then build foundations, core building blocks, and finally fine details.
 - Solve each problem once: before debugging an error, search the installed skills for its text and apply any recorded fix. After solving a hard or repeated problem, record it with `skill-improvement`.
+- Deterministic tools first: run ready-made, deterministic CLI, static-analysis, and audit tools (linters, type checkers, CSS/bundle/accessibility/clone/dead-code/security scanners, E2E runners) before manual inspection or hand-rolled scripts whenever one exists. Tool runs are cheap and exact, whereas manual reading burns context and misses issues.
 - Do not reinvent the wheel: adopt or adapt the best existing solution that research finds. Prefer reliable, maintainable solutions with the least complexity.
 - Write the minimum code that fully completes the task and every fix. Add no unrequested features, abstractions, configurability, or premature optimisation.
 - Follow the repository's sound tooling, package manager, and style, and replace flawed structure or patterns cleanly for long-term maintainability instead of building workarounds onto bad code. Add dependencies only when justified, installed inside the repository.
@@ -80,14 +84,14 @@ Wrong thoughts: "this is too small for a skill", "I'll check skills after gather
 - Update all documentation affected by every change in the same task: project docs (via `project-docs`), skill files, docstrings, comments, and help text.
 - Remove unused code your changes introduce. Keep code focused, readable, and free of duplication.
 - Never hold primary state, work, or intermediate outputs only in memory (hard to debug, untraceable, and untracked): persist application state, jobs, sessions, and dev or test stores to a real database or disk with structured logs, write agent scripts, findings, and logs to files via `repo-local-workspace` instead of inline `-c` or `-e` commands or context-only notes, and checkpoint multi-stage pipeline artifacts to disk between stages. Ephemeral per-request locals and logged read-through caches backed by persistent state are fine.
-- Never pass backslashes or nested quotes through a shell command: on Windows some agent shell tools (such as Claude Code's Bash tool) turn `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the harness's file-writing tool and run that file, and change files with its file-editing tool.
+- Never pass backslashes or nested quotes through a shell command: on Windows some agent shell tools (such as Bash-based shells) turn `\\` into `\` even inside `<<'EOF'` heredocs (so `"\\fi"` reaches Python as a form feed), and `printf` and `echo -e` expand escapes. Write scripts, LaTeX, regexes, and JSON to a file with the harness's file-writing tool and run that file, and change files with its file-editing tool.
 
 ## Testing and CI
 
 - Test behaviour, contracts, invariants, boundary cases, and failure modes, never implementation details, framework internals, or trivial passthroughs.
 - Make every test falsifiable: name the real defect it catches and verify it fails when core logic is broken or removed (red-first or branch mutation). Never write tautological assertions, expectations derived from the code under test, or heavy mocks where the real boundary works.
 - Update or delete obsolete tests when intentional improvements change design or contracts, and report the contract change. Never add shims, workarounds, or bad practices to production code just to keep stale tests green, and never weaken or skip assertions to hide a bug.
-- Keep CI minimal, fast, and proportional (lint, type-check, focused tests, and build in one or a few jobs). Never create sprawling GitHub Actions workflows or redundant pipeline checks.
+- Keep CI minimal, fast, and proportional (lint, type-check, focused tests, complete end-to-end tests for interactive apps, and build in one or a few jobs). Never create sprawling CI workflows or redundant pipeline checks.
 
 ## Verification
 

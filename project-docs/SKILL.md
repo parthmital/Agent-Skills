@@ -35,7 +35,7 @@ Create a file only when it has real content for this repository. Never create st
 - First lines after the H1: `Purpose: <the question it answers>. Read when: <tasks that need it>.`, then `Last verified: YYYY-MM-DD.` (README excepted: it opens with a one-paragraph overview.)
 - Section names from [references/doc-templates.md](references/doc-templates.md), so agents can jump to an anchor. Omit sections with nothing to say.
 - Write what the code cannot tell quickly: rules, invariants, reasons, boundaries, gotchas, and exact commands. Never list what `ls`, a manifest, or a quick read of the code shows.
-- Bullets and tables over prose, one fact per bullet. Repo-relative paths and commands in backticks, exactly as run.
+- Multiple short, concise bullet points and tables over verbose prose, one fact per bullet. Repo-relative paths and commands in backticks, exactly as run.
 - One home per fact. Elsewhere, link to it (`ARCHITECTURE.md#module-map`). `README.md` ends with the index of the other docs.
 - Decisions inline as `<decision>: <reason>`. A researched decision links its `RESEARCH.md` section.
 - Keep each file under about 200 lines (README excepted when its depth needs more). Split a detailed topic into `docs/<topic>.md` and link it with a `Read when` line.
@@ -67,7 +67,7 @@ Bad (README quick start, unverified and vague):
 Install the dependencies and run the app. It is fast and easy to set up!
 ```
 
-Good (every command checked against `package.json` and `.env.example`):
+Good (illustrative Node.js project, every command checked against `package.json` and `.env.example`):
 
 ```markdown
 ## Quick Start

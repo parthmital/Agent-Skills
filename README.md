@@ -1,6 +1,6 @@
 # Agent Skills
 
-Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigravity, and Codex, plus worker subagents for Claude Code. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
+Reusable agent skills and global agent rules designed to be model-agnostic, tech-stack-agnostic, and harness-agnostic, with optional worker templates for harnesses that load directory-based agents. Each skill is a folder with a `SKILL.md` whose front matter `description` tells the agent when to use it, and whose body tells it how. `AGENTS.md` holds the rules every task follows. This is not an application or package: there is nothing to build or deploy.
 
 ## Table of Contents
 
@@ -19,21 +19,21 @@ Reusable agent skills and global agent rules for Claude Code, OpenCode, Antigrav
 
 ## Skills
 
-| Skill                      | Purpose                                                                                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend-design`          | Reference-driven UI: studies 3 to 5 real products, designs to beat them, planned three-level hierarchy, a checked copy pass, light and dark modes, and a screenshot review loop until clean. |
-| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format with no AI attribution, secret and `.gitignore` checks, and push.                        |
-| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                                               |
-| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                                             |
-| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.                             |
-| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                                    |
-| `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, and a one-command `npm run dev`.                                                              |
-| `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.                               |
-| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                                        |
-| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.                             |
-| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                                                 |
-| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                               |
-| `subagent-delegation`      | Delegates to low-cost workers only when it lowers total usage, at the lowest effort that succeeds, with short briefs and cheap validation.                                                   |
+| Skill                      | Purpose                                                                                                                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design`          | Critique-first, reference-driven UI: Project Wallace and axe-core audits, Title Case copy, full keyboard navigation, consistent icons, descriptive shortcut tooltips, smooth transitions, light and dark modes, and screenshot review loops. |
+| `git-commit-and-push`      | Docs check and full local CI until green, then logically scoped, factual commits in a strict format with no AI attribution, secret and `.gitignore` checks, and push.                                                                        |
+| `internet-research`        | Current, cited research and reuse-before-build decisions (Adopt, Adapt, Borrow, Build), weighing every source on its evidence.                                                                                                               |
+| `kaggle-jupyter-notebooks` | Safe notebook editing for Kaggle GPU T4 x2, with full hardware use, per-cell explanations, progress, metrics, and an output zip.                                                                                                             |
+| `latex-research-papers`    | Best-fit journal's official LaTeX template, every claim and reference fact-checked, no first person, Tectonic compile with no overflow, clean floats, and links.                                                                             |
+| `naming-conventions`       | One consistent, descriptive naming standard per repository for every kind of identifier, recorded in `AGENTS.md` and enforced by linters.                                                                                                    |
+| `production-architecture`  | Whole-repo re-architecture for production readiness, scalability, modularity, zero redundancy, complete E2E tests in CI, and a stack-native single-command launcher.                                                                         |
+| `project-docs`             | Verified README and the agent-first doc set (`AGENTS.md`, `ARCHITECTURE.md`, and others), one purpose per file, notebook README walkthroughs, GUI screenshots.                                                                               |
+| `repo-local-workspace`     | Keeps tools, caches, logs, outputs, and temp files in a Git-ignored folder, and commits helper scripts used repeatedly to `scripts/`.                                                                                                        |
+| `resume-and-linkedin`      | Single-page LaTeX resume from ground-truth documentation, and impact-led LinkedIn project (500 characters) and experience (1,000) text, with no invented claims.                                                                             |
+| `security-hardening`       | Scans the whole repository and its history against OWASP Top 10:2025 and more, then fixes and verifies every finding with a regression test.                                                                                                 |
+| `skill-improvement`        | Records each solved hard problem where it loads when it recurs, and keeps every skill to the workflow anatomy (steps, examples, verification).                                                                                               |
+| `subagent-delegation`      | Delegates to workers across any supporting harness only when it lowers total usage, picking the smallest capable tier and lowest effort with short briefs and cheap validation.                                                              |
 
 Invoking skills by name, such as `/frontend-design /production-architecture`, runs each one end to end: every step, script, and output, over the arguments given or else everything the skill covers in the current repository, without pausing to ask whether to continue, and closing with its Verification checklist. `AGENTS.md` (Skills) holds the rule.
 
@@ -47,16 +47,12 @@ Merged on 2026-11-13 (see [RESEARCH.md](RESEARCH.md#skill-consolidation-and-cost
 
 ## Orchestration
 
-The goal is the lowest total usage for a correct result. The main session works inline by default and spawns a worker only when `subagent-delegation` shows it is cheaper, typically for reading-heavy work (many files, long logs, many web pages) whose result is a short, checkable summary.
+The goal is the lowest total usage for a correct result, across any model or harness:
 
-| Harness     | Main session                | Workers (`task-worker`, `research-worker`)                      |
-| ----------- | --------------------------- | --------------------------------------------------------------- |
-| Claude Code | Opus 5.5 at `medium` effort | Haiku 5.5, `medium` by default, `low` to `xhigh` per task       |
-| Antigravity | Any                         | None: delegation is not verified here, so the work stays inline |
-| OpenCode    | Any                         | None: delegation is not verified here, so the work stays inline |
-| Codex       | Any                         | None: delegation is not verified here, so the work stays inline |
-
-The settings, commands, and the reasons behind them are in `subagent-delegation` (Harness Settings). The worker definitions are in `subagent-delegation/assets/claude-code-agents/`.
+- Work inline by default.
+- Spawn a worker subagent only when the active harness supports subagents and `subagent-delegation` shows the worker absorbs enough reading or execution to offset brief, cold start, report, and validation cost.
+- Select the smallest capable worker tier and lowest fitting effort the active harness exposes (or work inline when delegation would raise total cost).
+- Keep all delegation rules model-agnostic and harness-agnostic (`subagent-delegation/SKILL.md`), with optional markdown worker templates in `subagent-delegation/assets/claude-code-agents/`.
 
 ## Installation
 
@@ -145,7 +141,7 @@ Get-ChildItem "$HOME\.claude\skills" -Force |
 Get-Item "$HOME\.claude\agents", "$HOME\.claude\CLAUDE.md", "$HOME\.config\opencode\AGENTS.md", "$HOME\.gemini\config\AGENTS.md", "$HOME\.codex\AGENTS.md" |
   Select-Object FullName, LinkType, Target
 Get-Content "$HOME\.gemini\config\skills.json"
-agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
+agy -p "List every skill in <skills>."
 ```
 
 `~/.claude/skills/synced` is Claude Code's own cache, not part of this repository. `~/.claude/CLAUDE.md` is a regular file whose `@` import points at `AGENTS.md`.
@@ -203,20 +199,20 @@ agy -p "List every skill in <skills>." --model gemini-4-hydrogen-low
 | Path                                                               | Purpose                                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `frontend-design/references/copy-and-review.md`                    | UI copy rules, the hierarchy review loop tests, and screenshot saving.                          |
-| `frontend-design/references/custom-controls.md`                    | Browser-native UI to replace with custom components.                                            |
+| `frontend-design/references/custom-controls.md`                    | Browser-native UI replacements, keyboard navigation, tooltips, icons, and smooth motion.        |
 | `kaggle-jupyter-notebooks/references/kaggle-authoring.md`          | Hardware use, liveness logging, deadlock prevention, metrics, output layout, final zip cell.    |
 | `kaggle-jupyter-notebooks/references/runtime-budget.md`            | Kaggle session time limit, elastic work, splitting into several notebooks.                      |
 | `kaggle-jupyter-notebooks/scripts/notebook_doctor.py`              | Notebook maintenance CLI ([Notebook Helper](#notebook-helper)).                                 |
 | `latex-research-papers/references/latex-fixes.md`                  | Overflow, float placement, bibliography, and link fixes, and the Tectonic install.              |
 | `latex-research-papers/scripts/check_paper.py`                     | Tectonic compile plus layout, reference, and citation checks ([Paper Checker](#paper-checker)). |
-| `production-architecture/references/local-launch.md`               | Rules for the one-command `npm run dev` launcher.                                               |
+| `production-architecture/references/local-launch.md`               | Rules for the stack-native single-command local launcher.                                       |
 | `project-docs/references/doc-templates.md`                         | One template per project doc.                                                                   |
 | `project-docs/references/notebook-walkthrough.md`                  | Cell-by-cell README rules for notebook repositories.                                            |
 | `resume-and-linkedin/assets/resume-template.tex`                   | Single-page LaTeX resume template, copied to `Resume.tex` in a new resume workspace.            |
 | `security-hardening/references/scanner-fixes.md`                   | checkov, gitleaks, and zizmor quirks in CI.                                                     |
 | `skill-improvement/references/environment-fixes.md`                | Tool and environment fixes that no other skill owns.                                            |
-| `subagent-delegation/assets/claude-code-agents/task-worker.md`     | Claude Code worker that makes one briefed change and reports its checks.                        |
-| `subagent-delegation/assets/claude-code-agents/research-worker.md` | Read-only Claude Code worker that answers one briefed question with evidence.                   |
+| `subagent-delegation/assets/claude-code-agents/task-worker.md`     | Optional worker template (`model: inherit`) for bounded edits and check reporting.              |
+| `subagent-delegation/assets/claude-code-agents/research-worker.md` | Optional read-only worker template (`model: inherit`) for evidence-backed findings.             |
 | `scripts/check_repo.py`                                            | This repository's own conventions ([Checks](#checks)).                                          |
 | `tests/`                                                           | pytest tests for `notebook_doctor.py`, `check_paper.py`, and `scripts/check_repo.py`.           |
 | `.github/workflows/ci.yml`                                         | Runs every check in [Checks](#checks) on each push to `main` and each pull request.             |
@@ -347,8 +343,8 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 - No licence file, so others have no stated right to reuse these skills.
 - `check_paper.py` tests cover its parsing, PDF checks, and `main()` flow with stubbed Tectonic output, not a real Tectonic compile. Run it on a paper after changing it.
 - `notebook_doctor.py` is not a secret scanner. Review notebooks manually before sharing them.
-- Skills are checked for structure, not behaviour: there is no evaluation suite that runs them with Haiku and Opus on sample tasks.
-- The Codex install in [Installation](#installation) follows the Codex docs and is untested, because Codex is not installed on the machine that maintains this repository. OpenCode, Antigravity, and Codex sessions never spawn workers.
+- Skills are checked for structure, not behaviour: there is no evaluation suite that runs them across different models and harnesses on sample tasks.
+- The Codex install in [Installation](#installation) follows the Codex docs and is untested, because Codex is not installed on the machine that maintains this repository.
 
 ## Documentation
 

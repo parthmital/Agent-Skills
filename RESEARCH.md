@@ -2,6 +2,32 @@
 
 Purpose: dated evidence behind this repository's design decisions. Read when: changing a skill's approach or revisiting a decision below.
 
+## Deterministic Tools, Title Case UI, E2E CI, and Agnostic Skills (2026-12-15)
+
+**Brief:** at the user's request, enforce Title Case across all user-facing text in `frontend-design`, mandate an exhaustive end-user and senior-designer critique before large frontend edits, require full keyboard navigation, descriptive hover/focus tooltips with keyboard shortcuts, consistent iconography, and smooth transitions everywhere, require complete E2E tests in CI, prefer short concise bullet points, prioritise deterministic CLI tools (such as Project Wallace for CSS/variables), remove mandatory Node.js / `npm run dev` coupling in `production-architecture`, and keep the entire repository model-agnostic, tech-stack-agnostic, and harness-agnostic.
+
+**Scope:** local `wallace-cli` 5.0.0 package (`package.json`, `README.md`, `dist/bin.mjs`), cached primary standards in `.agent-local/output/frontend-design-research/` (MDN `aria-keyshortcuts`, W3C APG Tooltip, WCAG 2.2 SC 1.4.13 and 2.4.11, NN/g Tooltip Guidelines, web.dev Animations Guide), web search on `@projectwallace/css-analyzer`, `knip`, `stylelint`, and `@axe-core/playwright`, and all 13 skills in this repository. Checked 2026-12-15.
+
+**Findings:**
+
+- `wallace-cli` 5.0.0 (`@projectwallace/css-analyzer`) deterministically parses stylesheets and reports total/unique counts and JSON detail for custom properties (CSS variables), colours, font sizes, font families, declarations, selectors, specificity, and at-rules.
+- Web search confirms `knip` (unused files/exports/deps), `stylelint` (style token enforcement), and Playwright with `@axe-core/playwright` (WCAG 2.1/2.2 DOM verification) run deterministically in CLI and CI without agent token burn.
+- WCAG 2.2 SC 1.4.13 requires hover/focus additional content (tooltips) to be dismissible (`Escape`), hoverable, and persistent, while SC 2.4.11 requires focused elements not to be obscured by sticky headers/footers. `web.dev` animations guidance confirms restricting transitions to GPU-composited `transform` and `opacity` avoids layout/paint thrash.
+- Repository audit found `production-architecture` hardcoding Node.js `npm run dev` regardless of stack, and `AGENTS.md`, `subagent-delegation`, `README.md`, and worker templates hardcoding Claude Code, Opus 5.5, Haiku 5.5, and `gemini-4-hydrogen-low`.
+
+**Decision:**
+
+- `AGENTS.md`: add short concise bullet rule, deterministic-tools-first rule, E2E CI coverage for interactive apps, and model-/harness-agnostic delegation.
+- `frontend-design`: mandate Title Case for all user-facing copy (superseding the 2026-11-30 sentence-case rule), exhaustive end-user and senior-designer critique before large edits, deterministic Project Wallace / `stylelint` / `axe-core` audits, full keyboard reach and unobscured focus, custom hover/focus tooltips (Title Case name, action description, shortcut), consistent vector iconography, and smooth composited transitions.
+- `production-architecture`: require complete E2E tests in CI covering every screen, route, interaction, component, tab, button, and flow, plus stack-native single-command local launch without adding Node.js or other extraneous runtimes.
+- `subagent-delegation` and repo-wide docs: remove hardcoded model names and single-harness restrictions, set worker template `model: inherit`, and update `README.md` orchestration and skill summaries.
+
+**Sources:**
+
+- Package inspected locally: `wallace-cli` 5.0.0 (`package.json`, `README.md`, `dist/bin.mjs`).
+- Standards and guides (opened in `.agent-local/output/frontend-design-research/`): [MDN `aria-keyshortcuts`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-keyshortcuts), [W3C APG Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/), [WCAG 2.2 SC 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html), [WCAG 2.2 SC 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html), [NN/g Tooltip Guidelines](https://www.nngroup.com/articles/tooltip-guidelines/), [web.dev High-Performance CSS Animations](https://web.dev/articles/animations-guide).
+- Web search (2026-12-15): `@projectwallace/css-analyzer`, `@projectwallace/css-code-quality`, `knip`, `stylelint`, `@axe-core/playwright`.
+
 ## Rigorous Testing, Lean CI, and Progressive Refactoring (2026-12-02)
 
 **Brief:** at the user's request, stop agents generating trivial or redundant tests and sprawling GitHub Actions pipelines, stop agents adding compatibility hacks or bad practices just to keep outdated tests green during codebase improvements, and encode standards directly in `AGENTS.md` and existing skills without adding a new skill.
@@ -49,6 +75,8 @@ Purpose: dated evidence behind this repository's design decisions. Read when: ch
 
 ## Frontend Hierarchy, Copy, and Commit Attribution (2026-11-30)
 
+**Superseded in part 2026-12-15:** `frontend-design` copy casing now mandates Title Case for all user-facing text. See Deterministic Tools, Title Case UI, E2E CI, and Agnostic Skills.
+
 **Brief:** at the user's request, make `frontend-design` produce a good result on the first attempt, fix flat visual hierarchy (everything looking the same, hard to navigate) and unpolished, wrongly cased UI copy, and remove every AI reference from commits made with `git-commit-and-push`.
 
 **Scope:** Nielsen Norman Group articles on visual hierarchy and the F-shaped reading pattern, and the Claude Code settings docs for `attribution` and `includeCoAuthoredBy`. Searched 2026-11-30.
@@ -71,6 +99,8 @@ Purpose: dated evidence behind this repository's design decisions. Read when: ch
 - Docs: [Claude Code settings](https://code.claude.com/docs/en/settings).
 
 ## Harness-Agnostic Skills and Worker Models (2026-11-30)
+
+**Superseded in part 2026-12-15:** hardcoded model names (`Opus 5.5`, `Haiku 5.5`) and single-harness delegation restrictions were removed across `AGENTS.md`, `subagent-delegation`, and `README.md` so all skills and worker templates stay model-agnostic and harness-agnostic. See Deterministic Tools, Title Case UI, E2E CI, and Agnostic Skills.
 
 **Brief:** at the user's request, make the repository work the same in Claude Code, OpenCode, Antigravity, and Codex, merge the two worker definition folders into one place, run Claude Code workers on Haiku 5.5 (at most `xhigh`) under an Opus 5.5 `medium` orchestrator, run Antigravity workers on Gemini 4 Hydrogen at Low or Medium under a Hydrogen High orchestrator, and allow delegation only in those two harnesses. Revised the same day: delegation in Claude Code only.
 

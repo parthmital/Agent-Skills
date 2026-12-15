@@ -1,14 +1,32 @@
 # Local Launch
 
-`npm run dev` at the root is the only launcher, cross-platform, via one Node script. Delete `start.ps1`, `start.sh`, and similar.
+Provide **one cross-platform single-command launcher** at the repository root using the **repository's own native runtime or task runner**. Never add Node.js, Python, or any extra runtime solely to orchestrate startup, and delete redundant OS-specific `start.ps1` / `start.sh` pairs.
 
-- First run installs everything (Node deps, `.venv` with Python deps, `.env` from the example). Later runs skip setup unless a lockfile hash (Git-ignored stamp) changed or an environment is broken.
-- Run Python via the `.venv` interpreter, no activation.
-- Interrupted setup must resume: write each stamp only after its step succeeds, run installs asynchronously with a SIGINT/SIGBREAK listener so an interrupt prints "run again to resume" instead of dying silently, and delete and rebuild a `.venv` whose interpreter or pip does not run. VS Code's Python auto-activation sends Ctrl+C into the terminal when a new `.venv` appears (`python-envs.terminal.autoActivationType: "shellStartup"` keeps auto-activation without it).
-- npm `allowScripts`: approve only reviewed install scripts, pinned (`npm install-scripts approve <pkg>`), never `--all`.
-- `.gitattributes` uses `* text=auto eol=lf` so Windows checkouts match the formatters and CI.
-- One titled terminal window per long-running process (frontend, backend, services, workers), else prefixed output in the main terminal.
-- The main terminal shows status, URLs, and crashes, and Ctrl+C kills every process tree and window.
-- Clean logs: summarise install noise, never hide errors. Fail fast on missing runtimes or busy ports. Never run pip `--quiet` in a blocking call: stream it, log large downloads and the install phase, print a heartbeat every ~20 s (unpacking PyTorch is silent for minutes), and keep `pip --log .cache/pip-install.log`. Register the launcher's own Ctrl+C handler only after setup, or it pre-empts setup's resume message.
-- **First setup "hangs" downloading PyTorch, a rerun completes**: often resolver backtracking from a version cap that conflicts with a transitive dependency (for example `websockets<14` against `langsmith`, which needs `>=15`), hidden by `--quiet`. Fix: remove or widen the cap. Check: `grep "looking at multiple versions" .cache/pip-install.log` is empty, and `pip install --dry-run --ignore-installed -r <reqs>` resolves in one pass.
-- Open the browser once the frontend responds, except in CI.
+## Choosing the Native Launcher Command
+
+- **JavaScript / TypeScript / Node.js already in the stack:** `npm run dev` (or `pnpm dev`, `bun run dev`, `yarn dev` matching the repo's lockfile) running a Node launcher script.
+- **Python-only stack:** `uv run dev`, `python scripts/dev.py` (bootstrapping and invoking `.venv` automatically), `just dev`, or `make dev` backed by a cross-platform Python launcher script.
+- **Go, Rust, JVM, .NET, Ruby, or polyglot without Node.js:** the stack's native command or task runner (`just dev`, `make dev`, `go run ./cmd/dev`, `cargo run`, etc.) backed by a single cross-platform script in the project's primary language.
+- **Multi-process apps (for example Python backend + JS frontend):** use the primary orchestration runtime already required by the project (never introduce a brand-new runtime).
+
+## Reliability Rules
+
+- **Idempotent first-run setup:** first run creates `.env` from `.env.example`, provisions repo-local environments/dependencies (such as `.venv` or `node_modules`), and writes a Git-ignored lockfile-hash stamp under `.agent-local/` or `.cache/`. Repeat runs skip setup unless a lockfile hash changed or the environment is broken.
+- **No manual activation required:** invoke repo-local interpreters and binaries directly (for example `.venv/bin/python` or `.venv/Scripts/python`, `node_modules/.bin/...`).
+- **Resume after interruption:** write each stamp only after its step succeeds, handle `SIGINT` / `SIGBREAK` during setup so an interrupt prints `"Run Again to Resume"` cleanly, and rebuild a broken environment automatically.
+- **Process supervision and clean teardown:**
+  - Give each long-running process (frontend, backend, services, workers) a titled terminal window or clearly prefixed output in the main terminal.
+  - Print service status, URLs, and crash diagnostics in the main terminal.
+  - Register a shutdown handler after setup so `Ctrl+C` terminates every child process tree and frees every port cleanly.
+- **Clean logs and fail-fast:** summarise noisy install output without hiding errors, fail fast on missing required runtimes or occupied ports, and open the browser once the frontend responds (skipping browser open in CI or headless environments).
+
+## Stack-Specific Pitfalls
+
+- **Python (`pip` / `.venv`):**
+  - Never pass `--quiet` to blocking `pip install` calls: stream progress, print a ~20 s heartbeat during large wheel unpacks (such as PyTorch), and write `pip --log .cache/pip-install.log`.
+  - If first setup hangs while a rerun completes, check for resolver backtracking from tight version caps: confirm `grep "looking at multiple versions" .cache/pip-install.log` is empty and `pip install --dry-run --ignore-installed -r <reqs>` resolves in one pass.
+  - Note VS Code `python-envs.terminal.autoActivationType: "shellStartup"` avoids injected `Ctrl+C` signals when a new `.venv` appears.
+- **Node.js (`npm`):**
+  - Approve only reviewed lifecycle install scripts explicitly (`npm install-scripts approve <pkg>` or project `allowScripts`), never `--all`.
+- **Cross-platform line endings:**
+  - Keep `.gitattributes` with `* text=auto eol=lf` so Windows checkouts match formatters and CI.

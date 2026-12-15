@@ -15,7 +15,7 @@ Papers go to reviewers who check every claim, so nothing in them is fabricated, 
 
 ## Process
 
-1. Read the project's paper README, paper skill, and build command (such as `npm run paper`) and follow them. Numbers come only from the project's result files.
+1. Read the project's paper README, paper skill, and build command (such as `make paper` or the repo build script) and follow them. Numbers come only from the project's result files.
 2. Venue: if the user or project already names a target journal, use it. Otherwise, with `internet-research`, shortlist journals whose aims and scope fit the paper's topic, method, and article type, and pick the most suitable one on scope fit, then indexing and reputation, open-access policy and fees, and review time. Confirm on the journal's or publisher's official author guidelines that it offers a downloadable LaTeX template. Drop any journal that does not and take the next best. State the choice, the runner-up, and the sources.
 3. Template: download the official template from that page into `.agent-local/downloads/<journal>/` (an untrusted download per `repo-local-workspace`), copy it into the paper folder, and build the paper from its sample `.tex`, class, and bibliography style, following the journal's guidelines (article type, abstract and keyword limits, section order, reference style). If the paper already uses that template, keep it. If it uses another, port the content into the official template.
 4. Tectonic: `$TECTONIC`, `PATH`, or `tectonic(.exe)` in or near the paper folder. If missing, ask, then install it per [references/latex-fixes.md](references/latex-fixes.md#install-tectonic).
