@@ -1,6 +1,6 @@
 interface:
   display_name: "Production Architecture"
-  short_description: "Re-architect for scale, modularity, zero redundancy, E2E CI, and native launch"
-  default_prompt: "Use $production-architecture to re-architect this repository so it is production ready, scalable, modular, free of redundancy, covered by complete E2E tests in CI, and launched with a stack-native single command."
+  short_description: "Improve the requested structure, CI coverage, or local launch"
+  default_prompt: "Use $production-architecture to improve the requested part of this repository and verify the affected boundaries."
 policy:
   allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 interface:
   display_name: "LaTeX Research Papers"
   short_description: "Fact-checked journal-template LaTeX papers"
-  default_prompt: "Use $latex-research-papers to finish this paper, compile it with Tectonic, and make the PDF clean."
+  default_prompt: "Use $latex-research-papers for the requested manuscript work. Preserve the venue and deliverables unless a change is requested."
 policy:
   allow_implicit_invocation: true

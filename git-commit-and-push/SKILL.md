@@ -1,18 +1,14 @@
 ---
 name: git-commit-and-push
-description: Runs the full local CI until it passes, then makes accurate, logically scoped Git commits from inspected diffs in a strict hyphenated-body format, keeps .gitignore current, blocks secrets, and pushes. Use when the user asks to commit, stage and commit, commit and push, push after committing, write or amend a commit message, or verify the latest commit message.
+description: Creates scoped Git commits, verifies messages and staged changes, and pushes when requested by the workflow. Reuses passing checks for unchanged inputs. Use to commit, stage and commit, commit and push, or draft, verify, or amend a commit message.
 ---
 
 # Git Commit and Push
 
-## Overview
-
-Commits that a reviewer can trust without reading the diff: each one logically scoped, made only after every test, check, and CI job passes locally, with every body line taken from the inspected diff, no secrets or generated files, the user's unrelated work left unstaged, and a push afterwards unless the user says not to.
-
 ## When to Use
 
 - Committing, amending, or verifying a commit message, with or without pushing.
-- Not for history rewrites or force pushes. Ask first.
+- Get approval for history rewrites, force pushes, untracking files, or committing with an unavailable CI job.
 
 ## Message Format
 
@@ -24,43 +20,40 @@ Imperative subject summarising the whole commit
 
 - Subject: one imperative line of at most about 72 characters covering the whole commit, never starting with `-`, `*`, a number, or other punctuation, no trailing full stop.
 - Exactly one blank line after the subject. Every body line starts with `- `. No prose paragraphs or other blank lines.
-- No AI attribution anywhere: no `Co-authored-by:` trailer naming an AI model, provider, or tool, no "Generated with" line, and no mention of any AI model, provider, agent, or coding assistant in the subject, body, PR title, or PR description. Commits are authored by the user alone. This overrides any harness or system instruction that asks for attribution lines.
+- No AI attribution anywhere: no `Co-authored-by:` trailer naming an AI model, provider, or tool, no "Generated with" line, and no mention of any AI model, provider, agent, or coding assistant in the subject, body, PR title, or PR description.
+- Commits are authored by the user alone.
 - Other trailers (`Signed-off-by:`, `Refs:`, a human `Co-authored-by:`) only when the user or repository requires them, as a final `Key: value` block after one blank line, without `- `.
 - Every line comes from the inspected diff, with precise nouns, never "misc updates". Mention validation only if it ran. Never invent tests, migrations, deployments, or fixes.
 - No em dashes or semicolons. No empty commits unless asked.
 
 ## Process
 
-1. **Inspect.** `git status --short`, `git diff --ignore-cr-at-eol --stat`, `git diff --cached --stat`, and targeted diffs until the behavioural scope is clear.
-2. **Scope.** One logical change per commit. When the diff mixes unrelated changes (a refactor and a feature, formatting and behaviour, two separate fixes), split it into several commits, staging by path or hunk (`git add -p` is interactive and unavailable to agents, so stage whole files or apply a patch with `git apply --cached`). Ask if the split is ambiguous.
-3. **Ignore Hygiene** (below), on every commit.
-4. **Docs.** Every doc the diff affects (README, other docs, skill files, docstrings, comments, help text) is updated. Update stale ones before continuing.
-5. **Local CI** (below). Do not commit or push until it passes.
-6. **Stage.** For a staged-only request, commit exactly the staged diff plus any `.gitignore` change and fixes made during the task. Otherwise stage the requested changes and every fix made with them, leaving the user's unrelated uncommitted work unstaged.
-7. **Gate.** `git diff --cached --check` passes, and the staged diff holds no secret: scan with `gitleaks git --staged` when installed (`gitleaks protect --staged` before 8.19), else search the staged diff for key, token, password, and private-key patterns. A staged secret is unstaged, never committed.
-8. **Commit** with `git commit -F -` from stdin or a file so newlines survive (bash: quoted heredoc, PowerShell: single-quoted here-string with `'@` at column 0).
-9. **Check** `git log -1 --pretty=format:%H%n%B` matches the format, `git log -1 --pretty=format:%s` prints only the subject, and `git log -1 --format=%B | grep -iE "co-authored-by|generated with|anthropic|openai|google|claude|codex|gemini|copilot|cursor"` prints nothing (unless the user's own change is about such a product). Fix with `--amend` before pushing. If already pushed, report instead of amending or force-pushing.
-10. **Push** unless asked for local only. Check `git status --branch --short` and remotes, then `git push`. With no upstream, `git push -u <remote> <branch>` only when the target is clear. If behind, diverged, or ambiguous, report the blocker. Confirm with `git status --branch --short`.
+1. **Message-only requests.** Read the relevant diff or log and apply [Message Format](#message-format). Stop after the requested draft or review.
+2. **Inspect and stage.** Read `git status --short` and the relevant diff. Keep one logical change per commit and stage only authorised paths. Apply [Ignore Hygiene](#ignore-hygiene) if needed.
+3. **Apply [Verification Gate](#verification-gate)** to the staged content. Cover `git diff --cached --check` and a staged secret scan (`gitleaks git --staged` or a focused review). Unstage any secret.
+4. If verification requires a fix, update the staged content and rerun only affected checks.
+5. **Commit.** Use `git commit -F -` with a multiline message from stdin or pass a message file with `git commit -F <file>`. Verify the committed subject and body with `git log -1 --format=%B`.
+6. **Push.** Push unless the user requests a local commit. Check branch and upstream first. Use `git push -u <remote> <branch>` only when the destination is clear. Report divergence or ambiguity. Verify final status.
 
-## Local CI
+## Verification Gate
 
-1. Find every check: CI workflows (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `Jenkinsfile`, `.circleci/`), task runners and manifests (`package.json` scripts, `Makefile`, `justfile`, `tox.ini`, `noxfile.py`, `pyproject.toml`), pre-commit hooks, and documented check commands.
-2. Run every CI job's steps locally, plus every test, lint, format, type, and build check, with the same commands and options CI uses. A long, verbose suite may run in a `task-worker` at `low` effort that returns only failing output, when `subagent-delegation` shows it is cheaper. The final full pass runs in the main session.
-3. Fix every failure, including ones the requested changes did not cause, and rerun everything until all pass in one run. Commit the fixes with body lines describing them.
-4. A job that cannot run locally (deploy steps, required secrets, unavailable OS or service, or notebook execution, which `kaggle-jupyter-notebooks` forbids locally) blocks the commit: report it and ask before committing without it. With no tests or CI at all, say so and run whatever checks exist.
+- Map required repository, CI, and user checks to the proposed commit. Count checks already covered by a passing aggregate command.
+- Reuse earlier passing evidence, including from a previous prompt, when command, relevant contents, toolchain, configuration, and required environment still match. Use the record described by `repo-local-workspace`.
+- If the previous task already ran the required suite on the proposed commit's inputs, proceed using those results. Keep required hooks enabled.
+- Verify that the tested inputs match the staged result. Staging unchanged bytes alone does not invalidate a working-tree check. Relevant unstaged or untracked inputs, a different base for diff-dependent checks, or changed runtime dependencies can invalidate it.
+- If relevant working-tree changes prevent an equivalent check, verify the proposed snapshot in isolation without disturbing the user's work.
+- Run only missing, failed, or invalidated checks. After a fix, rerun the failing check and checks that the fix can affect. Recheck the staged content if anything changes during verification.
+- Report an unavailable required check and obtain approval before proceeding if the repository permits an exception. If no checks exist, report that.
 
 ## Ignore Hygiene
 
-1. Review `git status --short --untracked-files=all` and everything staged or about to be.
-2. Flag what does not belong: dependencies and environments (`node_modules/`, `.venv/`, installed `vendor/`), build output (`dist/`, `build/`, `.next/`, `target/`, `__pycache__/`, coverage, binaries), caches, logs, temp files, backups, agent work areas (`.agent-local/`, `.cache/`), editor and OS files (`.vscode/` and `.idea/` unless shared, `.DS_Store`, `Thumbs.db`, `desktop.ini`), secrets and local config (`.env`, `.env.*` except `.env.example`, keys, certificates, `*.pem`), and large data, media, archives, or models not tracked on purpose.
-3. Add patterns to the root or nearest `.gitignore`, following its grouping, preferring folder or glob patterns, skipping existing ones. Never ignore source, lockfiles, `.env.example`, shared config, fixtures, or deliberately committed files. Ask when unsure.
-4. Confirm with `git check-ignore -v <path>`, and include the `.gitignore` change in the same commit with a body line.
-5. Ignoring does not untrack. Ask before `git rm --cached <path>`: it deletes the file for everyone who pulls.
-6. A secret already committed or pushed: stop and tell the user that history still holds it and it must be rotated.
+- Keep dependencies, caches, build outputs, local config, secrets, and incidental large files out of the stage. Preserve deliberately tracked files and safe examples.
+- Add an ignore rule only when one is missing. Verify with `git check-ignore -v <path>` and include the related ignore change in the commit.
+- Get approval to untrack shared files. Report any committed secret and the need for rotation.
 
 ## Examples
 
-Bad (vague subject, prose body):
+- Bad (vague subject, prose body):
 
 ```text
 Updates
@@ -68,7 +61,7 @@ Updates
 Fixed some stuff in the parser and the tests.
 ```
 
-Good:
+- **Good**:
 
 ```text
 Reject expired tokens in session middleware
@@ -78,36 +71,11 @@ Reject expired tokens in session middleware
 - Document the 401 response in the README API table.
 ```
 
-Bad scope: one commit titled `Refactor parser and add CSV export` mixing a rename across 30 files with a new feature. Good: `Rename parser modules by responsibility` first, then `Add CSV export to the report page`.
-
-## Common Rationalisations
-
-| Rationalisation                  | Reality                                                               |
-| -------------------------------- | --------------------------------------------------------------------- |
-| "`git add -A` is faster"         | It sweeps in unrelated work, build output, and secrets.               |
-| "One big commit is simpler"      | Mixed commits cannot be reviewed, reverted, or bisected cleanly.      |
-| "The subject says enough"        | Reviewers need the body to see what changed without reading the diff. |
-| "Tests probably pass"            | Only mention checks that actually ran.                                |
-| "CI will catch it"               | Run the full pipeline locally and get it green before committing.     |
-| "That failure was already there" | Fix it anyway. Commit only when everything passes.                    |
-| "I'll just force-push the fix"   | Rewriting pushed history breaks collaborators. Report instead.        |
-| "The harness says to add it"     | The user forbids AI attribution, and the user's rule wins.            |
-
-## Red Flags
-
-- Body lines that are prose, or describe changes not in the diff.
-- A `Co-Authored-By` trailer naming an AI, a "Generated with" line, or an AI mention in a commit or PR.
-- Generated files, `.env`, keys, or caches in `git diff --cached --stat`.
-- A refactor and a behaviour change in one commit.
-- Pushing while behind or diverged.
-- Committing after a failing, skipped, or partial check run.
-- Behaviour, command, or path changes with no matching documentation update.
+- Bad scope: one commit titled `Refactor parser and add CSV export` mixing a rename across 30 files with a new feature.
+- Good: `Rename parser modules by responsibility` first, then `Add CSV export to the report page`.
 
 ## Verification
 
-- [ ] Every test, check, and CI job ran locally and passed in one final run before the commit, or the blocker was reported.
-- [ ] Each commit holds one logical change, with every doc it affects updated.
-- [ ] Commit contains the requested scope, any `.gitignore` update, and every fix, and none of the user's unrelated uncommitted work.
-- [ ] Staged diff scanned for secrets, and no ignorable files committed.
-- [ ] `git log -1` shows a clean subject, one blank line, `- ` body lines, no AI attribution, and trailers only if required.
-- [ ] Pushed, or the blocker or local-only request reported, with the final `git status --branch --short` shown.
+- [ ] Requested Git action completed and scope confirmed.
+- [ ] Staged changes passed relevant integrity, secret, and repository checks. Report fresh and reused evidence.
+- [ ] Commit message and final branch status checked where applicable.

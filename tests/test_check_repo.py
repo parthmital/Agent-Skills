@@ -46,15 +46,6 @@ def test_file_names_follow_convention(check_repo, folder, name, ok):
     assert (check_repo.check_file_name("skill", folder, Path(name)) == []) is ok
 
 
-def test_intent_map_reports_missing_and_unknown_skills(check_repo):
-    agents = "- Commit: `git-commit-and-push`\n- Other: `no-such-skill`\n"
-    problems = check_repo.check_intent_map(
-        agents, ["git-commit-and-push", "project-docs"]
-    )
-    assert any("no-such-skill" in p for p in problems)
-    assert any("no route to `project-docs`" in p for p in problems)
-
-
 def test_punctuation_skips_markdown_code_only(check_repo):
     semicolon, em_dash = chr(0x3B), chr(0x2014)
     text = "\n".join(
@@ -100,8 +91,7 @@ def test_check_skill_catches_metadata_section_and_reference_errors(
         "  allow_implicit_invocation: true\n"
     )
     (skill / "agents" / "openai.yaml").write_text(valid_yaml, encoding="utf-8")
-    readme = "| `demo-skill/references/guide.md` | Guide |\n"
-    assert check_repo.check_skill(skill, readme) == []
+    assert check_repo.check_skill(skill) == []
 
     # Break front matter, sections, H1, yaml prompt/policy, and reference links at once.
     broken_skill = (
@@ -117,15 +107,14 @@ def test_check_skill_catches_metadata_section_and_reference_errors(
         "  default_prompt: Missing skill token\n"
     )
     (skill / "agents" / "openai.yaml").write_text(broken_yaml, encoding="utf-8")
-    problems = check_repo.check_skill(skill, "unrelated readme")
+    problems = check_repo.check_skill(skill)
     expected_fragments = [
         "front matter must have exactly",
-        "missing `## Red Flags`",
+        "missing `## Verification`",
         "differs from display_name",
         "does not name $demo-skill",
         "lacks policy.allow_implicit_invocation",
         "references/guide.md is not mentioned in SKILL.md",
-        "references/guide.md is not listed in README.md",
     ]
     for fragment in expected_fragments:
         assert any(fragment in item for item in problems), fragment
@@ -150,47 +139,3 @@ def test_check_headings_skips_fenced_code_blocks_and_flags_bad_prose_headings(
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     problems = check_repo.check_headings()
     assert problems == ["doc.md:5: heading case of Of"]
-
-
-def test_check_readme_validates_skill_table_order_and_folder_count(check_repo):
-    good = (
-        "## Skills\n\n"
-        "| Skill | Purpose |\n| --- | --- |\n"
-        "| `alpha` | A |\n| `beta` | B |\n\n"
-        "## Structure\n\n"
-        "each of the 2 skill folders.\n"
-    )
-    assert check_repo.check_readme(good, ["alpha", "beta"]) == []
-
-    bad = good.replace("| `alpha` | A |\n| `beta` | B |", "| `beta` | B |").replace(
-        "each of the 2 skill folders", "each of the 9 skill folders"
-    )
-    problems = check_repo.check_readme(bad, ["alpha", "beta"])
-    assert len(problems) == 2
-
-
-def test_check_agent_definitions_rejects_invalid_workers(
-    check_repo, tmp_path, monkeypatch
-):
-    agents_dir = tmp_path / "claude-code-agents"
-    agents_dir.mkdir()
-    monkeypatch.setattr(check_repo, "AGENTS_DIR", agents_dir)
-
-    (agents_dir / "task-worker.md").write_text(
-        "---\nname: task-worker\ndescription: Runs tasks.\nmodel: haiku\neffort: medium\n---\n",
-        encoding="utf-8",
-    )
-    assert check_repo.check_agent_definitions("claude-code-agents/task-worker.md") == []
-
-    (agents_dir / "Bad_Name.md").write_text(
-        "---\nname: other-name\ndescription: X\nmodel: haiku\n---\n",
-        encoding="utf-8",
-    )
-    problems = check_repo.check_agent_definitions("claude-code-agents/task-worker.md")
-    for fragment in [
-        "front matter lacks `effort`",
-        "must equal the file name `Bad_Name`",
-        "file name must be kebab-case",
-        "claude-code-agents/Bad_Name.md is not listed in README.md",
-    ]:
-        assert any(fragment in item for item in problems), fragment

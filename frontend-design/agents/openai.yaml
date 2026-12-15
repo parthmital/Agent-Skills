@@ -1,6 +1,6 @@
 interface:
   display_name: "Frontend Design"
-  short_description: "Critique-first, keyboard-ready UI with Title Case copy, icons, tooltips, and motion"
-  default_prompt: "Use $frontend-design to critique existing UI exhaustively, audit CSS variables with Project Wallace, study real references, and build an intuitive, keyboard-navigable, Title Case UI with consistent icons, descriptive shortcut tooltips, smooth transitions, and light/dark screenshot review."
+  short_description: "Scoped UI design, subject-first references, and focused verification"
+  default_prompt: "Use $frontend-design for the requested UI. Start visual references with the subject, preserve supported platforms, and verify the affected states."
 policy:
   allow_implicit_invocation: true

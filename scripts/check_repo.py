@@ -6,15 +6,9 @@ Exits 1 and lists every problem when:
 - a SKILL.md front matter has keys other than `name` and `description`,
 - a SKILL.md lacks a required section, or its H1 differs from `agents/openai.yaml` display_name,
 - `agents/openai.yaml` is missing a field or its default prompt does not name `$<skill>`,
-- a file in `references/`, `scripts/`, or `assets/` is not mentioned in its SKILL.md or
-  README.md, or breaks the file naming convention (kebab-case, Python snake_case),
+- a support file is unreferenced or breaks the file naming convention,
 - a Markdown heading breaks the heading case convention,
-- the AGENTS.md intent map does not route to exactly the skill folders,
-- a Claude Code worker definition in `subagent-delegation/assets/claude-code-agents/`
-  lacks required front matter fields or is not listed in README.md,
-- the README skills table or skill folder count does not match the skill folders,
-- any text file has an em dash, or a semicolon outside Markdown code (the AGENTS.md
-  Writing rule: this repository has no code that needs one).
+- any text file has an em dash or a semicolon outside Markdown code.
 Spec checks (name format, description length, links) are left to skillsaw.
 """
 
@@ -27,19 +21,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTIONS = (
-    "Overview",
-    "When to Use",
-    "Process",
-    "Examples",
-    "Common Rationalisations",
-    "Red Flags",
-    "Verification",
-)
+SECTIONS = ("Process", "Verification")
 OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
 SUPPORT_DIRS = ("references", "scripts", "assets")
-AGENT_FIELDS = ("name", "description", "model", "effort")
-AGENTS_DIR = ROOT / "subagent-delegation" / "assets" / "claude-code-agents"
 SKIPPED_DIRS = {".git", ".venv", ".cache", ".agent-local", "node_modules"}
 TEXT_SUFFIXES = {".md", ".py", ".tex", ".yaml", ".yml", ".toml", ".txt", ".json"}
 TEXT_NAMES = {".gitignore", ".gitattributes", ".prettierignore"}
@@ -72,7 +56,7 @@ def check_file_name(skill: str, folder: str, path: Path) -> list[str]:
     return [f"{skill}: {folder}/{path.name} must be {rule}"]
 
 
-def check_skill(skill: Path, readme: str) -> list[str]:
+def check_skill(skill: Path) -> list[str]:
     name, problems = skill.name, []
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     front = front_matter(text)
@@ -117,8 +101,6 @@ def check_skill(skill: Path, readme: str) -> list[str]:
                 continue
             if relative not in text:
                 problems.append(f"{name}: {relative} is not mentioned in SKILL.md")
-            if path.name not in readme:
-                problems.append(f"{name}: {relative} is not listed in README.md")
             problems += check_file_name(name, folder, path)
     return problems
 
@@ -194,66 +176,12 @@ def check_punctuation() -> list[str]:
     return problems
 
 
-def check_intent_map(agents: str, names: list[str]) -> list[str]:
-    routed = set(re.findall(r"^- .+: `([a-z0-9-]+)`", agents, re.MULTILINE))
-    problems = [
-        f"AGENTS.md intent map routes to `{n}`, which is not a skill folder"
-        for n in sorted(routed - set(names))
-    ]
-    problems += [
-        f"AGENTS.md intent map has no route to `{n}`"
-        for n in sorted(set(names) - routed)
-    ]
-    return problems
-
-
-def check_agent_definitions(readme: str) -> list[str]:
-    problems = []
-    for path in sorted(AGENTS_DIR.glob("*.md")):
-        where = f"{AGENTS_DIR.name}/{path.name}"
-        front = front_matter(path.read_text(encoding="utf-8")) or {}
-        problems += [
-            f"{where}: front matter lacks `{field}`"
-            for field in AGENT_FIELDS
-            if not front.get(field)
-        ]
-        if front.get("name") != path.stem:
-            problems.append(f"{where}: `name` must equal the file name `{path.stem}`")
-        if not KEBAB_FILE.match(path.name):
-            problems.append(f"{where}: file name must be kebab-case")
-        if where not in readme:
-            problems.append(f"{where} is not listed in README.md")
-    return problems
-
-
-def check_readme(readme: str, names: list[str]) -> list[str]:
-    problems = []
-    table = re.search(r"^## Skills\n(.*?)^## ", readme, re.MULTILINE | re.DOTALL)
-    rows = re.findall(
-        r"^\| `([a-z0-9-]+)` +\|", table.group(1) if table else "", re.MULTILINE
-    )
-    if rows != names:
-        problems.append(
-            f"README Skills table lists {rows}, expected the skill folders {names} in order"
-        )
-    count = re.search(r"each of the (\d+) skill folders", readme)
-    if not count or int(count.group(1)) != len(names):
-        problems.append(f"README must say `each of the {len(names)} skill folders`")
-    return problems
-
-
 def main() -> int:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     skills = skill_dirs()
-    names = [s.name for s in skills]
-    problems = check_readme(readme, names)
-    problems += check_intent_map(agents, names)
-    problems += check_agent_definitions(readme)
-    problems += check_headings()
+    problems = check_headings()
     problems += check_punctuation()
     for skill in skills:
-        problems += check_skill(skill, readme)
+        problems += check_skill(skill)
     for problem in problems:
         print(f"- {problem}")
     print(f"{len(skills)} skills checked, {len(problems)} problem(s).")

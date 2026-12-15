@@ -1,6 +1,0 @@
-interface:
-  display_name: "Subagent Delegation"
-  short_description: "Delegate to workers across any harness only when it lowers total usage"
-  default_prompt: "Use $subagent-delegation to decide which parts of this task are cheaper in a worker subagent, brief them at the lowest fitting tier and effort, and validate every result."
-policy:
-  allow_implicit_invocation: true
