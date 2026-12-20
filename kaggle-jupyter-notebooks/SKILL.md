@@ -5,72 +5,98 @@ description: Creates, edits, validates, repairs, diffs, and merges notebooks. Us
 
 # Kaggle Jupyter Notebooks
 
-## Runtime Selection
+## Process
 
-- Identify the target from the request or the existing notebook.
-- Apply Kaggle authoring, hardware, and budget rules to Kaggle targets.
-- Default to Kaggle GPU T4 x2 only for new Kaggle GPU workloads without a specified accelerator.
-
-## Rules
-
-1. Keep local work to static inspection and editing.
-   - Skip local kernels, training, `nbconvert --execute`, and installs of notebook runtime dependencies.
-   - Claim successful execution, speed, or metrics only with evidence from the target runtime.
-2. Never edit raw notebook JSON with text replacement. Use `nbformat` or `<doctor>`.
-3. Back up before mutating unless the file is clean in version control (`--backup` writes to `<repo>/.agent-local/backups/`).
-4. Preserve cell IDs, order, types, attachments, and unknown metadata unless the task or a fix requires a change.
-   - Clear counts only when applying the output policy. Keep untouched outputs and metadata otherwise.
-   - Restore committed cell IDs by position when the downloaded Kaggle notebook has matching cell sources.
-5. For Kaggle runtime edits, verify affected cells in a fresh top-to-bottom Kaggle run with no state from earlier runs.
-6. Kaggle notebooks must be self-contained. Supply modules absent on Kaggle through a Kaggle utility script or dataset.
-7. For Kaggle, read from `/kaggle/input/` (read-only), and write every output to `/kaggle/working/`.
-8. For affected long-running Kaggle stages, follow [liveness](references/kaggle-authoring.md#realtime-output-and-liveness). Log stage start, end, duration, and progress with ETA. Keep gaps under about 2 minutes.
-9. For affected multiprocessing, follow [deadlock prevention](references/kaggle-authoring.md#prevent-deadlocks). Use spawn with importable workers, one DataLoader per run, and timeouts on all waits.
-10. Budget changed Kaggle execution to finish in one session.
-    - Read [references/runtime-budget.md](references/runtime-budget.md) before creating a Kaggle notebook or changing its epochs, folds, seeds, model size, or search budgets.
+1. Identify the target from the request or notebook. Apply the Kaggle sections below only to Kaggle workloads.
+   - Default new Kaggle GPU workloads to T4 x2 when no accelerator is specified.
+   - Work locally on structure and source only. Never run kernels, training, `nbconvert --execute` or install notebook runtime dependencies locally.
+2. Run [scripts/notebook_doctor.py](scripts/notebook_doctor.py) with repo-local Python 3.11+ and `nbformat`.
+   - Use `inspect` for cells and saved outputs, `export-code` for cross-cell review.
+   - Unless clean in Git, back up before mutation (`--backup` uses `.agent-local/backups/`).
+3. Edit by ID or unique source with [nbformat](https://nbformat.readthedocs.io/en/latest/api.html) or the doctor. Never replace raw JSON text.
+   - Preserve unrelated IDs, order, types, attachments, metadata, counts and outputs.
+   - For matching downloaded Kaggle sources, restore committed IDs by position.
+   - For repairs or merges, retain each input, inspect defects and use `repair --backup` or [nbdime](https://nbdime.readthedocs.io/en/latest/).
+   - Resolve by identity and meaning. Rebuild with nbformat.
+   - Clear stale or oversized outputs as needed with `clean --backup`. Preserve report outputs and widgets unless requested (`--drop-widgets`).
+4. Run `validate` on changed notebooks, `diff` for identity or scope checks and `check-kaggle` for affected Kaggle contracts.
+5. Verify runtime changes on the target. For Kaggle, run top to bottom in a fresh session when authorised.
+   - Use [Kaggle CLI](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md) `kernels status` and `kernels output`. Check settings, logs, paths, metrics and deliverables.
+   - Claim execution, throughput or results only from target evidence.
 
 ## Kaggle Structure
 
-- Open with a Markdown overview.
-  - Summarise the goal, data sources, approach, and model.
-  - State hardware and estimated runtime against the session limit.
-  - Describe outputs and the `/kaggle/working/` layout.
-  - List the accelerator, attached datasets, and Internet requirement for `pip install`.
-- A markdown cell before every code cell: what it does, why, key choices, expected output. Update it when the code changes.
-- Numbered sections (setup, configuration, data, exploration, preprocessing, model, training, evaluation, visualisation, inference, export).
-- One configuration cell near the top for paths, seeds, hyperparameters, batch sizes, epochs.
-- One job per code cell.
+- Open with goal, data, approach, model, accelerator, attached inputs, Internet requirements, estimated runtime versus limit and output layout.
+- Number sections from setup through configuration, exploration, preprocessing, training, evaluation, plots, inference and export.
+- Give each code cell one job. Precede it with Markdown explaining purpose, choices and expected output. Update both together.
+- Centralise paths, seeds, hyperparameters, batch sizes and epochs near the top. Seed splits.
+- Keep notebooks self-contained. Supply missing modules via utility scripts or datasets. Read `/kaggle/input/` and write only under `/kaggle/working/`.
+- Embed the two Python templates below in their cells. Never depend on the installed skill directory at runtime.
 
-- Read [references/kaggle-authoring.md](references/kaggle-authoring.md) before creating a Kaggle notebook or changing its hardware, multiprocessing, training, inference, evaluation, plots, logging, or export.
+## Runtime Budget
 
-## Process
+1. Verify session limits and weekly quota for the accelerator. Historical estimates are 12 hours for CPU/GPU and 9 for TPU.
+   - List required stages, models, folds and outputs. Estimate from logs or data size and throughput, then multiply by 1.3.
+   - Subtract the larger of 45 minutes or 10% from the session limit for setup and variance.
+2. If required work exceeds budget, split independent models, seeds, folds, experiments or shards before coding. Preserve scope.
+   - Name in order (`<project>-01-<part>.ipynb`). Explain dependencies and report individual and total GPU hours against quota.
+   - Each saved run starts from original inputs, completes evaluation and exports independently. Attach finished outputs before ensemble or inference runs.
+   - Never rely on manual uploads mid-run or resuming unfinished sessions. Use checkpoints within the run.
+3. Set `RUN_START = time.time()` before installs. After batch probing, time representative steps using `time.perf_counter()` and synchronised accelerator boundaries.
+   - Log step and epoch timings. Reserve 1.5 times measured validation time for evaluation, inference, plots and archiving, increasing for known costs.
+   - Plan `min(max_useful, floor((budget - elapsed - reserve) / unit_seconds))` units. Log the plan and finish estimate before configuring cosine or OneCycle schedules.
+4. Before each unit, check elapsed time plus unit time and reserve against budget.
+   - When exhausted, log why, evaluate the best checkpoint and finish exports. Report any missed requirement.
+   - Schedule required units first. Only add requested, useful work supported by timings and validation.
+   - Consider extra folds, seeds, larger models or inputs, timed Optuna trials, augmentation or full refits. Respect early stopping.
 
-- `<doctor>` denotes [scripts/notebook_doctor.py](scripts/notebook_doctor.py), run with repo-local Python 3.11+ and `nbformat`.
+## Hardware and Throughput
 
-1. Choose the path for the task:
-   - **Small edit.** Locate the cell by ID or unique source. Preserve unrelated cells, outputs, settings, and metadata.
-   - **Repair or merge.** Inspect the defect.
-   - Keep each input version, merge by cell identity and meaning, and rebuild with `nbformat`.
-   - Use `repair --backup` when needed.
-   - **New or runtime refactor.** Follow the target's established notebook conventions and apply [Kaggle Structure](#kaggle-structure) for Kaggle. Use `export-code` only when it improves cross-cell review.
-   - **Stuck run.** Use logs from the target runtime to locate the last stage that made progress. For Kaggle, follow [the diagnosis workflow](references/kaggle-authoring.md#diagnosing-a-run-that-looks-stuck).
-   - Fix the affected stage and shared causes.
-2. Clear stale or oversized outputs when needed.
-   - Preserve report outputs and widget state unless requested otherwise.
-   - Use `clean --backup` and add `--drop-widgets` only for widget cleanup.
-3. Verify changed notebooks with `validate`.
-   - Use `check-kaggle` for affected Kaggle runtime or authoring contracts.
-   - Use `diff` for cell identity and unchanged scope when needed.
+- After imports, report CPU count, RAM available and total, working disk space, GPU count, names and VRAM via `nvidia-smi`.
+- Confirm device access through the framework inside workers when needed. Require two GPUs only for explicit dual-GPU workloads.
+- Benchmark before changing parallelism. For PyTorch DDP or Hugging Face, use one process per GPU.
+  - Write an importable script with `%%writefile` and run `!torchrun --nproc_per_node=2 train.py`.
+  - Use `accelerate.notebook_launcher(train_fn, num_processes=2)` only before any CUDA initialisation. Keep DataParallel as fallback.
+  - Use Keras MirroredStrategy or supported GPU modes for XGBoost, LightGBM, CatBoost and cuML.
+  - Distribute independent single-device models, folds, seeds, inference or embedding shards across available GPUs.
+- Probe per-device batches, catch OOM and leave about 10% headroom. Accumulate gradients for effective batch size.
+- On T4 use fp16 autocast with gradient scaling. Avoid bf16. Log peak allocation after initial steps and each epoch.
+- Split CPU workers across ranks. Reuse loaders across epochs with pinned memory, persistent workers and tuned prefetch when multiprocessing.
+- Parallelise CPU decoding and feature work. Back logged RAM caches with disk. Move expensive augmentation to GPU when CPU-bound.
+- Consider CNN `channels_last`, cuDNN benchmarking for fixed shapes without bitwise reproducibility requirements and compilation only for net session gains.
+- Investigate limiting idle devices with bounded [PyTorch profiling](https://docs.pytorch.org/docs/stable/profiler.html). Compare operator time, activity and memory on matched workloads.
+- **Post-training OOM with reserved memory.** Set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` before importing torch in every process. Spread models across devices.
+  - Outside the exception handler collect garbage, clear unused CUDA cache and retry once. Warn and record skipped items as failures.
+  - For Grad-CAM freeze weights, return `output.detach().requires_grad_()` from the hook and use `torch.autograd.grad(target, leaf)`.
+  - Compare against full backward maps on CPU within the target runtime.
 
-## Notebook Tools
+## Progress and Stall Recovery
 
-- Use `<doctor> inspect` to locate cells and review saved outputs.
-- Use nbformat for structural edits and validation.
-- Use nbdime for notebook diffs or Git merges when the workflow needs them.
-- Review conflict resolution and cell identities with `<doctor> diff`. [nbformat API](https://nbformat.readthedocs.io/en/latest/api.html), [nbdime](https://nbdime.readthedocs.io/en/latest/).
-- Check an authorised Kaggle run with `kernels status`.
-- Retrieve that run's logs and deliverables with `kernels output`.
-- Review the settings, logs, saved metrics, and output paths against the intended notebook. [Kaggle CLI notebook commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
+- Embed [assets/log_progress.py](assets/log_progress.py) in configuration. Keep timestamped, flushed stdout and `logs/notebook.log`. Log stage boundaries, duration and counts.
+- Wrap slow loops in `progress` for interactive tqdm, decile logs and ETA. Put it first in equal-length `zip` calls.
+- Wrap blocking downloads, builds, installs, reads and fits in `heartbeat`. Aim for two-minute updates. Supply changing status for stalled thread dumps.
+- Log loss, main metric, learning rate, throughput, duration and per-device utilisation and memory each epoch. Refresh curves inline.
+- Use Keras `verbose=2` or Trainer `disable_tqdm=True` with `logging_steps`. Keep redirected logs plain. Rank zero summarises all ranks.
+- Use importable workers with `multiprocessing.get_context("spawn")` in pools or joblib loky. Prefer ProcessPoolExecutor to surface killed workers.
+- Keep CUDA, torch and thread-pool calls out of CPU workers. Avoid forking after threads or CUDA start.
+- Bound futures, joins, process waits, polling and distributed collectives with timeouts. All ranks must reach every collective, including during evaluation.
+- Enable [faulthandler](https://docs.python.org/3/library/faulthandler.html) per worker. Re-arm repeating stack dumps after steps and cancel on exit.
+- Poll subprocesses each cycle. Relay complete log lines from binary offsets, retaining partial lines. Report worker job, step, loss and memory every five minutes.
+- Warn with log tails after prolonged inactivity. On nonzero exit stop peers and raise with the last 40 lines.
+- For hangs, locate the last logged cell and silent stretch. Compare past durations and diff the last successful run.
+- Check stacks, dead workers, forked locks, skipped collectives, OOM, prompts and pip resolution. Fix shared causes and instrument silent stages.
+- Distinguish inference from confirmed causes. Explain when to stop and restart the affected session.
+
+## Evaluation and Export
+
+- Save splits, features, checkpoints in `weights/`, fold outputs in `predictions/`, and JSON or CSV results in `metrics/`. Include `submission.csv` for competitions.
+- Track train and validation metrics per epoch and fold, cross-validation mean and standard deviation, and applicable competition metrics.
+- For classification report accuracy, per-class and averaged precision, recall and F1, confusion matrix, ROC and PR curves.
+- For regression report RMSE, MAE, R2, residuals and predicted versus actual. Use standard metrics for other tasks.
+- Show loss, metrics, learning rate, distributions and error analysis inline as relevant. Save PNGs in `plots/`. Summarise results and resource use.
+- Guard each post-training metric, plot and export stage. Log tracebacks, record failures in the manifest and continue to archive available results.
+- Explain the saved run's Output tab. End with [assets/zip_outputs.py](assets/zip_outputs.py) to check space, archive relative paths and display a download link.
+- Budget roughly twice the output size. Exclude caches and the archive itself. Store already compressed files without recompression.
 
 ## Verification
 

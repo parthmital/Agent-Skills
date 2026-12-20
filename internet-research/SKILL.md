@@ -36,7 +36,7 @@ description: Verifies external claims and compares options using cited evidence.
 - Compare licence files, package manifests, release notes, and the relevant docs when choosing a tool.
 - Confirm fit, cost, and trust manually. [curl](https://curl.se/docs/manpage.html), [jq manual](https://jqlang.org/manual/).
 - **Preserve and check evidence.** Use the workspace skill for repo-local artefacts and checksums.
-- Follow `project-docs` for changed links and record the findings in `RESEARCH.md`.
+- Follow `project-docs` for changed links. Record durable project decisions in `RESEARCH.md` when documentation is in scope.
 
 ## Verification
 

@@ -3,9 +3,12 @@
 
 Usage: python scripts/check_repo.py
 Exits 1 and lists every problem when:
+- AGENTS.md or a SKILL.md exceeds 500 lines or 3,000 o200k_base tokens,
+- the shared workflow owners and skill folders disagree,
 - a SKILL.md front matter has keys other than `name` and `description`,
 - a SKILL.md lacks a required section, or its H1 differs from `agents/openai.yaml` display_name,
 - `agents/openai.yaml` is missing a field or its default prompt does not name `$<skill>`,
+- a skill contains separate Markdown documentation,
 - a support file is unreferenced or breaks the file naming convention,
 - a Markdown heading breaks the heading case convention,
 - a Markdown prose sentence exceeds the repository's word limit,
@@ -15,19 +18,24 @@ Spec checks (name format, description length, links) are left to skillsaw.
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from itertools import pairwise
 from pathlib import Path
 
+import tiktoken
 import yaml
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(ROOT / ".cache" / "tiktoken"))
+MAX_LINES = 500
+MAX_TOKENS = 3000
 SECTIONS = ("Process", "Verification")
 OPENAI_FIELDS = ("display_name", "short_description", "default_prompt")
 MAX_SENTENCE_WORDS = 23
-SUPPORT_DIRS = ("references", "scripts", "assets")
+SUPPORT_DIRS = ("scripts", "assets", "tools")
 SKIPPED_DIRS = {".git", ".venv", ".cache", ".agent-local", "node_modules"}
 TEXT_SUFFIXES = {".md", ".py", ".tex", ".yaml", ".yml", ".toml", ".txt", ".json"}
 TEXT_NAMES = {".gitignore", ".gitattributes", ".prettierignore"}
@@ -47,6 +55,24 @@ MINOR_WORDS = {
 }
 
 
+def check_instruction_size(path: Path) -> list[str]:
+    """Count the whole instruction file, including front matter and code."""
+    relative = path.relative_to(ROOT).as_posix()
+    if not path.is_file():
+        return [f"{relative}: missing instruction file."]
+    text = path.read_text(encoding="utf-8")
+    tokens = len(tiktoken.get_encoding("o200k_base").encode_ordinary(text))
+    lines = len(text.splitlines())
+    return [
+        f"{relative}: {count} {unit} (maximum {limit})."
+        for count, unit, limit in (
+            (lines, "lines", MAX_LINES),
+            (tokens, "tokens", MAX_TOKENS),
+        )
+        if count > limit
+    ]
+
+
 def front_matter(text: str) -> dict | None:
     match = FRONT_MATTER.match(text)
     data = yaml.safe_load(match.group(1)) if match else None
@@ -55,6 +81,21 @@ def front_matter(text: str) -> dict | None:
 
 def skill_dirs() -> list[Path]:
     return sorted(p.parent for p in ROOT.glob("*/SKILL.md"))
+
+
+def check_workflow_owners(skills: list[Path]) -> list[str]:
+    """Compare skill names in the guide's ownership section with discovery."""
+    guide = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    section = guide.partition("### Workflow Owners\n")[2].partition("\n#")[0]
+    listed = set(re.findall(r"`([a-z0-9-]+)`", section))
+    discovered = {skill.name for skill in skills}
+    return [
+        f"AGENTS.md: missing SKILL.md for {name}."
+        for name in sorted(listed - discovered)
+    ] + [
+        f"AGENTS.md: list {name} under Workflow Owners."
+        for name in sorted(discovered - listed)
+    ]
 
 
 def check_file_name(skill: str, folder: str, path: Path) -> list[str]:
@@ -103,11 +144,14 @@ def check_skill(skill: Path) -> list[str]:
             f"`{interface.get('display_name')}`"
         )
 
-    for folder in SUPPORT_DIRS:
-        for path in sorted((skill / folder).rglob("*")):
-            relative = path.relative_to(skill).as_posix()
-            if "__pycache__" in path.parts or not path.is_file():
-                continue
+    for path in sorted(skill.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(skill).as_posix()
+        folder = relative.split("/", 1)[0]
+        if path.suffix.lower() == ".md" and relative != "SKILL.md":
+            problems.append(f"{name}: move {relative} into SKILL.md")
+        elif folder in SUPPORT_DIRS and "__pycache__" not in path.parts:
             if relative not in text:
                 problems.append(f"{name}: {relative} is not mentioned in SKILL.md")
             problems += check_file_name(name, folder, path)
@@ -238,7 +282,11 @@ def main() -> int:
     problems = check_headings()
     problems += check_sentence_lengths()
     problems += check_punctuation()
+    problems += check_instruction_size(ROOT / "AGENTS.md")
+    if (ROOT / "AGENTS.md").is_file():
+        problems += check_workflow_owners(skills)
     for skill in skills:
+        problems += check_instruction_size(skill / "SKILL.md")
         problems += check_skill(skill)
     for problem in problems:
         print(f"- {problem}")

@@ -55,7 +55,7 @@ description: Writes evidence-backed LaTeX resumes and LinkedIn copy. Use to crea
 4. Compile with `pdflatex` if available.
    - Run `pdflatex -interaction=nonstopmode -output-directory .agent-local/tmp/resume-build Resume.tex` in the workspace.
    - Read `Output written on ... (N page` in the log.
-   - Delete the build folder after checking the log.
+   - Inspect page count, extracted text and layout before removing disposable build files. Preserve requested PDFs and verification evidence.
 
 ### LinkedIn
 

@@ -1,5 +1,6 @@
 import ast
 import json
+from pathlib import Path
 
 import pytest
 
@@ -28,6 +29,20 @@ def write_notebook(path, cells, minor=4, ids=None):
     notebook = {"cells": raw, "metadata": {}, "nbformat": 4, "nbformat_minor": minor}
     path.write_bytes(json.dumps(notebook).encode())
     return path
+
+
+def test_bundled_cells_form_a_valid_kaggle_notebook(notebook_doctor, tmp_path):
+    assets = Path(notebook_doctor.__file__).parents[1] / "assets"
+    cells = [
+        ("markdown", "# Overview"),
+        ("markdown", "Configure progress logging."),
+        ("code", (assets / "log_progress.py").read_text(encoding="utf-8")),
+        ("markdown", "Archive outputs for download."),
+        ("code", (assets / "zip_outputs.py").read_text(encoding="utf-8")),
+    ]
+    path = write_notebook(tmp_path / "templates.ipynb", cells)
+    assert notebook_doctor.validate_notebook(path) == 0
+    assert notebook_doctor.check_kaggle(path) == 0
 
 
 def test_repair_upgrades_old_notebook_and_adds_ids(notebook_doctor, tmp_path):

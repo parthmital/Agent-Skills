@@ -1,9 +1,9 @@
 # Research
 
 Purpose: Record evidence behind decisions that may need revisiting. Read when: Revisiting a repository convention or tool choice.
-Last verified: 2026-12-15.
+Last verified: 2026-12-21.
 
-## Skill Authoring and Evaluation (2026-12-15)
+## Skill Authoring and Evaluation (2026-12-21)
 
 - **Brief.** Improve the repository's authoring workflow while preserving portable skills and scoped verification.
 - **Scope.** Reviewed Osmani's authoring and contribution guides, the Agent Skills specification and creator guides, and Anthropic and OpenAI guidance.
@@ -15,11 +15,14 @@ Last verified: 2026-12-15.
 - **Decision.** Adapt these practices in [skill-improvement](skill-improvement/SKILL.md).
 - Use targeted warnings and representative cases because the appropriate level of detail and evidence depends on the workflow.
 - Reuse the existing structural validators and use live agent evaluations when routing or output quality needs measurement.
+- This bundle keeps guidance in one file per skill. Only executable helpers, metadata and supporting assets load separately.
+- Skillsaw estimates length from characters. The merged LaTeX skill measured 3,422 tokens against an estimate of 3,348 before compression.
+- Use tiktoken for the exact [bundle limits](README.md#checks). Keep Skillsaw as an independent portability check.
 
 ## Mandatory Skill Compliance (2026-12-15)
 
 - Agents skipped full skill instructions, commit formatting, and verification gates when told to apply only the parts needed.
-- [AGENTS.md](AGENTS.md) requires agents to read each applicable `SKILL.md` and its relevant references before acting.
+- [AGENTS.md](AGENTS.md) requires agents to read each applicable `SKILL.md` before acting.
 - Agents must follow all mandatory rules, formats, tool constraints, and checks that apply to the scope.
 
 ## Deterministic Workflow Tools (2026-12-15)

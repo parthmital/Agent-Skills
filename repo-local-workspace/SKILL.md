@@ -106,7 +106,7 @@ repo/
 - Help text and messages a script prints are user-facing: capitalise each sentence, end it with a full stop, and avoid exclamation marks.
 - Results go in `.agent-local/output/<task>/` unless the user names another path.
 - Durable project code goes in the project.
-- Screenshots that the repository's docs embed go to `docs/screenshots/` (see `frontend-design`), not to `output/`.
+- Store embedded screenshots in the project's existing capture folder or default to `docs/screenshots/`. Follow `frontend-design`.
 - Never store secrets in scripts, logs, or outputs.
 
 ## Verification

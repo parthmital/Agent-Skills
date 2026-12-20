@@ -2,7 +2,7 @@
 
 Purpose: What shared rules apply across projects when this skill bundle is installed? Read when: Starting any task.
 
-Last verified: 2026-12-16.
+Last verified: 2026-12-21.
 
 ## Priority and Scope
 
@@ -12,9 +12,21 @@ Last verified: 2026-12-16.
 
 ## Skills
 
-- Before acting, check skill descriptions and read `SKILL.md` plus relevant references for every plausible match, including small edits, docs, and follow-up commits.
+- Before acting, check skill descriptions and read `SKILL.md` for every plausible match, including small edits, docs, and follow-up commits.
 - Follow all mandatory rules, formats, and verification gates. Run user-named skills in order and report evidence for their verification items.
-- Route repo docs to `project-docs` (via owning skill), instructions and recurring fixes to `skill-improvement`, and local artefacts and evidence to `repo-local-workspace`.
+- Apply shared rules once. Combine skills by deliverable, reuse common checks and follow each owner's rules within its scope.
+- A cross-reference does not authorise extra edits, external actions or repeated runs. Resolve a dependency once per task unless inputs change.
+- Keep this guide and each bundled `SKILL.md` within 500 lines and 3,000 tokens each, including front matter and code.
+- Keep skill documentation in its root `SKILL.md`. Use section links and reserve separate files for metadata, scripts, tools and assets.
+
+### Workflow Owners
+
+- `skill-improvement` owns instructions and recurring fixes. `project-docs` owns project document structure. Subject specialists supply the content.
+- `repo-local-workspace` manages local tools, artefacts and evidence. Use `internet-research` for external evidence and `git-commit-and-push` for Git delivery.
+- `production-architecture` covers structure, launch and CI. `naming-conventions` handles names. `security-hardening` covers defensive review and authorised fixes.
+- `frontend-design` owns interface behaviour, copy and captures. Apply project prose rules to documentation and preserve literal interface text.
+- `kaggle-jupyter-notebooks` owns notebook edits and runtime checks. Use saved outputs for documentation. Target runtime paths apply inside notebooks.
+- `latex-research-papers` owns academic manuscripts. `resume-and-linkedin` owns CVs and LinkedIn copy, including LaTeX resumes.
 
 ## Research and Judgement
 

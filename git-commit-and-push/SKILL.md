@@ -8,7 +8,7 @@ description: Prepares scoped Git changes and verifies commits and pushes. Use wh
 ## When to Use
 
 - Any commit, amend, push, ignore-rule update, or commit message draft or verification.
-- Ask for approval before history rewrites, force pushes, untracking shared files, or committing when a required CI job is unavailable.
+- Confirm authorisation for history rewrites, force pushes, untracking shared files or committing with a required CI job unavailable.
 
 ## Message Format
 
@@ -21,7 +21,7 @@ Imperative subject summarising the whole commit
 - Write one imperative subject, up to about 72 characters, covering the whole commit.
 - Start with a word. Avoid `-`, `*`, numbers, and other punctuation at the start.
 - Omit the trailing full stop.
-- Exactly one blank line after the subject. Every body line starts with `- `. No prose paragraphs or other blank lines.
+- Leave one blank line after the subject. Start each body line with `- `. Separate required trailers as described below.
 - Omit AI attribution from commit subjects, bodies, trailers, PR titles, and PR descriptions.
 - This includes `Co-authored-by:`, "Generated with", and mentions of AI models, providers, agents, or coding assistants.
 - Commits are authored by the user alone.
@@ -46,7 +46,7 @@ Imperative subject summarising the whole commit
    - Write the message in [Message Format](#message-format) using `git commit -F <file>` or stdin (`git commit -F -`).
    - Verify the committed subject and body with `git log -1 --format=%B`.
 5. **Push.** For a push-only request, start here and inspect the outgoing commits.
-   - Push after a commit unless the user requests a local commit.
+   - Push only when authorised. A commit request alone ends after commit verification.
    - Check branch and upstream first.
    - Use `git push -u <remote> <branch>` only when the destination is clear. Report divergence or ambiguity.
    - Verify branch status and the destination after pushing.

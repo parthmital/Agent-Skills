@@ -9,6 +9,13 @@ exclude:
   - "**/__pycache__/**"
 
 rules:
+  # The repository checker also counts exact o200k_base tokens and lines.
+  context-budget:
+    limits:
+      skill:
+        error: 3000
+      agents-md:
+        error: 3000
   # Flags prose rules (no semicolons in papers, Indian English) as Prettier-enforced. Prettier enforces neither.
   content-redundant-with-tooling:
     enabled: false

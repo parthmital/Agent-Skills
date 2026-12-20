@@ -5,7 +5,7 @@ Agent Skills bundles a shared agent guide with reusable skills. Each skill's `SK
 ## Use
 
 - Invoke a skill by name or let the harness select it.
-- Read the applicable `SKILL.md` and relevant linked references.
+- Read each applicable `SKILL.md`. It contains the full workflow, examples and troubleshooting guidance for that skill.
 - Follow all rules and checks for your scope. Ask for a full repository pass when needed.
 - Reuse passing checks when their relevant inputs still match. The [commit gate](git-commit-and-push/SKILL.md#verification-gate) applies this to staged changes.
 
@@ -91,10 +91,14 @@ On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AG
 
 - [Notebook doctor](kaggle-jupyter-notebooks/scripts/notebook_doctor.py) supports `inspect`, `validate`, `repair`, `clean`, `export-code`, `check-kaggle`, and `diff`. Use `--help` for options. The [notebook skill](kaggle-jupyter-notebooks/SKILL.md) describes when to use it.
 - [Paper checker](latex-research-papers/scripts/check_paper.py) compiles with Tectonic and checks LaTeX logs, references, and PDF output. Use `--help` for options. The [paper skill](latex-research-papers/SKILL.md) covers build and review.
+- [Progress logging](kaggle-jupyter-notebooks/assets/log_progress.py) and [output archiving](kaggle-jupyter-notebooks/assets/zip_outputs.py) are Kaggle cell templates. Embed both as described in the notebook skill.
 - Install Python dependencies in `.venv` from `requirements.txt`. Run helpers with the venv interpreter.
 
 ## Checks
 
+- Each complete `SKILL.md` and the shared `AGENTS.md` must fit 500 lines and 3,000 tokens, including metadata and examples.
+- [The repository checker](scripts/check_repo.py) counts `o200k_base` tokens with tiktoken. The first run downloads the vocabulary to `.cache/tiktoken/`.
+- Skillsaw independently caps its character-based estimate at 3,000. Both checks must pass.
 - In this repository, limit Markdown prose sentences to 23 words. The repository checker reports longer sentences.
 - [CI](.github/workflows/ci.yml) defines the required checks. Run these with the repo-local tools when a current result is needed.
 
@@ -111,6 +115,8 @@ npx --yes prettier@3.9.10 --check "**/*.{md,json,yaml,yml}"
 
 ## Maintain Skills
 
+- Keep [Workflow Owners](AGENTS.md#workflow-owners) in sync with skill folders. Use backticks for the exact skill names in that section.
+- Keep all skill documentation in the skill folder's root `SKILL.md`. The repository checker rejects additional Markdown files at any depth.
 - Follow [skill-improvement](skill-improvement/SKILL.md) to write, revise, or evaluate a skill and [repo-local-workspace](repo-local-workspace/SKILL.md) for tools and artefacts.
 
 ## Documentation

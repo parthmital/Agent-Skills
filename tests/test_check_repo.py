@@ -3,6 +3,43 @@ from pathlib import Path
 import pytest
 
 
+def test_bundle_reports_missing_and_unlisted_workflows(
+    check_repo, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    guide = tmp_path / "AGENTS.md"
+    guide.write_text(
+        "### Workflow Owners\n\n- `demo` and `retired-skill` own examples.\n"
+        "\n## Commands\n\nRun `git`.\n",
+        encoding="utf-8",
+    )
+    assert check_repo.check_workflow_owners([tmp_path / "demo", tmp_path / "new"]) == [
+        "AGENTS.md: missing SKILL.md for retired-skill.",
+        "AGENTS.md: list new under Workflow Owners.",
+    ]
+
+
+@pytest.mark.parametrize("relative", ["AGENTS.md", "demo/SKILL.md"])
+def test_bundle_limits_include_full_file_and_allow_exact_boundary(
+    check_repo, tmp_path, monkeypatch, relative
+):
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    path = tmp_path / relative
+    path.parent.mkdir(exist_ok=True)
+    # Five single-token words and a newline per line.
+    at_limit = "A B C D E\n" * 500
+    path.write_text(at_limit, encoding="utf-8")
+    assert check_repo.check_instruction_size(path) == []
+    path.write_text("Z " + at_limit, encoding="utf-8")
+    assert check_repo.check_instruction_size(path) == [
+        f"{relative}: 3001 tokens (maximum 3000)."
+    ]
+    path.write_text("\n" * 501, encoding="utf-8")
+    assert check_repo.check_instruction_size(path) == [
+        f"{relative}: 501 lines (maximum 500)."
+    ]
+
+
 @pytest.mark.parametrize(
     "heading",
     [
@@ -35,8 +72,8 @@ def test_heading_case_reports_wrong_words(check_repo, heading, wrong):
 @pytest.mark.parametrize(
     ("folder", "name", "ok"),
     [
-        ("references", "latex-fixes.md", True),
-        ("references", "fixes_latex.md", False),
+        ("assets", "resume-template.tex", True),
+        ("assets", "resume_template.tex", False),
         ("assets", "Resume.tex", False),
         ("scripts", "check_paper.py", True),
         ("scripts", "checkPaper.py", False),
@@ -70,16 +107,16 @@ def test_check_skill_catches_metadata_section_and_reference_errors(
 ):
     skill = tmp_path / "demo-skill"
     (skill / "agents").mkdir(parents=True)
-    (skill / "references" / "__pycache__").mkdir(parents=True)
-    (skill / "references" / "__pycache__" / "ignored.pyc").write_bytes(b"x")
-    (skill / "references" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (skill / "scripts" / "__pycache__").mkdir(parents=True)
+    (skill / "scripts" / "__pycache__" / "ignored.pyc").write_bytes(b"x")
+    (skill / "scripts" / "check_demo.py").touch()
 
     sections = "\n\n".join(f"## {name}\n\nBody." for name in check_repo.SECTIONS)
     valid_skill = (
         "---\nname: demo-skill\ndescription: Use when testing.\n---\n\n"
         "# Demo Skill\n\n"
         f"{sections}\n\n"
-        "See [guide](references/guide.md).\n"
+        "Run `scripts/check_demo.py`.\n"
     )
     (skill / "SKILL.md").write_text(valid_skill, encoding="utf-8")
     valid_yaml = (
@@ -114,10 +151,23 @@ def test_check_skill_catches_metadata_section_and_reference_errors(
         "differs from display_name",
         "does not name $demo-skill",
         "lacks policy.allow_implicit_invocation",
-        "references/guide.md is not mentioned in SKILL.md",
+        "scripts/check_demo.py is not mentioned in SKILL.md",
     ]
     for fragment in expected_fragments:
         assert any(fragment in item for item in problems), fragment
+
+
+@pytest.mark.parametrize(
+    "extra", ["README.md", "references/guide.md", "assets/nested/SKILL.md", "notes.MD"]
+)
+def test_skill_rejects_even_linked_extra_markdown(check_repo, tmp_path, extra):
+    (tmp_path / "SKILL.md").write_text(f"[Notes]({extra})", encoding="utf-8")
+    path = tmp_path / extra
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch()
+    assert f"{tmp_path.name}: move {extra} into SKILL.md" in check_repo.check_skill(
+        tmp_path
+    )
 
 
 def test_check_headings_skips_fenced_code_blocks_and_flags_bad_prose_headings(
@@ -152,6 +202,7 @@ def test_main_rejects_sentence_over_limit_and_reports_its_start(
         encoding="utf-8",
     )
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    (tmp_path / "AGENTS.md").write_text("# Rules\n", encoding="utf-8")
 
     assert check_repo.main() == 1
     assert capsys.readouterr().out.splitlines() == [

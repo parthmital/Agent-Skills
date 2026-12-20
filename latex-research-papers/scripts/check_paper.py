@@ -75,7 +75,7 @@ def find_tectonic(explicit: str | None, tex: Path) -> Path:
             if candidates:
                 return candidates[0]
     raise SystemExit(
-        "Tectonic not found: pass --tectonic PATH, set TECTONIC, or install it into the project (see references/latex-fixes.md, Install Tectonic)."
+        "Tectonic not found: pass --tectonic PATH, set TECTONIC, or install it into the project (see SKILL.md#install-tectonic)."
     )
 
 
@@ -322,7 +322,7 @@ def pdf_checks(
     bookmarks = len(reader.outline)
     report.append(f"Top-level PDF bookmarks: {bookmarks}")
     if bookmarks == 0:
-        problems.append("PDF has no bookmarks (see references/latex-fixes.md, Links)")
+        problems.append("PDF has no bookmarks (see SKILL.md#links)")
 
     labels = list(reader.page_labels)
 

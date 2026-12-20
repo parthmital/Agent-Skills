@@ -11,3 +11,4 @@ ruff==0.17.6
 skillsaw==0.23.0
 PyYAML==6.0.4
 markdown-it-py==4.3.0
+tiktoken==0.14.0

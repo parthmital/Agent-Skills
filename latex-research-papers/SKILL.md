@@ -7,31 +7,16 @@ description: Writes, edits, and verifies academic LaTeX manuscripts. Use for pap
 
 ## Process
 
-1. Scope the request to content, references, layout, venue, build, or a variant.
-   - Preserve the existing venue, template, and build command unless they are part of the task.
-2. Select a venue only when requested or required for submission.
-   - Use the official template, verify scope and author guidelines, and preserve class, style, and plot sources.
-3. Fact-check new or affected claims and citations. Reuse current claim-to-source evidence. Extend to the full paper when requested.
-4. For a requested or required submission variant, follow [the variant recipe](references/latex-fixes.md#submission-variants).
-5. For build or PDF verification, build only the requested or required deliverables.
-   - Use the project command or `python <skill>/scripts/check_paper.py main.tex` with the relevant entry file.
-   - Add `--render .agent-local/output/paper-pages` and `--check-links` to that run when needed.
-   - Use repo-local PDF dependencies. If Tectonic is missing and required, follow [references/latex-fixes.md](references/latex-fixes.md#install-tectonic).
-   - Retain the resulting PDF if it is the requested deliverable. Avoid a separate build for the same artefact.
-   - Review changed pages and any pages whose layout, references, or float placement shifted. Fix blockers per [references/latex-fixes.md](references/latex-fixes.md).
-   - Use `--allow REGEX` only for confirmed harmless template output.
-
-## Paper Tools
-
-- **Scope and venue.** Use `git diff` to isolate changed sources and `rg` to locate the affected figures, labels, bibliography entries, and template settings.
-- Check scope, submission limits, and class options in the venue's author instructions. [Git diff](https://git-scm.com/docs/git-diff), [ripgrep](https://github.com/BurntSushi/ripgrep).
-- **Evidence and citations.** Use Crossref DOI lookup for bibliographic metadata and Crossref's Retraction Watch data for a status check.
-- Confirm metadata, publication status, and claim support against the publisher and the cited passage. [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Retraction Watch data](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/).
-- **Source, build, and layout.** Use ChkTeX for relevant LaTeX lint warnings and the existing build or `check_paper.py` for compiled output.
-- Use PyMuPDF to inspect rendered pages, link targets, annotations, and the outline when needed.
-- Review float placement, readability, and venue compliance on the affected pages. [ChkTeX](https://ctan.org/pkg/chktex), [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/tutorial.html).
-- **Variants.** Use `pdfinfo` and `pdftotext` to check changed page counts, metadata, and searchable text.
-- For anonymisation, inspect identifying text, metadata, link targets, and rendered pages. [pdfinfo](https://manpages.debian.org/bookworm/poppler-utils/pdfinfo.1.en.html), [pdftotext](https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html).
+1. Preserve the venue, template, class, plot sources and build command unless in scope. Use `git diff` and `rg` to locate affected material.
+2. Select a venue only when requested or necessary. Verify official scope, template, submission limits and author instructions.
+3. Check affected [evidence and citations](#evidence-and-citations). Extend to the whole paper only on request.
+4. Derive required [submission variants](#submission-variants). Use ChkTeX for relevant lint checks.
+5. Build requested deliverables once using the project command or [scripts/check_paper.py](scripts/check_paper.py) with repo-local dependencies.
+   - Run `python <skill>/scripts/check_paper.py main.tex`. Adjust entry file and add `--render .agent-local/output/paper-pages` or `--check-links` as needed.
+   - [Install Tectonic](#install-tectonic) if required. Retain requested PDFs. Use `--allow REGEX` only for confirmed harmless template output.
+6. Review changed and displaced pages for readability, layout, references, links and venue compliance. Apply [Fixes](#fixes).
+   - Check page counts, metadata and searchable text with `pdfinfo` and `pdftotext`.
+   - Inspect rendered pages, annotations, links and outlines with PyMuPDF. Check all for identifying details when anonymising.
 
 ## Rules
 
@@ -48,9 +33,8 @@ description: Writes, edits, and verifies academic LaTeX manuscripts. Use for pap
 - Trace results, numbers, and figures to project result files.
 - Trace external claims to opened sources per `internet-research`. Match the evidence on scope, causality, and novelty.
 - Remove unverifiable claims and report them.
-- For references in scope, open the DOI or publisher page when existing evidence is insufficient.
-- Check access, retraction status, and the passage that supports the claim.
-- Verify authors, title, venue, year, volume, issue, pages, and DOI. Report claims backed by an abstract alone.
+- Check metadata and status via [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) and [Retraction Watch](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/).
+- Verify publisher passages, authors, title, venue, year, volume, issue, pages and DOI. Report access gaps and abstract-only support.
 - Use published, peer-reviewed journal or conference papers, preferably recent. Exclude preprints, books, unreviewed sources, and invented entries.
 - Drop or report claims with only preprint support.
 - Match every citation to one entry and cite every entry. Use a `doi` or a verified `url`.
@@ -59,14 +43,99 @@ description: Writes, edits, and verifies academic LaTeX manuscripts. Use for pap
 
 ### Prose and PDF
 
-- No semicolons in the paper's text, captions, or highlights: split the sentence or use a comma and conjunction.
-- Only syntax that needs one (TikZ, the class's author-year multi-citation separator) is exempt.
-- Avoid first person and "the authors" as a stand-in throughout the paper.
-- Apply this to the abstract, captions, highlights, acknowledgements, and appendices.
-- Make the work the subject (`This study proposes`, `The model achieves`) or use the passive voice.
-- Only verbatim quotations and proper names are exempt.
+- Apply the shared punctuation rules to all paper prose, including captions and highlights. Preserve required TikZ and class syntax.
+- Avoid first person and "the authors" throughout, except proper names and quotations. Make the work the subject or use passive voice.
 - `hyperref` loaded once (many classes load it), citations, cross-references (`\ref`, `\cref`, never typed numbers), URLs (`\url`, `\href`), and DOIs are clickable.
 - The PDF has numbered bookmarks for the title, abstract, every section, and the references.
+
+## Fixes
+
+- Read the section for the requested variant or the problem `check_paper.py` or the rendered pages show.
+
+### Submission Variants
+
+- Derive each requested or required variant from `main.tex`. Define `\Anonymised`, `\TitlePage`, or `\NoReferences` in its wrapper, then `\input{main}`. Guard variant content using `\ifdefined`.
+- In `main-anonymised.tex`, strip names, emails, affiliations, ORCIDs, PDF author metadata, and identifying links.
+- Use "Anonymous" in the running head.
+- Build `supplementary-anonymised.tex` when a separate supplement is required.
+- In `main-title-page.tex`, include the full title, authors in order, affiliations, abstract, and 3 to 5 keywords.
+- Ask for any missing corresponding author name, institutional email, phone, or postal address.
+- End the copy after the corresponding author with `\expandafter\endinput\fi`.
+- End its wrapper with `\end{document}`.
+- In `main-no-references.tex`, omit the reference list and keep citations resolved using the [bibliography recipe](#bibliography).
+- Link variants with `\externaldocument{main\Variant}` per the [links recipe](#links).
+
+### Install Tectonic
+
+- Follow `repo-local-workspace` for local installation. Ask before overwriting an existing binary.
+- Save `https://drop-ps1.fullyjustified.net` (Windows) or `https://drop-sh.fullyjustified.net` (POSIX) to `.agent-local/downloads/` and read it.
+- Run from the build folder or repo root with `powershell -ExecutionPolicy Bypass -File <script>` or `sh <script>`. Avoid piping to `iex` or `sh`.
+- Report the installed version (the installer selects it, 0.17.0 in October 2026). Keep `tectonic(.exe)` and `.cache/` ignored and off `PATH`.
+- Expect package downloads on first run. Keep `--reruns 3` to avoid six-pass loops in Tectonic 0.15.
+
+- **`check_paper.py` fails with `FileNotFoundError: [WinError 2]` at `compile_paper`**: a relative `--tectonic ./tectonic.exe` is resolved from another working directory.
+  - Pass an absolute path. Check: the log shows `$ tectonic.exe ...` followed by TeX output.
+- **`Undefined control sequence` at `\fpeval` or at `\usepackage{xfp}`**: Tectonic's bundle has neither.
+  - Compute derived numbers (differences, ratios, ranges) in the script that generates the values, not in TeX.
+  - Check: the PDF shows the number.
+
+### Overflow
+
+- Figures: `\includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]`. Use `\columnwidth` in two columns. Crop with `trim`, `clip` (`\adjincludegraphics`).
+- Tables: `tabularx` with ragged `X` or `p{}` columns, split cells, `\small`, smaller `\tabcolsep`.
+- Then `adjustbox` `max width=\linewidth` if still readable. `longtable` beyond a page.
+- Equations: `multline`, `split`, `aligned`.
+- URLs, paths, identifiers: `xurl`, `\nolinkurl`, `\renewcommand{\_}{\origunderscore\allowbreak}` after `\let\origunderscore\_`, `\detokenize{#1}` in macros, never `\path` in macro arguments or captions.
+- `\setlength{\emergencystretch}{2em}`.
+- Template-internal (for example an empty box in a class `\maketitle`): confirm in the PDF, then `--allow`.
+
+### Placement
+
+- Floats: `[htbp]` right after the first-mentioning paragraph. Use `figure*` just before it.
+- `\usepackage[section]{placeins}` and `\FloatBarrier`, with `\topfraction` 0.9, `\textfraction` 0.07, `\floatpagefraction` 0.8.
+- If floats still drift: non-floating `minipage` environments that set `\@captype` and keep the class caption style, plus `\raggedbottom`.
+- **Two-column `table*` floats land two pages after citation.** Full-width floats queue in order, and only two or three fit per float page.
+  - Move tables whose numbers already appear in the text to the appendix.
+  - Or use `\scriptsize` or narrower columns until the floats fit the next page.
+  - Moving a float's source earlier only shifts the drift to the floats before it.
+  - Check: `check_paper.py` reports no float more than one page after its first mention.
+
+### Bibliography
+
+- Metadata: Crossref `https://api.crossref.org/works?query.bibliographic=<title>&rows=2` (space out to avoid 429), arXiv batch `https://export.arxiv.org/api/query?id_list=ID1,ID2` (to trace preprints to their peer-reviewed venue), and publisher pages.
+- DBLP, IEEE Xplore, and JSTOR block automation. Full author lists and DOI-version pages.
+- DOI returning 403 or 202: fine if `https://doi.org/<doi>` redirects (302) to the right publisher.
+- Brace acronyms in bibliography titles (`{BERT}`). Follow the [citation rules](#evidence-and-citations) for preprints.
+- `volume and number` (plainnat): drop `number` from `@inproceedings`. `empty pages` for venues without pages: `--allow`, never invent pages.
+- Order: `\usepackage[numbers,sort&compress]{natbib}` with `unsrtnat`, while `plain` and `plainnat` sort alphabetically.
+- **No-references copy**: keep `\bibliography` and, under `\ifdefined\NoReferences` inside `\makeatletter`, redefine `thebibliography` as `{\setbox0=\vbox\bgroup\list{}{\usecounter{enumiv}}}{\endlist\egroup}` so citations keep their numbers.
+  - Without `\usecounter{enumiv}`, `\bibitem` fails with `Undefined control sequence` at `\@listctr`.
+  - Check: the PDF has no reference list and no `[?]` citations.
+
+### Links
+
+- `\usepackage{doi}` with natbib.
+- If a `.bst` calls `\doi` with `dx.doi.org`, define `\newcommand*{\doi}[1]{\href{https://doi.org/#1}{\path{#1}}}`.
+- `unsrt` and `plain` drop `doi` and `url` fields.
+- `cleveref` after `hyperref` with `[capitalise,noabbrev]`, and `\hypersetup{pdftitle=..., pdfauthor=...}`.
+- Duplicate destinations: give the counter a unique `\theH<counter>`, for algorithmicx `\def\theHALG@line{\thealgorithm.\arabic{ALG@line}}`.
+- **Missing PDF bookmarks or empty `main.out`.** Remove the Elsevier `\let\WriteBookmarks\relax` override.
+  - Add `\hypersetup{bookmarksnumbered=true}`, `\pdfbookmark[1]{...}{...}` before `\maketitle` (title) and after each `\section*`, and `\apptocmd{\bibsection}{\pdfbookmark[1]{References}{references}}{}{}`.
+  - CAS writes the abstract verbatim to `\jobname.abs` and drops a leading command, producing `[1]Abstractabstract`.
+  - Put `\pdfbookmark[1]{Abstract}{abstract}` immediately before `\begin{abstract}`.
+  - Check: pypdf `reader.outline` titles and `get_destination_page_number`.
+- Harmless stderr: Fontconfig errors, invalid UTF-8 notes from upstream packages.
+- **Separate supplement for a page limit.**
+  - Share packages and macros via `\input` of `paper-preamble.tex` in both files.
+  - Load `\usepackage{xr-hyper}` before `hyperref`.
+  - Use `\externaldocument[S-]{supplementary\Variant}` in the manuscript and `[M-]{main\Variant}` in the supplement.
+  - Number supplement sections, figures, tables, equations, and algorithms with S prefixes, e.g. `\renewcommand{\thetable}{S\arabic{table}}`.
+  - `\cref{S-label}` works across files.
+  - Retain Tectonic `.aux` files with `--keep-intermediates`.
+  - Build each pair in manuscript, supplement, manuscript order.
+  - hyperref may print `Invalid page number (0)` once per cross-file link. GoToR links still use named destinations.
+  - In a `onecolumn` supplement, `[!tp]` floats land above `\maketitle`, so place early algorithms and tables with `[H]`.
+  - Check: `check_paper.py` on both files, and the page count of the manuscript and its anonymised copy (a shorter author footnote moves floats).
 
 ## Verification
 

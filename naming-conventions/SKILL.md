@@ -20,10 +20,10 @@ description: Defines and applies descriptive repository names using language and
    - Required framework and tool names include `page.tsx`, `Dockerfile`, `SKILL.md`, `__init__.py`, and `pyproject.toml`.
    - External contracts also include published APIs, URLs, production database objects, and environment variables other systems read.
    - Keep them. Get approval and retain a compatibility path if requested.
-2. Follow the language's official style and linter.
+2. Follow repository conventions and configured linters. Resolve conflicts using the project guide and affected contracts.
+3. Where the project is silent, follow the language's official style.
    - Use Python PEP 8 and Ruff `N` rules, Effective Go, and Rust RFC 430 as applicable.
    - Use Java and Kotlin conventions or the established TypeScript `@typescript-eslint/naming-convention` rule.
-3. The repository's recorded conventions in the `Conventions` section of its `AGENTS.md`.
 4. The defaults below.
 
 ## Defaults
@@ -61,7 +61,7 @@ description: Defines and applies descriptive repository names using language and
 1. Find conventions for the affected kinds in linter config, tracked paths, and nearby identifiers.
    - Count patterns when an audit needs to resolve inconsistent usage.
 2. Choose names by [Precedence](#precedence).
-   - Record only affected name kinds in the target `AGENTS.md` `Conventions` section.
+   - When establishing standards, record affected name kinds in the project's `AGENTS.md` under `Conventions`.
    - Give reasons for exceptions. Follow the `project-docs` format.
 3. For requested enforcement, use the repository's existing linter when one supports the language.
    - Use ls-lint for paths. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html).
