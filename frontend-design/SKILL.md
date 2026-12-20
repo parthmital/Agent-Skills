@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Designs and verifies user-facing interfaces on supported platforms. Use when building or changing screens, components, visual style, copy, navigation, accessibility, motion, or UI screenshots for a site, app, game, launcher, or dashboard.
+description: Designs and verifies user-facing interfaces on supported platforms. Use when planning UI technology, matching a reference, recreating a frontend, or building or changing screens, components, visual style, copy, navigation, accessibility, motion or screenshots.
 ---
 
 # Frontend Design
@@ -8,6 +8,7 @@ description: Designs and verifies user-facing interfaces on supported platforms.
 ## Process
 
 1. Define the user task, affected screens and states, supported viewports, input methods, and themes.
+   - For a required match, apply [reference matching](#reference-matching) before choosing a framework or changing shared components.
    - Use the brief and existing product constraints.
    - Keep a desktop-only app desktop-only.
 2. Review existing design evidence. Inspect affected flows and shared components. Use [the review tools](#review) when they answer a gap in the evidence.
@@ -24,6 +25,15 @@ description: Designs and verifies user-facing interfaces on supported platforms.
    - For interactive controls, verify keyboard operation and focus in the running UI.
    - Fix observed defects and recheck affected states and shared behaviours.
 6. Update existing design docs or screenshots when the change makes them stale. Create new artefacts only when the deliverable needs them.
+
+## Reference Matching
+
+- Identify the authoritative version and required screens, states and configurations. Preserve reference copy, layout, assets and interactions wherever they override design defaults.
+- Capture the original or use supplied baselines. Control viewport, scale, fonts, theme, data and animation timing. Resolve missing references before dependent work.
+- Test the hardest representative screen and interaction in the proposed renderer on each materially different target. Use real controls and assets.
+- Compare native or browser captures against the reference. For pixel-perfect work require identical dimensions and zero differing decoded pixels unless explicitly agreed otherwise.
+- Keep references, actual captures and diffs. Investigate mismatches without masking regions, increasing tolerances or replacing the original baseline.
+- Verify behaviour separately. Repeat across the required scope before claiming parity. Report untested cases.
 
 ## Design Criteria
 
@@ -142,6 +152,7 @@ Export Report as PDF…
 
 ## Verification
 
+- [ ] For required matches, report the reference, tested configurations, pixel differences where applicable and interaction results.
 - [ ] Record the changed journey, states, and supported configurations exercised. Cite matching test results or capture direct observations.
 - [ ] Record any accessibility, keyboard, or copy checks that remain open.
 - [ ] Screenshots and design notes updated where needed.

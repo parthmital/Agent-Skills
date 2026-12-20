@@ -22,7 +22,7 @@ Last verified: 2026-12-21.
 ### Workflow Owners
 
 - `skill-improvement` owns instructions and recurring fixes. `project-docs` owns project document structure. Subject specialists supply the content.
-- `repo-local-workspace` manages local tools, artefacts and evidence. Use `internet-research` for external evidence and `git-commit-and-push` for Git delivery.
+- `repo-local-workspace` manages local tools, artefacts and evidence. Use `internet-research` for reuse decisions and external evidence and `git-commit-and-push` for Git delivery.
 - `production-architecture` covers structure, launch and CI. `naming-conventions` handles names. `security-hardening` covers defensive review and authorised fixes.
 - `frontend-design` owns interface behaviour, copy and captures. Apply project prose rules to documentation and preserve literal interface text.
 - `kaggle-jupyter-notebooks` owns notebook edits and runtime checks. Use saved outputs for documentation. Target runtime paths apply inside notebooks.
@@ -32,7 +32,9 @@ Last verified: 2026-12-21.
 
 - Reuse passing prior, repo, or CI results when inputs, environment, and requirements still match.
 - Treat memory as a dated lead, not a source. Verify user claims on code, data, and the world before relying on them.
-- Use `internet-research` before non-trivial work, technology choices, or external claims unless the repo settles the change.
+- Load `internet-research` by default before non-trivial work, technology choices or external claims, even without an explicit research request.
+- For new projects, features, integrations, ports and rewrites, complete its reuse check before choosing architecture, scaffolding or coding.
+- A fixed stack or reference project still leaves reuse open. Skip research only for fully determined local changes such as typo fixes.
 - Compare official docs for the target version with practitioner reports, and report material disagreements.
 - Treat user-suggested approaches as candidate hypotheses. Compare researched options, pick the best sound path, and state material departures briefly.
 - Adopt the user's suggestion if equally good or insisted on, respecting the Ask rule.
@@ -48,12 +50,22 @@ Last verified: 2026-12-21.
 - Omit em dashes and semicolons in human-read text (use full stops, commas, colons, parentheses, or separate sentences).
 - Syntax exception: JS, CSS, C, Java terminators, shell chaining, and LaTeX `--` ranges outside human-read strings and comments.
 
+## Planning and Feasibility
+
+- Before non-trivial work, present a complete top-down plan. Start with outcomes, hard requirements, preferences, exclusions and materially different interpretations.
+- Map each requirement to an acceptance check, target conditions and baseline where applicable. Clarify consequential gaps using the Ask rule.
+- Order discovery, reuse research, feasibility checks, implementation, integration and final verification by dependency. Identify costly decisions, risks and fallback options.
+- Keep choices provisional until evidence supports every hard requirement. Never trade one away for convenience, reuse or better performance elsewhere.
+- Before committing to a costly approach, test its riskiest assumptions with the smallest representative working prototype unless matching evidence already exists.
+- If a check fails or remains blocked, pause dependent work. Diagnose, test alternatives and update the plan before proceeding. Continue independent work.
+- Recheck requirements at each milestone and report final evidence and gaps per requirement. Never relax acceptance criteria without user agreement.
+
 ## Implementation
 
-- Never cut corners. Plan top-down incrementally: interpret tasks, present materially different interpretations, and set verifiable goals before building foundations and details.
+- Implement the verified plan incrementally. Build foundations before dependent details.
 - Search installed skills for error text before debugging, and record hard or repeated fixes.
 - Prefer existing deterministic tools (CLI, linters, type checkers, E2E runners, scanners), then reusable repo-local scripts, before manual inspection.
-- Do not reinvent the wheel. Adopt the best researched solution with minimal complexity and low overall token usage.
+- Reuse as much suitable existing code as possible. Explain what remains to build and why before writing it.
 - Write minimal code without unrequested features, abstractions, configurability, or premature optimisation. Delete unused code you introduce, and keep code focused and DRY.
 - Follow repo tooling, package managers, and style, replacing flawed structure cleanly instead of adding workarounds. Add dependencies only when justified and repo-local.
 - Follow repo naming conventions, or `naming-conventions` otherwise (one convention per identifier kind, named for what it is or does).
