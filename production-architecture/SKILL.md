@@ -18,17 +18,17 @@ description: Improves software structure and operational workflows. Use for modu
 ## Zero Redundancy
 
 - Give each rule, data shape, and config one home.
-- Use `jscpd` for token-based copy/paste detection when the project has no suitable clone scanner.
-  - Set `--min-lines` and `--min-tokens` for the smallest useful clone and review the reported spans. See [the clone scan options](#clone-scans). Also check for:
+- Use `jscpd` for token-based copy/paste detection.
+  - Run the fixed [clone scan](#clone-scans). Also check for:
   - Near clones and semantic duplicates (different code doing the same job)
   - Repeated schemas or types across layers (derive from one source of truth)
   - Repeated literals, limits, messages, regexes, config, Dockerfiles, and CI steps
   - Repeated UI components, styles, test fixtures, or multiple libraries for one job
   - Docs repeating other docs or code
 - Merge into one named abstraction in the lowest valid dependency layer, parameterise real variation, and delete copies without forwarding wrappers.
-- Record duplication exceptions in `ARCHITECTURE.md`.
-  - Generated code with shared source, applied migrations, and vendored code.
-  - Literal expected values in tests, independently versioned public contracts, and self-contained Kaggle notebooks.
+- Remove every detected clone, however small, including in tests, config and docs. Never keep one as intentional, acceptable, readable or not worth merging.
+- Only generated output, vendored code, applied migrations and notebooks that must run alone are out of scope.
+- If removing a clone would break behaviour or a public contract, leave the task open, list the clone and ask the user.
 
 ## Modularity
 
@@ -114,19 +114,20 @@ description: Improves software structure and operational workflows. Use for modu
 ### Clone Scans
 
 - Run the pinned, repo-local `jscpd` against the affected source and its likely peers, from the directory with the intended config.
-- Exclude generated and vendored paths and build outputs using project rules.
-- Keep checked-in schemas, tests, configuration, and docs in scope when relevant. jscpd v5 respects `.gitignore` by default. [Installation options](https://jscpd.dev/start/installation), [configuration](https://jscpd.dev/reference/config-file), [migration guide](https://jscpd.dev/project/migration).
-- Example for a scoped v5 scan.
-  - Adjust the path and both minimums to fit the code, then use the same inputs to verify the refactor. [CLI options](https://jscpd.dev/reference/cli).
+- Exclude only the out-of-scope files listed in [Zero Redundancy](#zero-redundancy).
+- Keep checked-in schemas, tests, configuration, and docs in scope. jscpd v5 respects `.gitignore` by default. [Installation options](https://jscpd.dev/start/installation), [configuration](https://jscpd.dev/reference/config-file), [migration guide](https://jscpd.dev/project/migration).
+- Change only the path in this v5 scan. It exits 1 on any clone or an empty scan. [CLI options](https://jscpd.dev/reference/cli).
 
   ```text
-  jscpd --min-lines 4 --min-tokens 30 --reporters console,json --output .agent-local/output/clone-scan src
+  jscpd --min-lines 4 --min-tokens 30 --max-lines 1000000 --max-size 100mb --ignore-identifiers --exit-code=1 --fail-on-empty --reporters console,json --output .agent-local/output/clone-scan src
   ```
 
-- For v5 releases that support them, use `--ignore-identifiers` for renamed clones and `--similarity` for near-miss functions in supported languages.
-- Use PMD CPD when the project already runs PMD or its language coverage is a better fit.
-- Confirm equivalent behaviour, input contracts, and justified exceptions before merging candidates.
-- Inspect repeated policies, schemas, and responsibilities manually. [jscpd similarity guide](https://jscpd.dev/guides/similarity), [PMD CPD](https://pmd.github.io/pmd/pmd_userdocs_cpd.html).
+- Never loosen a scan to pass. Do not raise minimums or `--threshold`, lower size caps, or narrow paths or formats.
+- Do not add ignores, baselines, skip flags or ignore comments.
+- Keep stricter project limits. Remove looser limits and suppressions from the project's jscpd config and CI.
+- Use `--similarity` for near-miss functions in supported languages.
+- Confirm equivalent behaviour and input contracts when merging.
+- Inspect repeated policies, schemas, and responsibilities manually. [jscpd similarity guide](https://jscpd.dev/guides/similarity).
 
 ### Structure, Readiness, and Scale
 
@@ -148,10 +149,11 @@ description: Improves software structure and operational workflows. Use for modu
 - **Performance and capacity.** Use PostgreSQL `EXPLAIN` for query plans and `EXPLAIN ANALYZE` only where executing the statement is appropriate.
 - Use k6 thresholds for repeatable load scenarios against an authorised test environment.
 - Record the workload, environment, and variance before drawing scaling conclusions. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/).
-- **Documentation.** Follow `project-docs` for changed commands, module boundaries, and recorded exceptions.
+- **Documentation.** Follow `project-docs` for changed commands, and module boundaries.
 
 ## Verification
 
+- [ ] For deduplication, the fixed scan exits 0 with zero clones and no loosened setting. Otherwise report the task as incomplete.
 - [ ] Record the affected boundary check, such as import rules, contract tests, clone scans, or same-workload measurements.
 - [ ] For startup changes, verify readiness and the affected lifecycle paths. Check fresh and repeat runs if provisioning or teardown changed.
 - [ ] Check affected CI configuration and architecture notes against the resulting workflow.

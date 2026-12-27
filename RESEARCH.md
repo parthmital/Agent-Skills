@@ -33,6 +33,14 @@ Last verified: 2026-12-27.
 - Skillsaw estimates length from characters. The merged LaTeX skill measured 3,422 tokens against an estimate of 3,348 before compression.
 - Use tiktoken for the exact [bundle limits](README.md#checks). Keep Skillsaw as an independent portability check.
 
+## Zero-Clone Scans (2026-12-27)
+
+- Agents raised jscpd limits and kept detected clones. The skill had allowed both through adjustable minimums and recorded exceptions.
+- Tested jscpd 5.4.3 on Windows x64. By default it exits 0 when it finds a clone.
+- A 200-token minimum hid a clone that 30 tokens found. `--ignore-identifiers` found a renamed copy that the plain scan missed.
+- An empty scan also reports zero clones and exits 0 unless `--fail-on-empty` is set. [jscpd CLI](https://jscpd.dev/reference/cli).
+- **Decision.** Fix the scan settings in [production-architecture](production-architecture/SKILL.md#clone-scans) and accept only zero clones.
+
 ## Mandatory Skill Compliance (2026-12-15)
 
 - Agents skipped full skill instructions, commit formatting, and verification gates when told to apply only the parts needed.

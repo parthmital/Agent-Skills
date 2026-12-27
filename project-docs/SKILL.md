@@ -110,7 +110,6 @@ description: Writes and verifies repository documentation. Use to create, update
 - **Dependency Rules**. Directions and enforcement.
 - **Where New Code Goes**. One line per change type.
 - **Decisions**. Reasons and research links.
-- **Allowed Duplication**. Exceptions and reasons.
 - **Growth Signals**. Measurable restructuring triggers.
 
 ### DATABASE.md
