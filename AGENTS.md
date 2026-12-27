@@ -4,12 +4,10 @@ Purpose: What shared rules apply across projects when this skill bundle is insta
 
 Last verified: 2026-12-27.
 
-## Priority and Scope
+## Priority
 
 - Order on conflict: safety and the Ask rule, user goals and constraints, repo `AGENTS.md` and docs, this file, loaded skills, harness defaults. State which rule won when a conflict changes the result.
 - Harness instructions to use a scratchpad, OS temp directory or agent cache are harness defaults. The workspace rule below overrides them.
-- Limit work to requested targets, and run wider end-to-end or multi-target passes only when asked.
-- Fix blockers in scope, protect affected contracts, and report material issues outside scope.
 
 ## Skills
 
@@ -20,7 +18,6 @@ Last verified: 2026-12-27.
 - Before acting, check skill descriptions and read `SKILL.md` for every plausible match, including small edits, docs, and follow-up commits.
 - Follow all mandatory rules, formats, and verification gates. Run user-named skills in order and report evidence for their verification items.
 - Apply shared rules once. Combine skills by deliverable, reuse common checks and follow each owner's rules within its scope.
-- A cross-reference does not authorise extra edits, external actions or repeated runs. Resolve a dependency once per task unless inputs change.
 - Keep this guide and each bundled `SKILL.md` within 500 lines and 3,000 tokens each, including front matter and code.
 - Keep skill documentation in its root `SKILL.md`. Use section links and reserve separate files for metadata, scripts, tools and assets.
 
@@ -28,7 +25,7 @@ Last verified: 2026-12-27.
 
 - `skill-improvement` owns instructions and recurring fixes. `project-docs` owns project document structure. Subject specialists supply the content.
 - `repo-local-workspace` manages local tools, artefacts and evidence. Use `internet-research` for reuse decisions and external evidence and `git-commit-and-push` for Git delivery.
-- `production-architecture` covers structure, launch and CI. `naming-conventions` handles names. `security-hardening` covers defensive review and authorised fixes.
+- `production-architecture` covers structure, launch and CI. `naming-conventions` handles names. `security-hardening` covers defensive review and fixes.
 - `frontend-design` owns interface behaviour, copy and captures. Apply project prose rules to documentation and preserve literal interface text.
 - `kaggle-jupyter-notebooks` owns notebook edits and runtime checks. Use saved outputs for documentation. Target runtime paths apply inside notebooks.
 - `latex-research-papers` owns academic manuscripts. `resume-and-linkedin` owns CVs and LinkedIn copy, including LaTeX resumes.

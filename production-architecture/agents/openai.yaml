@@ -1,6 +1,6 @@
 interface:
   display_name: "Production Architecture"
-  short_description: "Improve the requested structure, CI coverage, or local launch"
-  default_prompt: "Use $production-architecture to improve the requested part of this repository and verify the affected boundaries."
+  short_description: "Improve the structure, CI coverage, or local launch"
+  default_prompt: "Use $production-architecture to improve this repository and verify the affected boundaries."
 policy:
   allow_implicit_invocation: true

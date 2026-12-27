@@ -8,7 +8,7 @@ description: Writes and verifies repository documentation. Use to create, update
 ## When to Use
 
 - Creating, updating, or auditing `README.md` or any file in the map below, or the whole set.
-- Report audit findings and fix authorised issues.
+- Report audit findings and fix issues.
 - Other skills that write a file in the map follow its template here. Their own steps decide the content.
 
 ## Documentation Map
@@ -65,7 +65,7 @@ description: Writes and verifies repository documentation. Use to create, update
 - Check external links against opened sources and record access failures.
 - Run configured Markdown rules with markdownlint and prose rules with Vale. [markdownlint](https://github.com/DavidAnson/markdownlint), [Vale](https://vale.sh/docs/).
 - Check formatting with the project's formatter. [Prettier CLI](https://prettier.io/docs/cli).
-- **Check runnable material.** Use the exact documented command in the intended environment when authorised.
+- **Check runnable material.** Use the exact documented command in the intended environment.
 - Use `frontend-design` for fresh UI captures and the notebook skill's `inspect` command to read saved notebook results.
 - Review the explanation and figures against their source.
 

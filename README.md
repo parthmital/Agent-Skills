@@ -6,7 +6,7 @@ Agent Skills bundles a shared agent guide with reusable skills. Each skill's `SK
 
 - Invoke a skill by name or let the harness select it.
 - Read each applicable `SKILL.md`. It contains the full workflow, examples and troubleshooting guidance for that skill.
-- Follow all rules and checks for your scope. Ask for a full repository pass when needed.
+- Follow all rules and checks for your scope.
 - Reuse passing checks when their relevant inputs still match. The [commit gate](git-commit-and-push/SKILL.md#verification-gate) applies this to staged changes.
 
 ## Installation
@@ -77,8 +77,6 @@ On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AG
 
 - For harnesses without link support, copy the guide to the global instructions path and copy each complete skill folder.
 - Refresh those copies when the bundle changes.
-
-- `agents/openai.yaml` supplies metadata for harnesses that read it.
 
 ### Agent Hook
 

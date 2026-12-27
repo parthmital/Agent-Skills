@@ -47,7 +47,7 @@ description: Creates, edits, validates, repairs, diffs, and merges notebooks. Us
    - Plan `min(max_useful, floor((budget - elapsed - reserve) / unit_seconds))` units. Log the plan and finish estimate before configuring cosine or OneCycle schedules.
 4. Before each unit, check elapsed time plus unit time and reserve against budget.
    - When exhausted, log why, evaluate the best checkpoint and finish exports. Report any missed requirement.
-   - Schedule required units first. Only add requested, useful work supported by timings and validation.
+   - Schedule required units first. Only add useful work supported by timings and validation.
    - Consider extra folds, seeds, larger models or inputs, timed Optuna trials, augmentation or full refits. Respect early stopping.
 
 ## Hardware and Throughput

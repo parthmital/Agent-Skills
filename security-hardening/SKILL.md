@@ -12,8 +12,8 @@ description: Reviews and hardens a defined security surface. Use for threat mode
    - For coverage gaps, match the [surface checklist](#surface-checklist) to the scope and select [defensive checks](#tool-selection).
    - Open [Scanner Fixes](#scanner-fixes) when tool output or CI failures interfere with verification.
 3. Confirm findings against code and controls. Review relevant logic and authorisation manually. Record location, impact, severity, and CWE where useful.
-4. Fix authorised findings by severity. Test the defensive contract at the affected boundary and report behaviour changes.
-5. Recheck the finding and affected controls. Update security docs only when scope or an existing claim changes.
+4. Fix findings by severity. Test the defensive contract at the affected boundary and report behaviour changes.
+5. Recheck the finding and affected controls.
 
 ## Fix Rules
 
@@ -29,7 +29,7 @@ description: Reviews and hardens a defined security surface. Use for threat mode
 
 ### Surface Checklist
 
-- Select categories for the requested trust boundaries.
+- Select categories for the trust boundaries.
 - Cover OWASP Top 10:2025, including Software Supply Chain Failures and Mishandling of Exceptional Conditions.
 - For LLM features, include the OWASP Top 10 for LLM Applications.
 - Check for newer OWASP editions with `internet-research`.

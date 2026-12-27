@@ -48,7 +48,6 @@ description: Records lessons from mistakes so they never repeat, and maintains a
    - For routing changes, identify realistic prompts that should trigger the skill and similar prompts that belong to another workflow.
 2. Choose one home for each instruction.
    - Keep project facts in project docs, shared rules in the bundle guide and skill-specific rules in the owning `SKILL.md`.
-   - Record reusable fixes without project secrets. Beyond recording lessons, change shared installations only when maintenance is authorised.
    - Use [Environment Fixes](#environment-fixes) for unowned tool or environment fixes.
 3. Write the smallest workflow or correction that meets the expected outcome.
    - Replace conflicting rules, examples, prompts, and docs.

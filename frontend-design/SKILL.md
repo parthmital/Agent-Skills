@@ -15,7 +15,7 @@ description: Designs and verifies user-facing interfaces on supported platforms.
 3. For changes to visual direction or interaction design, start with the named product, brand, or audience context.
    - Reuse relevant findings and use comparable products for unresolved interaction patterns.
    - For a game launcher, draw visual cues from the game and use other launchers to study install or update flows.
-4. Build the smallest design change that meets the scope.
+4. Build the design change that meets the scope.
    - Establish one clear primary action and hierarchy. Use existing tokens and components where they fit. Add a token only for a recurring role.
    - If the project uses Storybook, inspect or exercise the affected component states with stories and interaction tests. [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing).
    - Follow [Controls, Keyboard Navigation, Tooltips, and Motion](#controls-keyboard-navigation-tooltips-and-motion) for affected controls, accessibility, keyboard behaviour, tooltips, icons, and motion.
@@ -116,7 +116,7 @@ Export Report as PDF…
 
 - Keep working native controls by default. Use custom controls when the task needs behaviour or presentation native controls cannot provide.
 - Reuse the project's accessible components. Preserve native text entry, autofill, form semantics, and OS permission or file dialogs.
-- Use one design system within the supported browsers and devices. Change shared controls only when the requested work affects them.
+- Use one design system within the supported browsers and devices.
 
 ### Keyboard Navigation and Shortcuts
 

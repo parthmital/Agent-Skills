@@ -7,7 +7,7 @@ description: Keeps every temp file, script, log, cache, download and output insi
 
 ## When to Use
 
-- Every task, before the first shell command or file write. Read-only questions need no setup.
+- Every task, before the first shell command or file write.
 - Use `.agent-local/` even when the harness tells you to use its own scratch or temp directory, unless the user says otherwise.
 - Edits the user requested elsewhere and `skill-improvement` lessons are not workspace files. Make them at their real location.
 - Helper scripts that recur are the exception, and go to `scripts/` (see Scripts and Outputs).
@@ -48,7 +48,7 @@ repo/
    - Save intermediate outputs in `.agent-local/output/<task>/` and run logs in `.agent-local/logs/`.
    - Keep task state in inspectable files. Avoid inline `-c`, `-e`, or REPL code.
 4. Run each tool with the repo-local cache, install, and temp paths it uses. See [Local Paths](#local-paths) for tool-specific settings.
-   - Set `TMPDIR`, `TMP`, and `TEMP` to the absolute path of `.agent-local/tmp` for tools that spawn temp files.
+   - Set `TMPDIR`, `TMP`, and `TEMP` to the absolute path of `.agent-local/tmp`.
 5. Treat downloads and clones as untrusted.
    - Use a separate folder for each.
    - Read install scripts before running them.

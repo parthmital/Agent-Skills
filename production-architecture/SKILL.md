@@ -11,7 +11,7 @@ description: Improves software structure and operational workflows. Use for modu
 2. Identify the boundary or behaviour the change must preserve and the evidence that would show success.
    - Reuse existing tools and reports.
    - For evidence gaps, choose a check from [Architecture Workstream Tools](#architecture-workstream-tools).
-3. Change only the relevant modules, operational paths, or checks. Keep the stack and public contracts unless the user approves a change.
+3. Keep the stack and public contracts unless the user approves a change.
 4. Validate affected boundaries and workflows. Reuse checks for unchanged inputs across phases.
 5. Update architecture notes or commands when the change makes them stale.
 
@@ -81,7 +81,7 @@ description: Improves software structure and operational workflows. Use for modu
 - **No manual activation required:** invoke repo-local interpreters and binaries directly (for example `.venv/bin/python` or `.venv/Scripts/python`, `node_modules/.bin/...`).
 - Write each setup stamp only after its step succeeds.
 - Handle `SIGINT` and `SIGBREAK` during setup. Print `"Run Again to Resume"` on interruption.
-- Repair broken repo-local environments within scope. Preserve user data and ask before destructive replacement.
+- Repair broken repo-local environments. Preserve user data and ask before destructive replacement.
 - **Process supervision and clean teardown:**
   - Give each long-running process (frontend, backend, services, workers) a titled terminal window or clearly prefixed output in the main terminal.
   - Print service status, URLs, and crash diagnostics in the main terminal.

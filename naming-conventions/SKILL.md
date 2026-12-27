@@ -63,7 +63,7 @@ description: Defines and applies descriptive repository names using language and
 2. Choose names by [Precedence](#precedence).
    - When establishing standards, record affected name kinds in the project's `AGENTS.md` under `Conventions`.
    - Give reasons for exceptions. Follow the `project-docs` format.
-3. For requested enforcement, use the repository's existing linter when one supports the language.
+3. For enforcement, use the repository's existing linter when one supports the language.
    - Use ls-lint for paths. [ls-lint](https://ls-lint.org/2.3/getting-started/introduction.html).
    - Use Ruff `N` rules for Python. [Ruff](https://docs.astral.sh/ruff/rules/#pep8-naming-n).
    - Use `@typescript-eslint/naming-convention` for TypeScript. [typescript-eslint](https://typescript-eslint.io/rules/naming-convention/).
