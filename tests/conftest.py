@@ -33,3 +33,8 @@ def check_paper():
 @pytest.fixture(scope="session")
 def check_repo():
     return load_script("scripts/check_repo.py")
+
+
+@pytest.fixture(scope="session")
+def install_hooks():
+    return load_script("scripts/install_hooks.py")

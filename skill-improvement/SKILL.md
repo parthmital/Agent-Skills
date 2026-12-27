@@ -1,9 +1,29 @@
 ---
 name: skill-improvement
-description: Authors and maintains agent skills and AGENTS.md. Use when creating, revising, or reviewing agent instructions, including when a skill triggers on the wrong task, skips an important step, or duplicates guidance.
+description: Records lessons from mistakes so they never repeat, and maintains agent skills and AGENTS.md. Always use, in any project and without being asked, after a command or approach fails and you find the fix, the user corrects you, you redo work, or you discover a faster or better workflow. Also use when creating, revising or reviewing agent instructions.
 ---
 
 # Skill Improvement
+
+## Learn from Mistakes
+
+1. Trigger this at the moment of correction, not only at the end of the task. Triggers are:
+   - a failed command or approach you then fixed, a wrong assumption, redone work or a skipped rule,
+   - a correction from the user,
+   - a workflow that proved faster or more reliable than the documented one.
+2. Name the root cause and the action that would have avoided it. Skip expected failures, one-off typos and outages, which teach nothing reusable.
+3. Search the installed skills and `.agent-local/lessons.md` for the symptom.
+   - If a rule already covers it, the rule failed. Make it clearer, move it earlier or enforce it with a check. Do not add a duplicate.
+4. Record the lesson in one place, as symptom, fix and check:
+   - A lesson for any project goes in the owning skill, or in [Environment Fixes](#environment-fixes) when no skill owns it.
+   - A lesson about one repository goes in its `.agent-local/lessons.md`.
+   - If the sandbox blocks the skill folder, use `.agent-local/lessons.md` and mark the entry `Move to <skill>`.
+5. Apply the lesson to the rest of the current task.
+6. Report each recorded lesson in one line. Leave skill edits uncommitted unless the user asks for a commit.
+
+- Recording lessons is authorised in every project. Limit the edit to the lesson itself, and exclude secrets, personal data and project details.
+- A one-entry lesson needs only the structural checks below. Use the full [Process](#process) for new skills or workflow changes.
+- When a file is near its size limit, merge or remove stale entries first.
 
 ## Skill Anatomy
 
@@ -28,7 +48,7 @@ description: Authors and maintains agent skills and AGENTS.md. Use when creating
    - For routing changes, identify realistic prompts that should trigger the skill and similar prompts that belong to another workflow.
 2. Choose one home for each instruction.
    - Keep project facts in project docs, shared rules in the bundle guide and skill-specific rules in the owning `SKILL.md`.
-   - Record reusable fixes without project secrets. Change shared installations only when maintenance is authorised.
+   - Record reusable fixes without project secrets. Beyond recording lessons, change shared installations only when maintenance is authorised.
    - Use [Environment Fixes](#environment-fixes) for unowned tool or environment fixes.
 3. Write the smallest workflow or correction that meets the expected outcome.
    - Replace conflicting rules, examples, prompts, and docs.
@@ -99,6 +119,9 @@ description: Authors and maintains agent skills and AGENTS.md. Use when creating
 
 ### Shell
 
+- **`No such file or directory` for a relative path that exists**: an earlier `cd` persisted into this call.
+  - Do not `cd` into a subfolder. Pass paths from the repository root.
+  - Check: `pwd` prints the repository root.
 - **A file's other uncommitted changes vanish while comparing one file with HEAD**: `git stash` stashes the whole working tree, not one path.
   - Use `git show HEAD:<path> > <tmp>` and compare the copy.
   - Check: `git stash list` is empty and `git status` shows every earlier change.
@@ -127,6 +150,7 @@ description: Authors and maintains agent skills and AGENTS.md. Use when creating
 
 ## Verification
 
+- [ ] Every correction in this task has a recorded lesson or a reason it teaches nothing reusable.
 - [ ] Representative cases cover the changed decisions. Verification records identify the available evidence and any untested behaviour.
 - [ ] Changed skills follow Skill Anatomy and pass applicable structural checks.
 - [ ] Affected references, docs, and [agent metadata](agents/openai.yaml) agree with the workflow. Affected installed links or copies resolve to the checked content.

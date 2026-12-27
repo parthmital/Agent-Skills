@@ -2,16 +2,21 @@
 
 Purpose: What shared rules apply across projects when this skill bundle is installed? Read when: Starting any task.
 
-Last verified: 2026-12-21.
+Last verified: 2026-12-27.
 
 ## Priority and Scope
 
 - Order on conflict: safety and the Ask rule, user goals and constraints, repo `AGENTS.md` and docs, this file, loaded skills, harness defaults. State which rule won when a conflict changes the result.
+- Harness instructions to use a scratchpad, OS temp directory or agent cache are harness defaults. The workspace rule below overrides them.
 - Limit work to requested targets, and run wider end-to-end or multi-target passes only when asked.
 - Fix blockers in scope, protect affected contracts, and report material issues outside scope.
 
 ## Skills
 
+- Two skills apply to every task without being asked:
+  - `repo-local-workspace`: read it before the first command or file write. Keep all temp files, scripts, logs, caches and outputs inside the repository.
+  - `skill-improvement`: load it when you correct a mistake, the user corrects you, or you find a better way to work. Record the lesson before finishing.
+- Recording a lesson is standing authorised work, including edits to this bundle from another project. Leave those edits uncommitted and report them.
 - Before acting, check skill descriptions and read `SKILL.md` for every plausible match, including small edits, docs, and follow-up commits.
 - Follow all mandatory rules, formats, and verification gates. Run user-named skills in order and report evidence for their verification items.
 - Apply shared rules once. Combine skills by deliverable, reuse common checks and follow each owner's rules within its scope.
@@ -63,7 +68,7 @@ Last verified: 2026-12-21.
 ## Implementation
 
 - Implement the verified plan incrementally. Build foundations before dependent details.
-- Search installed skills for error text before debugging, and record hard or repeated fixes.
+- Search installed skills and `.agent-local/lessons.md` for error text before debugging. Never repeat a recorded mistake.
 - Prefer existing deterministic tools (CLI, linters, type checkers, E2E runners, scanners), then reusable repo-local scripts, before manual inspection.
 - Reuse as much suitable existing code as possible. Explain what remains to build and why before writing it.
 - Write minimal code without unrequested features, abstractions, configurability, or premature optimisation. Delete unused code you introduce, and keep code focused and DRY.

@@ -1,7 +1,21 @@
 # Research
 
 Purpose: Record evidence behind decisions that may need revisiting. Read when: Revisiting a repository convention or tool choice.
-Last verified: 2026-12-21.
+Last verified: 2026-12-27.
+
+## Always-On Workspace and Lessons (2026-12-27)
+
+- **Problem.** Agents wrote to OS temp and global caches, and rarely loaded `skill-improvement`.
+- **Evidence.** In 33 local Codex sessions, 26 read the workspace skill and 8 read `skill-improvement`. All 8 were in this repository.
+- Of 17 sessions in other projects, 14 had failed commands and none loaded `skill-improvement`.
+- **Causes.** The old description covered only instruction authoring. Scope rules also discouraged edits to shared skills from other projects.
+- Harness prompts name a temp scratchpad, and shells inherit OS temp variables. A skill cannot change either.
+- **Decision.** Widen both descriptions, state the rules in the shared guide and enforce them with lifecycle hooks.
+- Claude Code loads `CLAUDE_ENV_FILE` for Bash. On Windows, PowerShell does not receive values containing slashes. [Claude Code hooks](https://code.claude.com/docs/en/hooks).
+- Codex skips user hooks until they are trusted and calls tool hooks a guardrail, not a complete boundary. [Codex hooks](https://developers.openai.com/codex/hooks).
+- Antigravity ignores failed hooks and reads global hooks from `~/.gemini/config/hooks.json`. [Antigravity hooks](https://antigravity.google/docs/hooks).
+- **Alternatives.** Community hooks add skill reminders to prompts but do not control paths or review failures. [Skill activation tests](https://scottspence.com/posts/how-to-make-claude-code-skills-activate-reliably).
+- Rewriting commands was rejected because it changes what permission rules evaluate.
 
 ## Skill Authoring and Evaluation (2026-12-21)
 

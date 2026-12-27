@@ -80,6 +80,19 @@ On POSIX use `ln -s "$PWD/<skill>" ~/.agents/skills/<skill>` and `ln -s "$PWD/AG
 
 - `agents/openai.yaml` supplies metadata for harnesses that read it.
 
+### Agent Hook
+
+Instructions alone do not guarantee behaviour, so [agent_hook.py](repo-local-workspace/scripts/agent_hook.py) enforces two skills. [Its rules](repo-local-workspace/SKILL.md#agent-hook) live with the workspace skill. Register it after linking the skills:
+
+```powershell
+.\.venv\Scripts\python scripts\install_hooks.py
+```
+
+- [The installer](scripts/install_hooks.py) merges the hook into Claude Code, Codex and Antigravity user settings. It backs up changed files in `.agent-local/backups/`.
+- Rerun it after moving this repository or Python. Use `--remove` to unregister the hook.
+- Restart open sessions. In Codex, open `/hooks` and trust the hook, because Codex skips untrusted hooks.
+- OpenCode has no equivalent settings file for command hooks, so it follows the written rules only.
+
 ### Verify the Links
 
 - List discovered skills in your harness. Confirm that the global rules resolve to this repository's `AGENTS.md`.

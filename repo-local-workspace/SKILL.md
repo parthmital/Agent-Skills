@@ -1,14 +1,15 @@
 ---
 name: repo-local-workspace
-description: Keeps tooling and task artefacts inside the target repository. Use before installing or running dependency tools, running Python or browser tooling, writing helper scripts, saving logs or outputs, downloading or cloning references, converting documents, or taking another step that may write outside the repository.
+description: Keeps every temp file, script, log, cache, download and output inside the target repository. Use when starting any task, always before the first shell command or file write, even when the harness provides its own scratchpad, temp or cache directory.
 ---
 
 # Repo Local Workspace
 
 ## When to Use
 
-- Any install, download, helper script, log, output, cache, or temp file.
-- Use `.agent-local/` even when the harness offers its own scratch or temp directory, unless the user says otherwise.
+- Every task, before the first shell command or file write. Read-only questions need no setup.
+- Use `.agent-local/` even when the harness tells you to use its own scratch or temp directory, unless the user says otherwise.
+- Edits the user requested elsewhere and `skill-improvement` lessons are not workspace files. Make them at their real location.
 - Helper scripts that recur are the exception, and go to `scripts/` (see Scripts and Outputs).
 - Ask before using a tool that cannot run repo-locally or needs a new global SDK or system package.
 - Name the global path or state it would touch.
@@ -23,6 +24,7 @@ repo/
   scripts/            tracked helper scripts used across tasks (committed)
   .agent-local/
     README.md         one-line-per-script index for the one-off scripts below
+    lessons.md        lessons specific to this repository (see skill-improvement)
     scripts/          one-off helper scripts for the current task
     logs/             <date>_<purpose>.log
     tmp/              disposable intermediate files
@@ -52,6 +54,15 @@ repo/
    - Read install scripts before running them.
    - Use `-I` for Python that reads untrusted downloads or clones.
 6. Update the index only for helpers added, moved, or removed. Promote a helper only when it is a maintained repository tool.
+
+## Agent Hook
+
+- [agent_hook.py](scripts/agent_hook.py) enforces this skill in harnesses where the bundle README's hook installation was run.
+- At session start it creates `.agent-local/tmp`, states these rules and presets temp and cache variables for Claude Code's Bash tool.
+- Before a tool runs, it denies recognised writes to the OS temp directory and installs without a repo-local cache. It asks about global installs, or denies them in Codex.
+- After failures it requires a `skill-improvement` review before the turn ends. It logs only tool names and exit codes in `.agent-local/logs/agent-hooks/`.
+- When it denies a command, use the path or variable in its message. Do not rephrase the command to avoid the check.
+- It recognises common command forms only. Scripts can still write elsewhere, so follow the rules above yourself.
 
 ## Workspace Tools
 

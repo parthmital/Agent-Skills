@@ -1,6 +1,6 @@
 interface:
   display_name: "Skill Improvement"
-  short_description: "Author and maintain agent skills and instructions"
-  default_prompt: "Use $skill-improvement to review these agent instructions and check the revised workflow against representative tasks."
+  short_description: "Learn from mistakes and maintain agent skills"
+  default_prompt: "Use $skill-improvement to record the lesson from this mistake or better workflow so that it is not repeated."
 policy:
   allow_implicit_invocation: true
