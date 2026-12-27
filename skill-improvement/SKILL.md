@@ -118,6 +118,9 @@ description: Records lessons from mistakes so they never repeat, and maintains a
 
 ### Shell
 
+- **PowerShell reports exit code 255 or -1 although the output looks correct**: `<native exe> | Select-Object -First N` stops the program early.
+  - Capture first, then slice: `$out = <native exe>`, then `$out | Select-Object -First N`.
+  - Check: `$LASTEXITCODE` is 0.
 - **`No such file or directory` for a relative path that exists**: an earlier `cd` persisted into this call.
   - Do not `cd` into a subfolder. Pass paths from the repository root.
   - Check: `pwd` prints the repository root.

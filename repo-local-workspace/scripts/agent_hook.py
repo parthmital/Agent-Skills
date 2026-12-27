@@ -96,7 +96,7 @@ LESSON_CONTEXT = """
 REVIEW = """{count} tool call(s) failed in this turn: {summary}.
 Load the `skill-improvement` skill and follow its Learn from Mistakes section before finishing.
 Record each lesson that would prevent a repeat. If a failure was expected or teaches nothing reusable, record nothing.
-Then finish with your full answer to the user, plus one line naming any lesson recorded."""
+Your previous answer is already visible to the user, so do not repeat it. Finish with one short line naming any lesson recorded, and add only what the review changed in that answer."""
 
 
 def find_root(cwd: Path) -> Path | None:
