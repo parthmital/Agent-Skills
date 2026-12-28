@@ -51,6 +51,8 @@ description: Improves software structure and operational workflows. Use for modu
 - Fix unbounded queries, N+1, or slow work at its source.
 - Split services only when independent scaling, ownership, or fault isolation calls for it.
 
+- Build and run every test target before refactoring. Targets that CI never builds are often broken, so record that baseline first.
+
 ## Rules
 
 - Move and rename with language tooling, updating every import, config, script, CI file, and doc.

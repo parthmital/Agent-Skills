@@ -144,6 +144,9 @@ description: Records lessons from mistakes so they never repeat, and maintains a
   - Replace the character from a script file.
   - Check: `grep -n 'u2013' <file>` shows the escape.
 
+- **MSYS2 `pacman -S` prints `target not found` and later tools are missing**: one unknown package cancels the whole transaction.
+  - Remove the name and rerun. Check: `pacman -Q <package>` lists each one.
+
 ### Documents
 
 - **A PDF reports hundreds of thousands of embedded images and extracted images are tiny fragments**: the PDF stores each screenshot as many tiles.
