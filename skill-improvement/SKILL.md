@@ -22,8 +22,8 @@ description: Records lessons from mistakes so they never repeat, and maintains a
 6. Report each recorded lesson in one line. Leave skill edits uncommitted unless the user asks for a commit.
 
 - Recording lessons is authorised in every project. Limit the edit to the lesson itself, and exclude secrets, personal data and project details.
-- A one-entry lesson needs only the structural checks below. Use the full [Process](#process) for new skills or workflow changes.
-- When a file is near its size limit, merge or remove stale entries first.
+- A one-entry lesson needs only `skillsaw` and `scripts/check_repo.py` where present, run before any commit. Use the full [Process](#process) for new skills or workflow changes.
+- Near a size limit, merge or remove stale entries first. One line can fail CI.
 
 ## Skill Anatomy
 
@@ -63,7 +63,7 @@ description: Records lessons from mistakes so they never repeat, and maintains a
 
 - **Find and edit the owner.** Use `rg` for trigger terms, rules, examples, and inbound references.
 - Use `git diff --ignore-cr-at-eol` to review moved instructions, changed examples, and metadata.
-- Decide ownership and review changed decisions against representative tasks. [ripgrep](https://github.com/BurntSushi/ripgrep), [Git diff](https://git-scm.com/docs/git-diff).
+- References: [ripgrep](https://github.com/BurntSushi/ripgrep), [Git diff](https://git-scm.com/docs/git-diff).
 - **Validate structure and references.** Use Skillsaw for Agent Skills checks. Use `scripts/check_repo.py` where present for local rules and inspect affected [agent metadata](agents/openai.yaml) prompts. [Agent Skills specification](https://agentskills.io/specification), [Skillsaw rules](https://skillsaw.org/rules/).
 - **Verify installation.** Use PowerShell `Get-Item` to inspect link targets on Windows.
 - Use `git diff --no-index` or matching file checksums for copies, and the harness's discovery listing when discovery is affected. [Get-Item](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-item), [Git diff](https://git-scm.com/docs/git-diff).

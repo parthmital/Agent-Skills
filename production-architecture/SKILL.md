@@ -51,10 +51,9 @@ description: Improves software structure and operational workflows. Use for modu
 - Fix unbounded queries, N+1, or slow work at its source.
 - Split services only when independent scaling, ownership, or fault isolation calls for it.
 
-- Build and run every test target before refactoring. Targets that CI never builds are often broken, so record that baseline first.
-
 ## Rules
 
+- Build and run every test target before refactoring. Targets that CI never builds are often broken, so record that baseline first.
 - Move and rename with language tooling, updating every import, config, script, CI file, and doc.
 - Delete superseded code in the same phase. Add shims only for external consumers of a published API, marked deprecated.
 - Update dependencies via the package manager, never by hand-editing lockfiles.
@@ -109,7 +108,6 @@ description: Improves software structure and operational workflows. Use for modu
 
 ## Architecture Workstream Tools
 
-- Start with the existing build, test, and CI commands.
 - Select tools for the affected stack and evidence gap.
 - Use `git ls-files` and `git grep` to inventory entry points, manifests, build files, and shared contracts. [Git command reference](https://git-scm.com/docs/git).
 
@@ -139,13 +137,11 @@ description: Improves software structure and operational workflows. Use for modu
 - **Changes.** Use the naming skill's language-aware rename or the stack's existing codemod and package manager.
 - Diff imports, callers, public schemas, and lockfiles.
 - Run the project's type checker, build, and contract tests where affected.
-- The interface owner decides whether a contract change is acceptable.
 - **CI and user journeys.** Use actionlint for GitHub Actions workflow syntax and expressions.
 - Use the existing E2E runner or Playwright for browsers.
 - Use Playwright's experimental Electron API for Electron.
 - For native apps, use Appium with a driver for the target platform.
 - Use a real build and controlled fixtures. [actionlint](https://github.com/rhysd/actionlint), [Playwright](https://playwright.dev/docs/test-use-options), [Electron API](https://playwright.dev/docs/api/class-electron), [Appium](https://appium.io/docs/en/latest/).
-- For startup and shutdown, use [Local Launch](#local-launch).
 - Check health responses with a client such as curl. Use native probes on Kubernetes.
 - Use the existing integration runner to assert readiness, failure, and teardown at the process or service boundary. [curl](https://curl.se/docs/manpage.html), [Kubernetes probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 - **Performance and capacity.** Use PostgreSQL `EXPLAIN` for query plans and `EXPLAIN ANALYZE` only where executing the statement is appropriate.
