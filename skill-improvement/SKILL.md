@@ -48,7 +48,6 @@ description: Records lessons from mistakes so they never repeat, and maintains a
    - For routing changes, identify realistic prompts that should trigger the skill and similar prompts that belong to another workflow.
 2. Choose one home for each instruction.
    - Keep project facts in project docs, shared rules in the bundle guide and skill-specific rules in the owning `SKILL.md`.
-   - Use [Environment Fixes](#environment-fixes) for unowned tool or environment fixes.
 3. Write the smallest workflow or correction that meets the expected outcome.
    - Replace conflicting rules, examples, prompts, and docs.
    - Give troubleshooting entries a searchable symptom, fix, and check.
@@ -63,10 +62,9 @@ description: Records lessons from mistakes so they never repeat, and maintains a
 
 - **Find and edit the owner.** Use `rg` for trigger terms, rules, examples, and inbound references.
 - Use `git diff --ignore-cr-at-eol` to review moved instructions, changed examples, and metadata.
-- References: [ripgrep](https://github.com/BurntSushi/ripgrep), [Git diff](https://git-scm.com/docs/git-diff).
 - **Validate structure and references.** Use Skillsaw for Agent Skills checks. Use `scripts/check_repo.py` where present for local rules and inspect affected [agent metadata](agents/openai.yaml) prompts. [Agent Skills specification](https://agentskills.io/specification), [Skillsaw rules](https://skillsaw.org/rules/).
 - **Verify installation.** Use PowerShell `Get-Item` to inspect link targets on Windows.
-- Use `git diff --no-index` or matching file checksums for copies, and the harness's discovery listing when discovery is affected. [Get-Item](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-item), [Git diff](https://git-scm.com/docs/git-diff).
+- Use `git diff --no-index` or matching file checksums for copies, and the harness's discovery listing when discovery is affected.
 
 ## Environment Fixes
 
@@ -89,21 +87,19 @@ description: Records lessons from mistakes so they never repeat, and maintains a
   - Compare `node_modules` with `package-lock.json`. A merged dependency bump can leave the vulnerable `next` version installed.
   - Run `npm ci`. Check: `npm ls next` shows no `invalid`, and `next dev` stays up.
 - **npm 12 warns "install scripts blocked because they are not covered by allowScripts".**
-  - npm 12 skips dependency lifecycle scripts by default. Examples include prisma, @prisma/engines, esbuild, and unrs-resolver.
+  - npm 12 skips dependency lifecycle scripts by default, such as those of prisma and esbuild.
   - Prisma 7, tsx, vitest, and Next build work without them, so leave them blocked unless a tool fails.
   - Check: `npx prisma generate`, `npm test`, and `npm run build` pass.
-- **`npm ci` reports an ERESOLVE peer conflict for React `^19.3.1` from react-dom `19.3.1`.**
-  - The bumped package requires a newer sibling dependency.
-  - Bump the sibling in the same change (react and react-dom). Check: `npm ci` passes on the combined change.
-- **`npm ci` fails with ERESOLVE "peer typescript@">=4.8.4 <6.1.0"" from typescript-eslint**: typescript-eslint caps the TypeScript major, so a bump past the cap conflicts.
-  - Hold that bump until the linter supports it.
-  - Check: `npm view typescript-eslint@latest peerDependencies` lists the new range.
+- **`npm ci` fails with an ERESOLVE peer conflict after a bump**: a sibling package needs the same bump or caps the range.
+  - Bump siblings together, such as react and react-dom.
+  - Hold a TypeScript bump past the typescript-eslint cap (`>=4.8.4 <6.1.0`) until the linter supports it.
+  - Check: `npm view typescript-eslint@latest peerDependencies` lists the new range, and `npm ci` passes.
 
 ### Python Dependencies
 
 - **`pip install --require-hashes` requires `setuptools` or `pip` to have a `==` pin from pip-tools.**
   - pip-tools needs setuptools. `pip-compile` omits setuptools and pip without `--allow-unsafe`.
-  - A Python 3.11 venv ships setuptools, which hides the gap, while a fresh Python 3.12 venv does not.
+  - A Python 3.11 venv ships setuptools, which hides the gap. A 3.12 venv does not.
   - Recompile with `pip-compile --allow-unsafe --generate-hashes`.
   - Check: `pip uninstall -y setuptools` in a fresh venv, then the hash-checked install succeeds.
 
@@ -121,8 +117,12 @@ description: Records lessons from mistakes so they never repeat, and maintains a
 - **PowerShell reports exit code 255 or -1 although the output looks correct**: `<native exe> | Select-Object -First N` stops the program early.
   - Capture first, then slice: `$out = <native exe>`, then `$out | Select-Object -First N`.
   - Check: `$LASTEXITCODE` is 0.
+- **PowerShell 5.1 `$PSScriptRoot` is empty in a `param()` default**: assign the default in the script body.
+- **A failed background build reports exit code 0**: `cmd > log; tail log` returns the status of `tail`. Save `r=$?` and end with `exit $r`.
+- **An edit marks every line changed**: the file mixed CRLF and LF. Check `git ls-files --eol` first and restore unchanged lines.
 - **`No such file or directory` for a relative path that exists**: an earlier `cd` persisted into this call.
   - Do not `cd` into a subfolder. Pass paths from the repository root.
+  - `git apply --numstat` also prints nothing for paths outside the current subfolder. Record a check as passed only after reading its output.
   - Check: `pwd` prints the repository root.
 - **A file's other uncommitted changes vanish while comparing one file with HEAD**: `git stash` stashes the whole working tree, not one path.
   - Use `git show HEAD:<path> > <tmp>` and compare the copy.
@@ -143,7 +143,6 @@ description: Records lessons from mistakes so they never repeat, and maintains a
   - Some editing tools decode `\uXXXX` before matching and report "old_string and new_string are exactly the same".
   - Replace the character from a script file.
   - Check: `grep -n 'u2013' <file>` shows the escape.
-
 - **MSYS2 `pacman -S` prints `target not found` and later tools are missing**: one unknown package cancels the whole transaction.
   - Remove the name and rerun. Check: `pacman -Q <package>` lists each one.
 
