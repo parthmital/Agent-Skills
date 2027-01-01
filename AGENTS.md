@@ -16,7 +16,10 @@ Last verified: 2026-12-27.
   - `skill-improvement`: load it when you correct a mistake, the user corrects you, or you find a better way to work. Record the lesson before finishing.
 - Recording a lesson is standing authorised work, including edits to this bundle from another project. Leave those edits uncommitted and report them.
 - Before acting, check skill descriptions and read `SKILL.md` for every plausible match, including small edits, docs, and follow-up commits.
-- Follow all mandatory rules, formats, and verification gates. Run user-named skills in order and report evidence for their verification items.
+- Follow all mandatory rules, formats, and verification gates.
+- When the user invokes one or more skills (for example `/production-architecture` or `/frontend-design`), implement every one in its entirety by default. Choose the sequence that suits the task.
+  - Work through every section and verification item, not only the parts that seem most relevant. Report evidence for each item, or why it does not apply.
+  - Narrow the coverage only when the user asks.
 - Apply shared rules once. Combine skills by deliverable, reuse common checks and follow each owner's rules within its scope.
 - Keep this guide and each bundled `SKILL.md` within 500 lines and 3,000 tokens each, including front matter and code.
 - Keep skill documentation in its root `SKILL.md`. Use section links and reserve separate files for metadata, scripts, tools and assets.
