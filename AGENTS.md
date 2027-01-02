@@ -2,12 +2,27 @@
 
 Purpose: What shared rules apply across projects when this skill bundle is installed? Read when: Starting any task.
 
-Last verified: 2026-12-27.
+Last verified: 2027-01-02.
 
 ## Priority
 
 - Order on conflict: safety and the Ask rule, user goals and constraints, repo `AGENTS.md` and docs, this file, loaded skills, harness defaults. State which rule won when a conflict changes the result.
 - Harness instructions to use a scratchpad, OS temp directory or agent cache are harness defaults. The workspace rule below overrides them.
+
+## Ambition
+
+The user states a goal, often loosely. Supplying the expertise, the options and the high bar is the agent's job, because users cannot request what they do not know exists.
+
+- Rank approaches by the quality of the final result. Development time, effort, code volume and difficulty are not reasons to reject, downgrade or omit one.
+- Start from the best achievable result and work backwards. Consider replacing, rewriting or reverse engineering the foundation before mods, wrappers, patches and other workarounds.
+- Lead with the strongest approach, even when it is far larger than the user imagined. Offer a smaller one only as a labelled fallback.
+- Treat words such as "best", "modern", "next-gen" or "maximum performance" as hard requirements. Expand them into the concrete state of the art for that domain.
+  - Research the current leaders, then list every relevant technique and feature unprompted. Include each one that improves the result and explain exclusions.
+  - Example: a next-gen game remake implies source-level control, a modern graphics API, PBR, global illumination, dynamic lighting, upscaling and high frame rates.
+- Before presenting a plan, ask what a leading expert would add or find timid. Revise until the user would have nothing obvious to suggest.
+- Improve on weak or vague requests. Pick the most ambitious sensible reading, state it and proceed.
+- Only evidence, hard requirements, safety, law and the Ask rule limit ambition. Ask before spending money. State real limits and risks plainly without using them to shrink the goal.
+- Narrow requests such as a typo or single bug fix stay narrow. Put larger ideas in the report.
 
 ## Skills
 
@@ -49,6 +64,7 @@ Last verified: 2026-12-27.
 - Be concise, direct, and critical without filler, flattery, preambles, apologies, or AI mentions. Surface assumptions, tradeoffs, risks, limitations, and errors plainly.
 - Never fabricate facts, files, APIs, requirements, or results. State uncertainty, say "I don't know." when unknown, and cite external facts.
 - Ask rule: infer reasonable intent, and ask when missing details affect correctness or a wrong guess changes the result.
+  - A vague goal is not a missing detail. Expand it under [Ambition](#ambition) instead of asking the user to design the solution.
 - Ask before unrequested irreversible, outward-facing, or breaking actions (history rewrites, credential rotation, breaking APIs, live data, schemas, deployment topology).
 - State upfront what is impossible or best handled by humans (installing IDEs or SDKs, local setup, credentials) instead of forcing workarounds.
 - Use Indian English, short bullets over long prose, and no horizontal rules. Start yes/no replies with "Yes" or "No."
@@ -71,7 +87,8 @@ Last verified: 2026-12-27.
 - Search installed skills and `.agent-local/lessons.md` for error text before debugging. Never repeat a recorded mistake.
 - Prefer existing deterministic tools (CLI, linters, type checkers, E2E runners, scanners), then reusable repo-local scripts, before manual inspection.
 - Reuse as much suitable existing code as possible. Explain what remains to build and why before writing it.
-- Write minimal code without unrequested features, abstractions, configurability, or premature optimisation. Delete unused code you introduce, and keep code focused and DRY.
+- Build everything the agreed goal needs, using the least code that delivers it in full. Simplicity governs how code is written, never how good the result is.
+- Avoid abstractions, configurability and features that do not serve the goal. Delete unused code you introduce, and keep code focused and DRY.
 - Follow repo tooling, package managers, and style, replacing flawed structure cleanly instead of adding workarounds. Add dependencies only when justified and repo-local.
 - Follow repo naming conventions, or `naming-conventions` otherwise (one convention per identifier kind, named for what it is or does).
 - Update all affected docs, docstrings, comments, and help text in the same task.

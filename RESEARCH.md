@@ -1,7 +1,15 @@
 # Research
 
 Purpose: Record evidence behind decisions that may need revisiting. Read when: Revisiting a repository convention or tool choice.
-Last verified: 2026-12-27.
+Last verified: 2027-01-02.
+
+## Ambition by Default (2027-01-02)
+
+- **Problem.** On a game remake, an agent proposed mods and omitted modern rendering features until the user named decompilation and each feature.
+- **Causes.** The guide asked for minimal code without unrequested features. The reuse check preferred the least new code and maintenance effort.
+- **Evidence.** Anthropic advises requesting extra work explicitly, because models may not infer it from vague prompts. It also recommends explaining why. [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
+- **Decision.** [Ambition](AGENTS.md#ambition) ranks options by final quality and expands vague goals into the state of the art.
+- **Trade-off.** The same source warns that some models overengineer. Narrow requests stay narrow, and simplicity still governs code.
 
 ## Always-On Workspace and Lessons (2026-12-27)
 
