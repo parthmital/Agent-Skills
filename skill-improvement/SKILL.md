@@ -118,6 +118,7 @@ description: Records lessons from mistakes so they never repeat, and maintains a
   - Capture first, then slice: `$out = <native exe>`, then `$out | Select-Object -First N`.
   - Check: `$LASTEXITCODE` is 0.
 - **PowerShell 5.1 `$PSScriptRoot` is empty in a `param()` default**: assign the default in the script body.
+- **PowerShell 5.1 lacks `Convert.ToHexString`**: use `BitConverter.ToString`, minus hyphens.
 - **A failed background build reports exit code 0**: `cmd > log; tail log` returns the status of `tail`. Save `r=$?` and end with `exit $r`.
 - **An edit marks every line changed**: the file mixed CRLF and LF. Check `git ls-files --eol` first and restore unchanged lines.
 - **`No such file or directory` for a relative path that exists**: an earlier `cd` persisted into this call.
