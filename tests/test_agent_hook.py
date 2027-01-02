@@ -137,6 +137,9 @@ def test_codex_patch_is_denied_when_any_file_is_in_temp(send, tmp_path):
         "curl -sSL -o /tmp/page.html https://example.com",
         r'Set-Content "C:\Users\me\AppData\Local\Temp\a.txt" hi',
         "cd /tmp && python x.py",
+        "python - <<'EOF'\nprint(1)\nEOF",
+        "x=$(.venv/Scripts/python - 2>/dev/null <<'X' || true\nX\n)",
+        "ls && python3 -I -X utf8 - </dev/null",
     ],
 )
 def test_shell_writes_to_temp_are_denied(send, command):
@@ -155,6 +158,9 @@ def test_shell_writes_to_temp_are_denied(send, command):
         "cat <<'EOF' > notes.md\nmkdir /tmp/example\nEOF",
         "npm ci",
         'git commit -m "document npm install"',
+        "python -m pytest -q",
+        "python -I -X utf8 scripts/a.py - x",
+        "grep 'python - ' notes.md",
     ],
 )
 def test_ordinary_commands_are_allowed(send, command):

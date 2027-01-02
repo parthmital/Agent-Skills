@@ -76,6 +76,13 @@ GLOBAL_INSTALL = re.compile(
     r"|gem\s+install\b|" + PIP + r"install\b.*\s--user\b)",
     re.IGNORECASE,
 )
+# `python -` opens the interactive prompt on Windows when its heredoc is lost, and hangs.
+STDIN_PROGRAM = re.compile(
+    START
+    + r"(?:python|py)[\d.]*(?:\.exe)?[\"']?\s+(?:-[A-Za-z]\w*\s+(?:utf8\s+)?)*-(?=\s|$|\))",
+    re.IGNORECASE,
+)
+SUBSTITUTION = re.compile(r"\$\(|`")
 
 EXIT_CODE = re.compile(
     r"exit(?:ed)?(?:\s+with)?[\s_]code[\"':\s]*(-?\d+)", re.IGNORECASE
@@ -202,6 +209,13 @@ def command_problem(command: str, root: Path, preset: bool) -> tuple[str, str] |
         return "deny", (
             f"This command writes to the OS temp directory. Use {paths['TMP']} instead."
         )
+    for part in map(str.strip, SEPARATORS.split(SUBSTITUTION.sub("\n", command))):
+        if STDIN_PROGRAM.search(part):
+            scripts = (root / ".agent-local" / "scripts").as_posix()
+            return "deny", (
+                "`python -` can open the interactive prompt and hang. "
+                f"Write the code to a file in {scripts} and run that file."
+            )
     for part in map(str.strip, SEPARATORS.split(command)):
         if GLOBAL_INSTALL.search(part):
             return "ask", (
